@@ -1,4 +1,4 @@
-import type { Resource, UpdateResourceRequest } from "@meeteora/contracts";
+import type { Resource, UpdateResourceRequest, WeeklyHours } from "@meeteora/contracts";
 import {
   BadRequestException,
   Body,
@@ -39,6 +39,14 @@ function requireCapacity(body: ResourceBody): number {
 
 type ResourceChanges = Omit<UpdateResourceRequest, "id">;
 
+function isWeeklyHoursShape(value: unknown): value is WeeklyHours {
+  return typeof value === "object" && value !== null;
+}
+
+function isStringList(value: unknown): value is Array<string> {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
 /**
  * A PATCH may change any of name, capacity, weekly hours and days off.
  * Hours are only shape-checked here; the scheduling service validates them.
@@ -48,16 +56,16 @@ function resourceChanges(body: ResourceBody): ResourceChanges {
   if (body.name !== undefined) changes.name = requireName(body);
   if (body.capacity !== undefined) changes.capacity = requireCapacity(body);
   if (body.weekly !== undefined) {
-    if (typeof body.weekly !== "object" || body.weekly === null) {
+    if (!isWeeklyHoursShape(body.weekly)) {
       throw new BadRequestException("weekly must be an object");
     }
-    changes.weekly = body.weekly as ResourceChanges["weekly"];
+    changes.weekly = body.weekly;
   }
   if (body.daysOff !== undefined) {
-    if (!Array.isArray(body.daysOff)) {
-      throw new BadRequestException("daysOff must be a list");
+    if (!isStringList(body.daysOff)) {
+      throw new BadRequestException("daysOff must be a list of strings");
     }
-    changes.daysOff = body.daysOff as Array<string>;
+    changes.daysOff = body.daysOff;
   }
   if (Object.keys(changes).length === 0) {
     throw new BadRequestException("Nothing to update");
