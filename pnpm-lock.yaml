@@ -5609,7 +5609,7 @@ packages:
       }
     engines: { node: ">= 0.8" }
 
-  commander@12.21.0:
+  commander@11.1.0:
     resolution:
       {
         integrity: sha512-yPVavfyCcRhmorC7rWlkHn15b4wDVgVmBA7kV4QVBsF7kv/9TKJAbAXVTxvTnwP8HHKjRCJDClKbciiYS7p0DQ==,
@@ -9643,7 +9643,7 @@ snapshots:
   "@dotenvx/dotenvx@1.75.1":
     dependencies:
       "@dotenvx/primitives": 0.8.0
-      commander: 12.21.0
+      commander: 11.1.0
       conf: 10.2.0
       dotenv: 17.4.2
       enquirer: 2.4.1
@@ -11878,7 +11878,7 @@ snapshots:
     dependencies:
       delayed-stream: 1.0.0
 
-  commander@12.21.0: {}
+  commander@11.1.0: {}
 
   commander@14.0.3: {}
 
