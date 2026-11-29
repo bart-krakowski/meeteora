@@ -373,7 +373,14 @@ function weekAlignedRange(
   };
 }
 
-const overlayCalendars = [];
+type OverlayCalendar = {
+  id: string;
+  label: string;
+  locale: string;
+  render: (parts: DateParts) => string;
+};
+
+const overlayCalendars: Array<OverlayCalendar> = [];
 
 function OverlayDayParts({
   calendar,
