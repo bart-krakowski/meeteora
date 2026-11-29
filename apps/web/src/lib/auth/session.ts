@@ -12,7 +12,6 @@ interface BetterAuthSessionJson {
   session: AuthSession['session'];
 }
 
-/** The signed-in session for the current request, or `null`. Deduped per request. */
 export const getSession = cache(async (): Promise<AuthSession | null> => {
   const cookie = (await headers()).get('cookie');
   if (!cookie) return null;
@@ -41,7 +40,6 @@ export const getSession = cache(async (): Promise<AuthSession | null> => {
   };
 });
 
-/** Redirects to sign-in when there is no session. */
 export async function requireSession(): Promise<AuthSession> {
   const session = await getSession();
   if (!session) redirect('/sign-in');

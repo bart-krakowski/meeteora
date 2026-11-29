@@ -1,6 +1,7 @@
 import type {
   BookingRules,
-  UpdateBookingRulesRequest,
+  BookingRulesSettings,
+  Membership,
 } from "@meeteora/contracts";
 import {
   BadRequestException,
@@ -12,6 +13,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { AuthGuard } from "../auth/auth.guard";
+import { CurrentTenant, TenantGuard } from "../tenants/tenant.guard";
 import { SchedulingClient } from "./scheduling.client";
 
 interface BookingRulesBody {
@@ -28,8 +30,7 @@ function requireInteger(value: unknown, name: string): number {
   return value;
 }
 
-/** Type check only; the scheduling service checks the ranges. */
-function requireRules(body: BookingRulesBody): UpdateBookingRulesRequest {
+function requireRules(body: BookingRulesBody): BookingRulesSettings {
   return {
     slotStepMinutes:
       body.slotStepMinutes === null
@@ -45,19 +46,27 @@ function requireRules(body: BookingRulesBody): UpdateBookingRulesRequest {
 }
 
 @Controller("booking-rules")
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, TenantGuard)
 export class BookingRulesController {
   constructor(
     @Inject(SchedulingClient) private readonly scheduling: SchedulingClient,
   ) {}
 
   @Get()
-  get(): Promise<BookingRules> {
-    return this.scheduling.getBookingRules();
+  get(@CurrentTenant() tenant: Membership): Promise<BookingRules> {
+    return this.scheduling.getBookingRules({
+      organizationId: tenant.organization.id,
+    });
   }
 
   @Put()
-  update(@Body() body: BookingRulesBody): Promise<BookingRules> {
-    return this.scheduling.updateBookingRules(requireRules(body ?? {}));
+  update(
+    @CurrentTenant() tenant: Membership,
+    @Body() body: BookingRulesBody,
+  ): Promise<BookingRules> {
+    return this.scheduling.updateBookingRules({
+      organizationId: tenant.organization.id,
+      ...requireRules(body ?? {}),
+    });
   }
 }

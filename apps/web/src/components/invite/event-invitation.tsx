@@ -11,16 +11,18 @@ import {
 import type { PublicEvent } from "@/lib/events/types";
 import { EventCard, type CardText } from "./event-card";
 
-/**
- * The public event page: one business card on a dark ground, shown front
- * then back. The front is the name set as a type specimen, the back is the
- * ticket with the details and the one action. Everything is drawn from the event, nothing is sample.
- */
-export function EventInvitation({ event, url }: { event: PublicEvent; url: string }) {
+export function EventInvitation({
+  event,
+  url,
+}: {
+  event: PublicEvent;
+  url: string;
+}) {
   const { location, organizer } = event;
-  const year = new Intl.DateTimeFormat("en-GB", { year: "numeric", timeZone: event.timeZone }).format(
-    new Date(event.startsAt),
-  );
+  const year = new Intl.DateTimeFormat("en-GB", {
+    year: "numeric",
+    timeZone: event.timeZone,
+  }).format(new Date(event.startsAt));
 
   const text: CardText = {
     year,
@@ -50,7 +52,6 @@ export function EventInvitation({ event, url }: { event: PublicEvent; url: strin
         "relative isolate flex-1 min-h-dvh overflow-hidden bg-background font-sans text-foreground antialiased",
         "selection:bg-foreground selection:text-background",
         "[&_:is(button,a):focus-visible]:outline-2 [&_:is(button,a):focus-visible]:outline-offset-3 [&_:is(button,a):focus-visible]:outline-foreground",
-        // Ground: one soft blurred greyscale form.
         "before:fixed before:top-1/2 before:left-1/2 before:-z-2 before:h-[46vmax] before:w-[70vmax] before:-translate-1/2 before:-rotate-12 before:rounded-full before:bg-muted before:opacity-50 before:blur-[90px]",
       ].join(" ")}
     >
@@ -65,7 +66,6 @@ export function EventInvitation({ event, url }: { event: PublicEvent; url: strin
   );
 }
 
-/** The QR code as one SVG path, one unit per module, quiet zone included. */
 function qrPath(url: string) {
   const { data, size } = encode(url, { ecc: "M", border: 0 });
   let d = "";

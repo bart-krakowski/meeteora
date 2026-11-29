@@ -6,9 +6,10 @@ import type {
   ResourceHours,
   ResourceIdRequest,
   RpcError,
+  TenantScoped,
   UpdateResourceRequest,
 } from "@meeteora/contracts";
-import { bookings, organizations, resources } from "@meeteora/db";
+import { bookings, resources } from "@meeteora/db";
 import type { SlotResource } from "@tanstack/time";
 import { and, asc, eq, gt } from "drizzle-orm";
 import {
@@ -18,7 +19,6 @@ import {
 } from "../database/database";
 import { storedHours, validDaysOff, validWeekly } from "./hours";
 
-const DEFAULT_ORGANIZATION_SLUG = "default";
 const MAX_NAME_LENGTH = 80;
 const MAX_CAPACITY = 1000;
 
@@ -35,7 +35,6 @@ function toResource(row: typeof resources.$inferSelect): Resource {
   };
 }
 
-/** What slot generation needs per resource: capacity and its own hours. */
 export interface SlotResourceWithHours {
   resource: SlotResource;
   hours: ResourceHours;
@@ -70,8 +69,7 @@ export class ResourcesService {
   @Inject(DATABASE)
   private readonly db: Database;
 
-  async list(): Promise<Array<Resource>> {
-    const organizationId = await this.defaultOrganizationId(this.db);
+  async list({ organizationId }: TenantScoped): Promise<Array<Resource>> {
     const rows = await this.db
       .select()
       .from(resources)
@@ -80,8 +78,11 @@ export class ResourcesService {
     return rows.map(toResource);
   }
 
-  async create({ name, capacity }: CreateResourceRequest): Promise<Resource> {
-    const organizationId = await this.defaultOrganizationId(this.db);
+  async create({
+    organizationId,
+    name,
+    capacity,
+  }: CreateResourceRequest): Promise<Resource> {
     const [row] = await this.db
       .insert(resources)
       .values({
@@ -94,6 +95,7 @@ export class ResourcesService {
   }
 
   async update({
+    organizationId,
     id,
     name,
     capacity,
@@ -111,20 +113,22 @@ export class ResourcesService {
     const [row] = await this.db
       .update(resources)
       .set(changes)
-      .where(eq(resources.id, id))
+      .where(
+        and(eq(resources.id, id), eq(resources.organizationId, organizationId)),
+      )
       .returning();
     if (!row) throw rpcError(404, `Unknown resource: ${id}`);
     return toResource(row);
   }
 
-  /** Refused while the resource holds confirmed bookings that haven't ended. */
-  async delete({ id }: ResourceIdRequest): Promise<Resource> {
+  async delete({ organizationId, id }: ResourceIdRequest): Promise<Resource> {
     return this.db.transaction(async (tx) => {
       const [upcoming] = await tx
         .select({ id: bookings.id })
         .from(bookings)
         .where(
           and(
+            eq(bookings.organizationId, organizationId),
             eq(bookings.resourceId, id),
             eq(bookings.status, "confirmed"),
             gt(bookings.endAt, new Date()),
@@ -132,19 +136,27 @@ export class ResourcesService {
         )
         .limit(1);
       if (upcoming) {
-        throw rpcError(409, "Resource has upcoming bookings; cancel them first");
+        throw rpcError(
+          409,
+          "Resource has upcoming bookings; cancel them first",
+        );
       }
       const [row] = await tx
         .delete(resources)
-        .where(eq(resources.id, id))
+        .where(
+          and(
+            eq(resources.id, id),
+            eq(resources.organizationId, organizationId),
+          ),
+        )
         .returning();
       if (!row) throw rpcError(404, `Unknown resource: ${id}`);
       return toResource(row);
     });
   }
 
-  /** Resources as the slot generator sees them (fresh on every call). */
   async listSlotResources(
+    organizationId: string,
     executor: DatabaseExecutor = this.db,
   ): Promise<Array<SlotResourceWithHours>> {
     const rows = await executor
@@ -155,21 +167,11 @@ export class ResourcesService {
         daysOff: resources.daysOff,
       })
       .from(resources)
+      .where(eq(resources.organizationId, organizationId))
       .orderBy(asc(resources.createdAt));
     return rows.map((row) => ({
       resource: { id: row.id, capacity: [row.capacity] },
       hours: storedHours(row),
     }));
-  }
-
-  private async defaultOrganizationId(
-    executor: DatabaseExecutor,
-  ): Promise<string> {
-    const [organization] = await executor
-      .select({ id: organizations.id })
-      .from(organizations)
-      .where(eq(organizations.slug, DEFAULT_ORGANIZATION_SLUG));
-    if (!organization) throw rpcError(500, "Default organization is missing");
-    return organization.id;
   }
 }

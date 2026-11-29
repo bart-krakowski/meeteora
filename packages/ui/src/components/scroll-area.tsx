@@ -5,7 +5,6 @@ import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"
 import { cn } from "cn"
 
 interface ScrollAreaProps extends ScrollAreaPrimitive.Root.Props {
-  /** Ref to the scrolling viewport, e.g. to scroll programmatically. */
   viewportRef?: React.Ref<HTMLDivElement>
 }
 

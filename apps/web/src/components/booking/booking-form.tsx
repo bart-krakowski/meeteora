@@ -28,19 +28,29 @@ const bookingSchema = z.object({
 });
 
 export function BookingForm({
+  org,
   slug,
   ruleId,
   slots,
+  timeZone,
 }: {
+
+  org: string;
+
   slug: string;
   ruleId: string;
   slots: Array<BookableSlot>;
+
+  timeZone: string;
 }) {
   const trpc = useTRPC();
   const router = useRouter();
   const book = useMutation(
-    trpc.bookings.create.mutationOptions({
-      onSuccess: () => router.push(`/book/${slug}?booked=1`),
+    trpc.publicBooking.book.mutationOptions({
+      onSuccess: () =>
+        router.push(
+          `/book/${encodeURIComponent(org)}/${encodeURIComponent(slug)}?booked=1`,
+        ),
     }),
   );
 
@@ -49,6 +59,7 @@ export function BookingForm({
     validators: { onSubmit: bookingSchema },
     onSubmit: async ({ value }) => {
       await book.mutateAsync({
+        org,
         ruleId,
         start: value.slot,
         attendee: { name: value.name, email: value.email },
@@ -58,7 +69,7 @@ export function BookingForm({
 
   const groups = new Map<string, Array<BookableSlot>>();
   for (const slot of slots) {
-    const key = dayKey(slot.start);
+    const key = dayKey(slot.start, timeZone);
     const group = groups.get(key);
     if (group) group.push(slot);
     else groups.set(key, [slot]);
@@ -83,7 +94,7 @@ export function BookingForm({
                 {[...groups.entries()].map(([day, daySlots]) => (
                   <section key={day}>
                     <h2 className="mb-2 text-sm font-medium text-muted-foreground">
-                      {formatDayHeading(daySlots[0].start)}
+                      {formatDayHeading(daySlots[0].start, timeZone)}
                     </h2>
                     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                       {daySlots.map((slot) => (
@@ -99,7 +110,7 @@ export function BookingForm({
                               : 'bg-card',
                           )}
                         >
-                          {formatTime(slot.start)}
+                          {formatTime(slot.start, timeZone)}
                         </button>
                       ))}
                     </div>

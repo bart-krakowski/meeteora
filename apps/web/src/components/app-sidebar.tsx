@@ -12,6 +12,7 @@ import { Logo } from "@/components/logo";
 import { NavDevelopment } from "@/components/nav-development";
 import { NavMain } from "@/components/nav-main";
 import { NavUser } from "@/components/nav-user";
+import { OrganizationSwitcher } from "@/components/organizations/organization-switcher";
 import { NotificationsPanel } from "@/components/notifications/notifications-panel";
 
 export function AppSidebar({
@@ -36,6 +37,7 @@ export function AppSidebar({
       </SidebarContent>
       <SidebarFooter>
         {process.env.NODE_ENV === "development" && <NavDevelopment />}
+        <OrganizationSwitcher />
         <NavUser user={user} />
       </SidebarFooter>
     </Sidebar>

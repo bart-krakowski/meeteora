@@ -8,7 +8,7 @@ import { useMemo } from "react";
 import { BookingsTable } from "@/components/bookings/bookings-table";
 import { useBookingNames } from "@/components/bookings/use-booking-names";
 import { PageBody, PageHeader } from "@/components/page-header";
-import { TIME_ZONE } from "@/lib/format";
+import { useTimeZone } from "@/lib/organizations/hooks";
 import { useTRPC } from "@/trpc/provider";
 import {
   BOOKING_VIEW_ORDER,
@@ -23,9 +23,13 @@ function split(
   bookings: Array<Booking>,
   nowIso: string,
 ): Record<BookingView, Array<Booking>> {
-  const confirmed = bookings.filter((booking) => booking.status === "confirmed");
+  const confirmed = bookings.filter(
+    (booking) => booking.status === "confirmed",
+  );
   return {
-    upcoming: confirmed.filter((booking) => booking.startAt >= nowIso).toSorted(byStart),
+    upcoming: confirmed
+      .filter((booking) => booking.startAt >= nowIso)
+      .toSorted(byStart),
     past: confirmed
       .filter((booking) => booking.startAt < nowIso)
       .toSorted(byStart)
@@ -37,8 +41,14 @@ function split(
   };
 }
 
-/** `now` is the request time as ISO, so server and client split alike. */
-export function BookingsView({ view, now: nowIso }: { view: BookingView; now: string }) {
+export function BookingsView({
+  view,
+  now: nowIso,
+}: {
+  view: BookingView;
+  now: string;
+}) {
+  const timeZone = useTimeZone();
   const trpc = useTRPC();
   const { data: bookings } = useSuspenseQuery(
     trpc.bookings.list.queryOptions({ from: HISTORY_START }),
@@ -51,7 +61,7 @@ export function BookingsView({ view, now: nowIso }: { view: BookingView; now: st
     <PageBody>
       <PageHeader
         title="Bookings"
-        description={`${BOOKING_VIEWS[view].description} Times in ${TIME_ZONE}.`}
+        description={`${BOOKING_VIEWS[view].description} Times in ${timeZone}.`}
       />
       <div className="flex flex-col gap-3">
         <nav aria-label="Booking views" className="flex flex-wrap gap-1">
@@ -63,7 +73,11 @@ export function BookingsView({ view, now: nowIso }: { view: BookingView; now: st
               size="sm"
               aria-current={key === view ? "page" : undefined}
               render={
-                <Link href={key === "upcoming" ? "/bookings" : `/bookings?view=${key}`} />
+                <Link
+                  href={
+                    key === "upcoming" ? "/bookings" : `/bookings?view=${key}`
+                  }
+                />
               }
             >
               {BOOKING_VIEWS[key].label}

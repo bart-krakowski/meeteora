@@ -16,6 +16,7 @@ import {
   type ResourceIdRequest,
   type RpcError,
   SchedulingPatterns,
+  type TenantScoped,
   type UpdateBookingRulesRequest,
   type UpdateResourceRequest,
 } from "@meeteora/contracts";
@@ -74,8 +75,8 @@ export class SchedulingClient {
     return this.send(SchedulingPatterns.rescheduleBooking, request);
   }
 
-  listEventTypes(): Promise<Array<EventType>> {
-    return this.send(SchedulingPatterns.listEventTypes, {});
+  listEventTypes(request: TenantScoped): Promise<Array<EventType>> {
+    return this.send(SchedulingPatterns.listEventTypes, request);
   }
 
   createEventType(request: CreateEventTypeRequest): Promise<EventType> {
@@ -86,8 +87,8 @@ export class SchedulingClient {
     return this.send(SchedulingPatterns.deleteEventType, request);
   }
 
-  listResources(): Promise<Array<Resource>> {
-    return this.send(SchedulingPatterns.listResources, {});
+  listResources(request: TenantScoped): Promise<Array<Resource>> {
+    return this.send(SchedulingPatterns.listResources, request);
   }
 
   createResource(request: CreateResourceRequest): Promise<Resource> {
@@ -102,8 +103,8 @@ export class SchedulingClient {
     return this.send(SchedulingPatterns.deleteResource, request);
   }
 
-  getBookingRules(): Promise<BookingRules> {
-    return this.send(SchedulingPatterns.getBookingRules, {});
+  getBookingRules(request: TenantScoped): Promise<BookingRules> {
+    return this.send(SchedulingPatterns.getBookingRules, request);
   }
 
   updateBookingRules(request: UpdateBookingRulesRequest): Promise<BookingRules> {

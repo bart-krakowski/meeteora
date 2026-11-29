@@ -6,11 +6,13 @@ import { EventInvitation } from "@/components/invite/event-invitation";
 import { formatEventDate } from "@/lib/events/format";
 import { getPublicEvent } from "@/lib/events/store";
 
-/** The public origin, from the proxy headers when behind one. */
 async function origin() {
   const list = await headers();
-  const host = list.get("x-forwarded-host") ?? list.get("host") ?? "localhost:3000";
-  const proto = list.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  const host =
+    list.get("x-forwarded-host") ?? list.get("host") ?? "localhost:3000";
+  const proto =
+    list.get("x-forwarded-proto") ??
+    (host.startsWith("localhost") ? "http" : "https");
   return `${proto}://${host}`;
 }
 
@@ -22,7 +24,6 @@ export async function generateMetadata({
   if (!event) return { title: "Event not found" };
   const base = await origin();
   const description = `${formatEventDate(event)} · ${event.location.venue}, ${event.location.city}. ${event.description}`;
-  // The card front is the preview: opengraph-image.tsx beside this file.
   return {
     metadataBase: new URL(base),
     title: `${event.title} · ${event.organizer.name}`,

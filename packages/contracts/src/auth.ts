@@ -3,10 +3,6 @@ export const AuthPatterns = {
   getSession: 'auth.session.get',
 } as const;
 
-/**
- * Headers forwarded from the original request. Only `cookie` and
- * `authorization` are read; the auth service resolves the session from them.
- */
 export interface GetSessionRequest {
   headers: {
     cookie?: string;
@@ -31,5 +27,4 @@ export interface AuthSession {
   };
 }
 
-/** `null` when the request carries no valid session. */
 export type GetSessionResponse = AuthSession | null;

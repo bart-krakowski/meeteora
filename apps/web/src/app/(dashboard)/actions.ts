@@ -33,19 +33,17 @@ function pick<T>(items: Array<T>): T {
   return items[Math.floor(Math.random() * items.length)];
 }
 
-/** Dev-only: book a random open slot with a fake attendee. Callers invalidate the bookings queries. */
 export async function simulateBookingAction() {
   const { slots } = await api.slots.list();
   const slot = pick(slots);
   if (!slot) throw new Error("No open slots to book");
   await api.bookings.create({
     ruleId: slot.ruleId,
-    start: slot.start,
+    start: new Date(slot.startEpochMs).toISOString(),
     attendee: pick(FAKE_ATTENDEES),
   });
 }
 
-/** Dev-only: cancel a random confirmed booking. Callers invalidate the bookings queries. */
 export async function simulateCancellationAction() {
   const bookings = await api.bookings.list();
   const confirmed = bookings.filter((b) => b.status === "confirmed");

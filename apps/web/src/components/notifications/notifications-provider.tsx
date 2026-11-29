@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
 import {
   type AppNotification,
   NOTIFICATION_EVENT,
   NOTIFICATIONS_SNAPSHOT_EVENT,
-} from '@meeteora/contracts';
-import { toast } from '@meeteora/ui/components/sonner';
-import { useQuery } from '@tanstack/react-query';
+} from "@meeteora/contracts";
+import { toast } from "@meeteora/ui/components/sonner";
+import { useQuery } from "@tanstack/react-query";
 import {
   createContext,
   type ReactNode,
@@ -16,13 +16,14 @@ import {
   useMemo,
   useRef,
   useState,
-} from 'react';
-import { formatDateTime } from '@/lib/format';
-import { useInvalidateBookings } from '@/components/bookings/use-invalidate-bookings';
-import { useTRPC } from '@/trpc/provider';
+} from "react";
+import { formatDateTime } from "@/lib/format";
+import { useCurrentMembership } from "@/lib/organizations/hooks";
+import { useInvalidateBookings } from "@/components/bookings/use-invalidate-bookings";
+import { useTRPC } from "@/trpc/provider";
 
-const STREAM_URL = '/notifications/stream';
-const STORAGE_KEY = 'meeteora.notifications';
+const STREAM_URL = "/notifications/stream";
+const STORAGE_KEY = "meeteora.notifications";
 const MAX_NOTIFICATIONS = 100;
 
 interface Markers {
@@ -36,7 +37,7 @@ interface NotificationsContextValue {
   unreadCount: number;
   markAllRead: () => void;
   clear: () => void;
-  /** Event type name for a booking's rule id; the id until names load. */
+
   serviceName: (ruleId: string) => string;
 }
 
@@ -48,7 +49,7 @@ export function useNotifications(): NotificationsContextValue {
   const value = useContext(NotificationsContext);
   if (!value) {
     throw new Error(
-      'useNotifications must be used within NotificationsProvider',
+      "useNotifications must be used within NotificationsProvider",
     );
   }
   return value;
@@ -56,17 +57,24 @@ export function useNotifications(): NotificationsContextValue {
 
 export function describeNotification(
   { booking }: AppNotification,
+  timeZone: string,
   serviceName: (ruleId: string) => string = (ruleId) => ruleId,
 ): string {
-  return `${booking.attendee.name} · ${serviceName(booking.ruleId)} · ${formatDateTime(booking.startAt)}`;
+  return `${booking.attendee.name} · ${serviceName(booking.ruleId)} · ${formatDateTime(booking.startAt, timeZone)}`;
 }
 
-function readMarkers(): Markers {
+function storageKey(organizationId: string): string {
+  return `${STORAGE_KEY}:${organizationId}`;
+}
+
+function readMarkers(organizationId: string): Markers {
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
-    return { readAt: stored.readAt ?? '', clearedAt: stored.clearedAt ?? '' };
+    const stored = JSON.parse(
+      localStorage.getItem(storageKey(organizationId)) ?? "{}",
+    );
+    return { readAt: stored.readAt ?? "", clearedAt: stored.clearedAt ?? "" };
   } catch {
-    return { readAt: '', clearedAt: '' };
+    return { readAt: "", clearedAt: "" };
   }
 }
 
@@ -80,24 +88,28 @@ function newestFirst(
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const trpc = useTRPC();
+  const { organization } = useCurrentMembership();
+  const organizationId = organization.id;
+  const timeZoneRef = useRef(organization.timeZone);
+  timeZoneRef.current = organization.timeZone;
   const invalidateBookings = useInvalidateBookings();
   const { data: eventTypes } = useQuery(trpc.eventTypes.list.queryOptions());
   const serviceName = useMemo(() => {
     const names = new Map(eventTypes?.map(({ id, name }) => [id, name]));
     return (ruleId: string) => names.get(ruleId) ?? ruleId;
   }, [eventTypes]);
-  // The stream effect reads names through a ref so it doesn't reconnect.
   const serviceNameRef = useRef(serviceName);
   serviceNameRef.current = serviceName;
   const [received, setReceived] = useState<Array<AppNotification>>([]);
   const [markers, setMarkers] = useState<Markers>({
-    readAt: '',
-    clearedAt: '',
+    readAt: "",
+    clearedAt: "",
   });
 
-  useEffect(() => setMarkers(readMarkers()), []);
+  useEffect(() => setMarkers(readMarkers(organizationId)), [organizationId]);
 
   useEffect(() => {
+    setReceived([]);
     const source = new EventSource(STREAM_URL);
     const onSnapshot = (event: MessageEvent<string>) => {
       setReceived(newestFirst(JSON.parse(event.data)));
@@ -110,7 +122,11 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
           : newestFirst([notification, ...current]),
       );
       toast(notification.title, {
-        description: describeNotification(notification, serviceNameRef.current),
+        description: describeNotification(
+          notification,
+          timeZoneRef.current,
+          serviceNameRef.current,
+        ),
       });
       void invalidateBookings();
     };
@@ -121,20 +137,20 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       source.removeEventListener(NOTIFICATION_EVENT, onNotification);
       source.close();
     };
-  }, [invalidateBookings]);
+  }, [invalidateBookings, organizationId]);
 
   const updateMarkers = useCallback(
     (update: (latest: string) => Partial<Markers>) => {
       setMarkers((current) => {
         const now = new Date().toISOString();
-        const newest = received[0]?.createdAt ?? '';
+        const newest = received[0]?.createdAt ?? "";
         const latest = newest > now ? newest : now;
         const next = { ...current, ...update(latest) };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        localStorage.setItem(storageKey(organizationId), JSON.stringify(next));
         return next;
       });
     },
-    [received],
+    [received, organizationId],
   );
 
   const value = useMemo<NotificationsContextValue>(() => {

@@ -3,6 +3,7 @@ import { MessagePattern, Payload } from "@nestjs/microservices";
 import {
   type BookingRules,
   SchedulingPatterns,
+  type TenantScoped,
   type UpdateBookingRulesRequest,
 } from "@meeteora/contracts";
 import { BookingRulesService } from "./booking-rules.service";
@@ -15,8 +16,8 @@ export class BookingRulesController {
   ) {}
 
   @MessagePattern(SchedulingPatterns.getBookingRules)
-  get(): Promise<BookingRules> {
-    return this.bookingRules.get();
+  get(@Payload() request: TenantScoped): Promise<BookingRules> {
+    return this.bookingRules.get(request);
   }
 
   @MessagePattern(SchedulingPatterns.updateBookingRules)

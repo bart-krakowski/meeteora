@@ -5,6 +5,7 @@ import {
   type EventType,
   type EventTypeIdRequest,
   SchedulingPatterns,
+  type TenantScoped,
 } from '@meeteora/contracts';
 import { EventTypesService } from './event-types.service';
 
@@ -15,8 +16,8 @@ export class EventTypesController {
   ) {}
 
   @MessagePattern(SchedulingPatterns.listEventTypes)
-  list(): Promise<Array<EventType>> {
-    return this.eventTypes.list();
+  list(@Payload() request: TenantScoped): Promise<Array<EventType>> {
+    return this.eventTypes.list(request);
   }
 
   @MessagePattern(SchedulingPatterns.createEventType)

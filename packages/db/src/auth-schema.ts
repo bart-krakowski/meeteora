@@ -1,10 +1,3 @@
-/**
- * Better Auth core tables (users, sessions, accounts, verifications), owned by
- * the auth service. Generated with `pnpm --filter auth auth:generate`, then
- * timestamps switched to `withTimezone` to match the rest of the schema.
- * Re-apply that tweak after regenerating, or drizzle-kit will emit a migration
- * dropping the time zones.
- */
 import { relations } from "drizzle-orm";
 import { pgTable, text, timestamp, boolean, index } from "drizzle-orm/pg-core";
 

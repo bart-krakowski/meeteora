@@ -1,4 +1,4 @@
-import { CalendarCheckIcon, CalendarIcon, type Icon, LayoutDashboardIcon, TicketIcon, UsersIcon } from "@meeteora/ui/components/icons"
+import { CalendarCheckIcon, CalendarIcon, type Icon, LayoutDashboardIcon, SettingsIcon, TicketIcon, UsersIcon } from "@meeteora/ui/components/icons"
 
 export interface NavItem {
   title: string;
@@ -12,6 +12,7 @@ export const navItems: Array<NavItem> = [
   { title: "Calendar", href: "/calendar", icon: CalendarIcon },
   { title: "Events", href: "/events", icon: TicketIcon },
   { title: "Resources", href: "/resources", icon: UsersIcon },
+  { title: "Settings", href: "/settings", icon: SettingsIcon },
 ];
 
 export function findNavItem(pathname: string): NavItem | undefined {

@@ -3,7 +3,6 @@ import { PageBody, PageHeader } from "@/components/page-header";
 import { getQueryClient, HydrateClient, trpc } from "@/trpc/server";
 import { EventsTable } from "./events-table";
 
-/** The organizer's public events, each with its shareable invitation URL. */
 export async function EventsView() {
   await connection();
   await getQueryClient().prefetchQuery(trpc.publicEvents.list.queryOptions());

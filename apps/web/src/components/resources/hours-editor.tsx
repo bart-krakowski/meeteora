@@ -8,11 +8,16 @@ import {
   WEEKDAYS,
 } from "@meeteora/contracts";
 import { Button } from "@meeteora/ui/components/button";
+import { Calendar } from "@meeteora/ui/components/calendar";
 import { Checkbox } from "@meeteora/ui/components/checkbox";
-import { Field, FieldLabel } from "@meeteora/ui/components/field";
 import { CloseIcon, CopyIcon, PlusIcon } from "@meeteora/ui/components/icons";
-import { Input } from "@meeteora/ui/components/input";
-import { useId, useState } from "react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@meeteora/ui/components/select";
 
 const DAY_LABELS: Record<Weekday, string> = {
   monday: "Monday",
@@ -49,7 +54,6 @@ function formatDayOff(day: string): string {
   return dayOffFormat.format(new Date(`${day}T00:00:00Z`));
 }
 
-/** Per-day problems, so Save can stay disabled until they're fixed. */
 export function rangeErrors(
   weekly: WeeklyHours,
 ): Partial<Record<Weekday, string>> {
@@ -76,7 +80,6 @@ function formatRanges(ranges: Array<TimeRange>): string {
   return ranges.map((range) => `${range.start}–${range.end}`).join(", ");
 }
 
-/** One line for a table cell, e.g. "Mon–Fri 09:00–17:00 · 2 days off". */
 export function summarizeHours({ weekly, daysOff }: ResourceHours): string {
   const groups: Array<{ from: Weekday; to: Weekday; hours: string }> = [];
   for (const day of WEEKDAYS) {
@@ -104,6 +107,55 @@ export function summarizeHours({ weekly, daysOff }: ResourceHours): string {
   return count === 0
     ? weeklyText
     : `${weeklyText} · ${count} ${count === 1 ? "day" : "days"} off`;
+}
+
+const QUARTER_HOURS = Array.from({ length: 97 }, (_, i) => {
+  const minutes = i * 15;
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+});
+const START_TIMES = QUARTER_HOURS.slice(0, -1);
+const END_TIMES = QUARTER_HOURS.slice(1);
+
+function TimeSelect({
+  options,
+  value,
+  invalid,
+  onChange,
+  "aria-label": ariaLabel,
+}: {
+  options: Array<string>;
+  value: string;
+  invalid: boolean;
+  onChange: (time: string) => void;
+  "aria-label": string;
+}) {
+  const times = options.includes(value)
+    ? options
+    : [...options, value].toSorted();
+  return (
+    <Select
+      items={times.map((time) => ({ value: time, label: time }))}
+      value={value}
+      onValueChange={(time) => {
+        if (time) onChange(time);
+      }}
+    >
+      <SelectTrigger
+        aria-label={ariaLabel}
+        aria-invalid={invalid}
+        className="w-28 tabular-nums"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent alignItemWithTrigger={false} className="max-h-72">
+        {times.map((time) => (
+          <SelectItem key={time} value={time} className="tabular-nums">
+            {time}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
 }
 
 export function WeeklyHoursEditor({
@@ -153,36 +205,30 @@ export function WeeklyHoursEditor({
               )}
               {ranges.map((range, index) => (
                 <div key={index} className="flex items-center gap-2">
-                  <Input
-                    type="time"
-                    step={900}
+                  <TimeSelect
+                    options={START_TIMES}
                     value={range.start}
                     aria-label={`${DAY_LABELS[day]} range ${index + 1} start`}
-                    aria-invalid={Boolean(errors[day])}
-                    className="w-32 tabular-nums"
-                    onChange={(event) =>
+                    invalid={Boolean(errors[day])}
+                    onChange={(start) =>
                       setDay(
                         day,
                         ranges.map((r, i) =>
-                          i === index ? { ...r, start: event.target.value } : r,
+                          i === index ? { ...r, start } : r,
                         ),
                       )
                     }
                   />
                   <span className="text-muted-foreground">–</span>
-                  <Input
-                    type="time"
-                    step={900}
+                  <TimeSelect
+                    options={END_TIMES}
                     value={range.end}
                     aria-label={`${DAY_LABELS[day]} range ${index + 1} end`}
-                    aria-invalid={Boolean(errors[day])}
-                    className="w-32 tabular-nums"
-                    onChange={(event) =>
+                    invalid={Boolean(errors[day])}
+                    onChange={(end) =>
                       setDay(
                         day,
-                        ranges.map((r, i) =>
-                          i === index ? { ...r, end: event.target.value } : r,
-                        ),
+                        ranges.map((r, i) => (i === index ? { ...r, end } : r)),
                       )
                     }
                   />
@@ -246,6 +292,16 @@ export function WeeklyHoursEditor({
   );
 }
 
+function parseDay(day: string): Date {
+  const [year, month, date] = day.split("-").map(Number);
+  return new Date(year, month - 1, date);
+}
+
+function formatDay(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 export function DaysOffEditor({
   value,
   onChange,
@@ -255,51 +311,30 @@ export function DaysOffEditor({
   onChange: (daysOff: Array<string>) => void;
   timeZone: string;
 }) {
-  const [newDayOff, setNewDayOff] = useState("");
-  const dayOffId = useId();
   const today = new Intl.DateTimeFormat("en-CA", { timeZone }).format(
     new Date(),
   );
-  const canAdd = Boolean(newDayOff) && !value.includes(newDayOff);
-
-  const add = () => {
-    if (!canAdd) return;
-    onChange([...value, newDayOff].toSorted());
-    setNewDayOff("");
-  };
+  const past = value.filter((day) => day < today);
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-end gap-2">
-        <Field className="gap-2">
-          <FieldLabel htmlFor={dayOffId}>Date</FieldLabel>
-          <Input
-            id={dayOffId}
-            type="date"
-            min={today}
-            value={newDayOff}
-            onChange={(event) => setNewDayOff(event.target.value)}
-            onKeyDown={(event) => {
-              // Enter adds the date instead of submitting the surrounding form.
-              if (event.key === "Enter") {
-                event.preventDefault();
-                add();
-              }
-            }}
-            className="w-44"
-          />
-        </Field>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={!canAdd}
-          onClick={add}
-        >
-          Add day off
-        </Button>
-      </div>
+      <Calendar
+        mode="multiple"
+        numberOfMonths={2}
+        weekStartsOn={1}
+        defaultMonth={parseDay(today)}
+        startMonth={parseDay(today)}
+        disabled={{ before: parseDay(today) }}
+        selected={value.map(parseDay)}
+        onSelect={(dates = []) =>
+          onChange([...new Set([...past, ...dates.map(formatDay)])].toSorted())
+        }
+        className="w-fit rounded-lg border"
+      />
       {value.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No days off.</p>
+        <p className="text-sm text-muted-foreground">
+          No days off. Click dates above to add them.
+        </p>
       ) : (
         <ul className="flex flex-wrap gap-2">
           {value.map((day) => (

@@ -20,6 +20,7 @@ import { cn } from "@meeteora/ui/lib/utils";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatRelative, formatShortDateTime } from "@/lib/format";
+import { useTimeZone } from "@/lib/organizations/hooks";
 import { useNotifications } from "./notifications-provider";
 
 const CLOCK_TICK_MS = 30_000;
@@ -76,6 +77,7 @@ function NotificationItem({
   serviceName: string;
   onNavigate: () => void;
 }) {
+  const timeZone = useTimeZone();
   const { booking } = notification;
   const kind = KIND[notification.kind];
   return (
@@ -125,7 +127,7 @@ function NotificationItem({
               notification.kind === "booking.cancelled" && "line-through",
             )}
           >
-            {formatShortDateTime(booking.startAt)}
+            {formatShortDateTime(booking.startAt, timeZone)}
           </p>
         </div>
       </Link>
@@ -206,8 +208,6 @@ export function NotificationsPanel() {
           {notifications.length === 0 ? (
             <EmptyState />
           ) : (
-            // Flex column: the viewport's `size-full` can't resolve against a
-            // max-height alone, so it would grow past the root and over the footer.
             <ScrollArea className="flex max-h-96 min-h-0 flex-col">
               <ul className="divide-y divide-border/60">
                 {notifications.map((notification) => (

@@ -1,28 +1,41 @@
-import { Controller, Get, Inject, Query } from '@nestjs/common';
-import type { ListSlotsResponse } from '@meeteora/contracts';
-import { parseDate } from './parse-date';
-import { SchedulingClient } from './scheduling.client';
+import { Controller, Get, Inject, Query, UseGuards } from "@nestjs/common";
+import type { ListSlotsResponse, Membership } from "@meeteora/contracts";
+import { AuthGuard } from "../auth/auth.guard";
+import { CurrentTenant, TenantGuard } from "../tenants/tenant.guard";
+import { parseDate } from "./parse-date";
+import { SchedulingClient } from "./scheduling.client";
 
 const DEFAULT_WINDOW_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-@Controller('slots')
+export function slotsWindow(
+  fromParam?: string,
+  toParam?: string,
+): { from: string; to: string } {
+  const from = fromParam === undefined ? new Date() : parseDate(fromParam);
+  const to =
+    toParam === undefined
+      ? new Date(from.getTime() + DEFAULT_WINDOW_DAYS * DAY_MS)
+      : parseDate(toParam);
+  return { from: from.toISOString(), to: to.toISOString() };
+}
+
+@Controller("slots")
+@UseGuards(AuthGuard, TenantGuard)
 export class SlotsController {
-  constructor(@Inject(SchedulingClient) private readonly scheduling: SchedulingClient) {}
+  constructor(
+    @Inject(SchedulingClient) private readonly scheduling: SchedulingClient,
+  ) {}
 
   @Get()
   list(
-    @Query('from') fromParam?: string,
-    @Query('to') toParam?: string,
+    @CurrentTenant() tenant: Membership,
+    @Query("from") fromParam?: string,
+    @Query("to") toParam?: string,
   ): Promise<ListSlotsResponse> {
-    const from = fromParam === undefined ? new Date() : parseDate(fromParam);
-    const to =
-      toParam === undefined
-        ? new Date(from.getTime() + DEFAULT_WINDOW_DAYS * DAY_MS)
-        : parseDate(toParam);
     return this.scheduling.listSlots({
-      from: from.toISOString(),
-      to: to.toISOString(),
+      organizationId: tenant.organization.id,
+      ...slotsWindow(fromParam, toParam),
     });
   }
 }

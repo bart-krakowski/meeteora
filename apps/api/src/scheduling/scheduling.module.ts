@@ -5,6 +5,7 @@ import { ClientsModule, Transport } from "@nestjs/microservices";
 import { BookingRulesController } from "./booking-rules.controller";
 import { BookingsController } from "./bookings.controller";
 import { EventTypesController } from "./event-types.controller";
+import { PublicBookingController } from "./public-booking.controller";
 import { ResourcesController } from "./resources.controller";
 import { SCHEDULING_SERVICE, SchedulingClient } from "./scheduling.client";
 import { SlotsController } from "./slots.controller";
@@ -32,6 +33,7 @@ import { SlotsController } from "./slots.controller";
     EventTypesController,
     ResourcesController,
     BookingRulesController,
+    PublicBookingController,
   ],
   providers: [SchedulingClient],
   exports: [SchedulingClient],

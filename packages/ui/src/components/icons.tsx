@@ -187,6 +187,19 @@ export function CloseIcon(props: IconProps) {
   );
 }
 
+export function SettingsIcon(props: IconProps) {
+  return (
+    <IconSvg {...props}>
+      <line x1="2.75" y1="4.5" x2="8.75" y2="4.5" />
+      <circle cx="10.5" cy="4.5" r="1.75" />
+      <line x1="12.25" y1="4.5" x2="13.25" y2="4.5" />
+      <line x1="2.75" y1="11.5" x2="3.75" y2="11.5" />
+      <circle cx="5.5" cy="11.5" r="1.75" />
+      <line x1="7.25" y1="11.5" x2="13.25" y2="11.5" />
+    </IconSvg>
+  );
+}
+
 export function PlusIcon(props: IconProps) {
   return (
     <IconSvg {...props}>
@@ -303,7 +316,6 @@ export function MoreHorizontalIcon(props: IconProps) {
   );
 }
 
-/** Sidebar toggle, Linear-style: a soft frame with the panel inset on the left. */
 export function SidebarLeftIcon({
   expanded = true,
   ...props
@@ -311,7 +323,6 @@ export function SidebarLeftIcon({
   return (
     <IconSvg {...props}>
       <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="3" />
-      {/* The panel: wide when the sidebar is expanded, a sliver when hidden. */}
       <rect
         x="4"
         y="5"

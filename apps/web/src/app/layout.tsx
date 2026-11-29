@@ -25,8 +25,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      {/* suppressHydrationWarning: browser extensions (e.g. Grammarly)
-          inject data-* attributes into <body> before hydration */}
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <TRPCReactProvider>
           <TooltipProvider>{children}</TooltipProvider>

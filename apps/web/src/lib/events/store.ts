@@ -6,12 +6,6 @@ import type {
   RegistrationStatus,
 } from "./types";
 
-/**
- * In-memory event store. Public events have no backend service yet; this is
- * the seam to replace with a scheduling-service call once it does. Data lives
- * on globalThis so dev-server reloads keep registrations.
- */
-
 interface StoredAttendee {
   id: string;
   name: string;
@@ -25,7 +19,6 @@ type StoredEvent = Omit<
   "attendeeCount" | "recentAttendees" | "spotsLeft" | "status"
 > & {
   attendees: Array<StoredAttendee>;
-  /** Set by the organizer to stop registrations early. */
   registrationOpen: boolean;
 };
 
@@ -109,7 +102,6 @@ function seed(): Map<string, StoredEvent> {
 }
 
 declare global {
-  // Survives dev hot reloads, so registrations are not lost on every edit.
   var publicEventStore: Map<string, StoredEvent> | undefined;
 }
 

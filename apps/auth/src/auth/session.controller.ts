@@ -8,7 +8,6 @@ import {
 import { type Auth, AUTH } from './auth';
 import { toAuthSession } from './to-auth-session';
 
-/** RPC entry for other services: resolve the session behind a request's headers. */
 @Controller()
 export class SessionController {
   constructor(@Inject(AUTH) private readonly auth: Auth) {}

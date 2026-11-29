@@ -2,19 +2,34 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { ApiError } from "@/lib/api-client";
 import {
+  acceptInvitation,
   cancelBooking,
   createBooking,
+  createInvitation,
+  createOrganization,
+  createPublicBooking,
   createEventType,
   createResource,
+  deleteCurrentOrganization,
   deleteEventType,
   deleteResource,
   fetchBookingRules,
   fetchBookings,
+  fetchCurrentMembership,
+  fetchInvitationPreview,
+  fetchInvitations,
+  fetchMembers,
+  fetchMemberships,
+  fetchPublicEventTypes,
+  fetchPublicOrganization,
+  fetchPublicSlots,
   fetchEventTypes,
   fetchResources,
   fetchSlots,
   rescheduleBooking,
+  revokeInvitation,
   updateBookingRules,
+  updateCurrentOrganization,
   updateResource,
 } from "@/lib/api";
 import {
@@ -43,7 +58,6 @@ function toTrpcCode(status: number | undefined): TRPCError["code"] {
   }
 }
 
-/** Translates ApiClient failures into typed tRPC errors. */
 async function call<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
@@ -205,7 +219,89 @@ const publicEvents = t.router({
     }),
 });
 
+const orgSlug = z
+  .string()
+  .regex(
+    /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/,
+    "3–40 lowercase letters, digits or dashes; start and end with a letter or digit.",
+  );
+const orgName = z.string().trim().min(1, "Enter a name.").max(80);
+const timeZone = z.string().min(1);
+const memberRole = z.enum(["owner", "member"]);
+
+const organizations = t.router({
+  list: t.procedure.query(() => call(fetchMemberships)),
+  current: t.procedure.query(() => call(fetchCurrentMembership)),
+  create: t.procedure
+    .input(z.object({ name: orgName, slug: orgSlug.optional(), timeZone: timeZone.optional() }))
+    .mutation(({ input }) => call(() => createOrganization(input))),
+  update: t.procedure
+    .input(z.object({ name: orgName, slug: orgSlug, timeZone }).partial())
+    .mutation(({ input }) => call(() => updateCurrentOrganization(input))),
+  delete: t.procedure
+    .input(z.object({ confirmSlug: z.string() }))
+    .mutation(({ input }) =>
+      call(() => deleteCurrentOrganization(input.confirmSlug)),
+    ),
+  members: t.procedure.query(() => call(fetchMembers)),
+  invitations: t.procedure.query(() => call(fetchInvitations)),
+  invite: t.procedure
+    .input(
+      z.object({
+        role: memberRole,
+        email: z.string().trim().email().optional().or(z.literal("")),
+      }),
+    )
+    .mutation(({ input }) =>
+      call(() =>
+        createInvitation({ role: input.role, email: input.email || undefined }),
+      ),
+    ),
+  revokeInvitation: t.procedure
+    .input(z.object({ id: z.string().uuid() }))
+    .mutation(({ input }) => call(() => revokeInvitation(input.id))),
+});
+
+const invitations = t.router({
+  preview: t.procedure
+    .input(z.object({ token: z.string().min(1) }))
+    .query(({ input }) => call(() => fetchInvitationPreview(input.token))),
+  accept: t.procedure
+    .input(z.object({ token: z.string().min(1) }))
+    .mutation(({ input }) => call(() => acceptInvitation(input.token))),
+});
+
+const publicBooking = t.router({
+  organization: t.procedure
+    .input(z.object({ org: z.string().min(1) }))
+    .query(({ input }) => call(() => fetchPublicOrganization(input.org))),
+  eventTypes: t.procedure
+    .input(z.object({ org: z.string().min(1) }))
+    .query(({ input }) => call(() => fetchPublicEventTypes(input.org))),
+  slots: t.procedure
+    .input(z.object({ org: z.string().min(1) }))
+    .query(({ input }) => call(() => fetchPublicSlots(input.org))),
+  book: t.procedure
+    .input(
+      z.object({
+        org: z.string().min(1),
+        ruleId: z.string().uuid(),
+        start: z.string().datetime(),
+        attendee: z.object({
+          name: z.string().trim().min(1),
+          email: z.string().trim().email(),
+        }),
+      }),
+    )
+    .mutation(({ input: { org, ...booking } }) =>
+      call(() => createPublicBooking(org, booking)),
+    ),
+});
+
 export const appRouter = t.router({
+  organizations,
+  invitations,
+  publicBooking,
   bookings,
   eventTypes,
   resources,

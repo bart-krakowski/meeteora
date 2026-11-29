@@ -87,7 +87,6 @@ export function validDaysOff(daysOff: unknown): Array<string> {
   return [...new Set(days)].toSorted();
 }
 
-/** Reads stored jsonb defensively: unknown weekdays are dropped, missing ones closed. */
 export function storedHours(row: {
   weekly: Record<string, Array<TimeRange>>;
   daysOff: Array<string>;

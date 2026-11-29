@@ -4,6 +4,8 @@ import { ConfigService } from "@nestjs/config";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { AUTH_SERVICE, AuthClient } from "./auth.client";
 import { AuthGuard } from "./auth.guard";
+import { TenantGuard } from "../tenants/tenant.guard";
+import { TenantsClient } from "../tenants/tenants.client";
 import { MeController } from "./me.controller";
 
 @Global()
@@ -25,7 +27,7 @@ import { MeController } from "./me.controller";
     ]),
   ],
   controllers: [MeController],
-  providers: [AuthClient, AuthGuard],
-  exports: [AuthClient, AuthGuard],
+  providers: [AuthClient, AuthGuard, TenantsClient, TenantGuard],
+  exports: [AuthClient, AuthGuard, TenantsClient, TenantGuard],
 })
 export class AuthModule {}

@@ -5,6 +5,7 @@ import {
   type Resource,
   type ResourceIdRequest,
   SchedulingPatterns,
+  type TenantScoped,
   type UpdateResourceRequest,
 } from "@meeteora/contracts";
 import { ResourcesService } from "./resources.service";
@@ -16,8 +17,8 @@ export class ResourcesController {
   ) {}
 
   @MessagePattern(SchedulingPatterns.listResources)
-  list(): Promise<Array<Resource>> {
-    return this.resources.list();
+  list(@Payload() request: TenantScoped): Promise<Array<Resource>> {
+    return this.resources.list(request);
   }
 
   @MessagePattern(SchedulingPatterns.createResource)

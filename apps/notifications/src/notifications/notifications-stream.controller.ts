@@ -1,8 +1,11 @@
 import {
+  BadRequestException,
   Controller,
   Headers,
   Inject,
   type MessageEvent,
+  ParseUUIDPipe,
+  Query,
   Sse,
 } from '@nestjs/common';
 import {
@@ -44,16 +47,24 @@ export class NotificationsStreamController {
 
   @Sse('stream')
   stream(
+    @Query('organizationId', new ParseUUIDPipe({ optional: true }))
+    organizationId: string | undefined,
     @Headers('last-event-id') lastEventId?: string,
   ): Observable<MessageEvent> {
+    if (!organizationId) {
+      throw new BadRequestException('organizationId is required');
+    }
     const notifications = defer(() => {
       const missed = lastEventId
-        ? this.hub.missedSince(lastEventId)
+        ? this.hub.missedSince(lastEventId, organizationId)
         : undefined;
       const head = missed
         ? from(missed.map(notificationEvent))
-        : of(snapshotEvent(this.hub.snapshot()));
-      return concat(head, this.hub.live.pipe(map(notificationEvent)));
+        : of(snapshotEvent(this.hub.snapshot(organizationId)));
+      return concat(
+        head,
+        this.hub.liveFor(organizationId).pipe(map(notificationEvent)),
+      );
     });
     const heartbeats = interval(HEARTBEAT_MS).pipe(
       map((): MessageEvent => ({ comment: 'ping' })),

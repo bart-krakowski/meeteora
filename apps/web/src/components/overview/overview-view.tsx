@@ -14,12 +14,11 @@ import { useMemo } from "react";
 import { BookingsTable } from "@/components/bookings/bookings-table";
 import { useBookingNames } from "@/components/bookings/use-booking-names";
 import { PageBody, PageHeader } from "@/components/page-header";
-import { TIME_ZONE } from "@/lib/format";
+import { useTimeZone } from "@/lib/organizations/hooks";
 import { useTRPC } from "@/trpc/provider";
 
-const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE });
-
-function summarize(bookings: Array<Booking>, now: Date) {
+function summarize(bookings: Array<Booking>, now: Date, timeZone: string) {
+  const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone });
   const confirmed = bookings.filter(
     (booking) => booking.status === "confirmed",
   );
@@ -46,7 +45,6 @@ function StatCard({ title, value }: { title: string; value: number }) {
   );
 }
 
-/** `now` is the request time as ISO; it's also the bookings query input. */
 export function OverviewView({ now: nowIso }: { now: string }) {
   const trpc = useTRPC();
   const { data: bookings } = useSuspenseQuery(
@@ -58,7 +56,11 @@ export function OverviewView({ now: nowIso }: { now: string }) {
   const { eventTypeNames, resourceNames } = useBookingNames();
 
   const now = useMemo(() => new Date(nowIso), [nowIso]);
-  const stats = useMemo(() => summarize(bookings, now), [bookings, now]);
+  const timeZone = useTimeZone();
+  const stats = useMemo(
+    () => summarize(bookings, now, timeZone),
+    [bookings, now, timeZone],
+  );
   const confirmed = useMemo(
     () => bookings.filter((booking) => booking.status === "confirmed"),
     [bookings],
@@ -66,7 +68,10 @@ export function OverviewView({ now: nowIso }: { now: string }) {
 
   return (
     <PageBody>
-      <PageHeader title="Overview" description="Today's numbers and what's coming up." />
+      <PageHeader
+        title="Overview"
+        description="Today's numbers and what's coming up."
+      />
       <section className="grid grid-cols-2 gap-4 @xl/main:grid-cols-4">
         <StatCard title="Upcoming" value={stats.upcoming} />
         <StatCard title="Today" value={stats.today} />
@@ -77,9 +82,11 @@ export function OverviewView({ now: nowIso }: { now: string }) {
       <section className="flex flex-col gap-3">
         <div className="flex items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <h2 className="font-heading text-base font-medium">Upcoming bookings</h2>
+            <h2 className="font-heading text-base font-medium">
+              Upcoming bookings
+            </h2>
             <p className="text-sm text-muted-foreground">
-              Confirmed appointments, {TIME_ZONE} time.
+              Confirmed appointments, {timeZone} time.
             </p>
           </div>
           <Button

@@ -1,6 +1,8 @@
 import type { EventPrice, PublicEvent } from "./types";
 
-export function formatEventDate(event: Pick<PublicEvent, "startsAt" | "timeZone">) {
+export function formatEventDate(
+  event: Pick<PublicEvent, "startsAt" | "timeZone">,
+) {
   return new Intl.DateTimeFormat("en-GB", {
     weekday: "long",
     day: "numeric",
@@ -10,7 +12,6 @@ export function formatEventDate(event: Pick<PublicEvent, "startsAt" | "timeZone"
   }).format(new Date(event.startsAt));
 }
 
-/** "19:00 – 22:30 CET" */
 export function formatEventTime(
   event: Pick<PublicEvent, "startsAt" | "endsAt" | "timeZone">,
 ) {
@@ -29,7 +30,6 @@ export function formatEventTime(
   return `${time.format(new Date(event.startsAt))} – ${time.format(new Date(event.endsAt))} ${zone}`.trim();
 }
 
-/** "3 Dec" */
 export function formatShortDate(iso: string, timeZone: string) {
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
@@ -53,14 +53,16 @@ export function formatPrice(price: EventPrice | null) {
 
 export function initials(name: string) {
   const parts = name.trim().split(/\s+/);
-  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts.at(-1)![0] : "")).toUpperCase();
+  return (
+    (parts[0]?.[0] ?? "") + (parts.length > 1 ? parts.at(-1)![0] : "")
+  ).toUpperCase();
 }
 
-const icsStamp = (iso: string) => iso.replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+const icsStamp = (iso: string) =>
+  iso.replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 const icsEscape = (text: string) =>
   text.replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
 
-/** A minimal iCalendar file for "Add to calendar". */
 export function toIcs(event: PublicEvent, url: string) {
   return [
     "BEGIN:VCALENDAR",
@@ -79,15 +81,19 @@ export function toIcs(event: PublicEvent, url: string) {
   ].join("\r\n");
 }
 
-/** "3 h 30 min" */
-export function formatDuration(event: Pick<PublicEvent, "startsAt" | "endsAt">) {
-  const minutes = Math.round((Date.parse(event.endsAt) - Date.parse(event.startsAt)) / 60_000);
+export function formatDuration(
+  event: Pick<PublicEvent, "startsAt" | "endsAt">,
+) {
+  const minutes = Math.round(
+    (Date.parse(event.endsAt) - Date.parse(event.startsAt)) / 60_000,
+  );
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return [hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(" ");
+  return [hours && `${hours} h`, rest && `${rest} min`]
+    .filter(Boolean)
+    .join(" ");
 }
 
-/** "03.12.2026" */
 export function formatDotDate(iso: string, timeZone: string) {
   return new Intl.DateTimeFormat("de-DE", {
     day: "2-digit",

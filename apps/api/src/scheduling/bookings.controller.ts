@@ -1,4 +1,4 @@
-import type { Attendee, Booking } from "@meeteora/contracts";
+import type { Attendee, Booking, Membership } from "@meeteora/contracts";
 import {
   BadRequestException,
   Body,
@@ -14,10 +14,11 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { AuthGuard } from "../auth/auth.guard";
+import { CurrentTenant, TenantGuard } from "../tenants/tenant.guard";
 import { parseDate } from "./parse-date";
 import { SchedulingClient } from "./scheduling.client";
 
-interface CreateBookingBody {
+export interface CreateBookingBody {
   ruleId?: unknown;
   start?: unknown;
   attendee?: { name?: unknown; email?: unknown };
@@ -35,56 +36,86 @@ function parseAttendee(value: CreateBookingBody["attendee"]): Attendee {
   return { name, email };
 }
 
+export function parseCreateBooking(body: CreateBookingBody): {
+  ruleId: string;
+  start: string;
+  attendee: Attendee;
+} {
+  if (typeof body?.ruleId !== "string")
+    throw new BadRequestException("ruleId must be a string");
+  if (typeof body.start !== "string")
+    throw new BadRequestException("start must be a string");
+  return {
+    ruleId: body.ruleId,
+    start: parseDate(body.start).toISOString(),
+    attendee: parseAttendee(body.attendee),
+  };
+}
+
 @Controller("bookings")
+@UseGuards(AuthGuard, TenantGuard)
 export class BookingsController {
   constructor(
     @Inject(SchedulingClient) private readonly scheduling: SchedulingClient,
   ) {}
 
   @Post()
-  create(@Body() body: CreateBookingBody): Promise<Booking> {
-    if (typeof body.ruleId !== "string")
-      throw new BadRequestException("ruleId must be a string");
-    if (typeof body.start !== "string")
-      throw new BadRequestException("start must be a string");
-    const start = parseDate(body.start);
+  create(
+    @CurrentTenant() tenant: Membership,
+    @Body() body: CreateBookingBody,
+  ): Promise<Booking> {
     return this.scheduling.createBooking({
-      ruleId: body.ruleId,
-      start: start.toISOString(),
-      attendee: parseAttendee(body.attendee),
+      organizationId: tenant.organization.id,
+      ...parseCreateBooking(body),
     });
   }
 
   @Get()
-  @UseGuards(AuthGuard)
-  list(@Query("from") fromParam?: string): Promise<Array<Booking>> {
+  list(
+    @CurrentTenant() tenant: Membership,
+    @Query("from") fromParam?: string,
+  ): Promise<Array<Booking>> {
     const from = fromParam === undefined ? new Date() : parseDate(fromParam);
-    return this.scheduling.listBookings({ from: from.toISOString() });
+    return this.scheduling.listBookings({
+      organizationId: tenant.organization.id,
+      from: from.toISOString(),
+    });
   }
 
   @Get(":id")
-  @UseGuards(AuthGuard)
-  get(@Param("id", new ParseUUIDPipe()) id: string): Promise<Booking> {
-    return this.scheduling.getBooking({ id });
+  get(
+    @CurrentTenant() tenant: Membership,
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<Booking> {
+    return this.scheduling.getBooking({
+      organizationId: tenant.organization.id,
+      id,
+    });
   }
 
   @Patch(":id")
-  @UseGuards(AuthGuard)
   reschedule(
+    @CurrentTenant() tenant: Membership,
     @Param("id", new ParseUUIDPipe()) id: string,
     @Body() body: { start?: unknown },
   ): Promise<Booking> {
     if (typeof body.start !== "string")
       throw new BadRequestException("start must be a string");
     return this.scheduling.rescheduleBooking({
+      organizationId: tenant.organization.id,
       id,
       start: parseDate(body.start).toISOString(),
     });
   }
 
   @Delete(":id")
-  @UseGuards(AuthGuard)
-  cancel(@Param("id", new ParseUUIDPipe()) id: string): Promise<Booking> {
-    return this.scheduling.cancelBooking({ id });
+  cancel(
+    @CurrentTenant() tenant: Membership,
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<Booking> {
+    return this.scheduling.cancelBooking({
+      organizationId: tenant.organization.id,
+      id,
+    });
   }
 }

@@ -102,10 +102,14 @@ function settingsOf({
   bufferAfterMinutes,
   maxHorizonDays,
 }: BookingRulesSettings): BookingRulesSettings {
-  return { slotStepMinutes, minNoticeMinutes, bufferAfterMinutes, maxHorizonDays };
+  return {
+    slotStepMinutes,
+    minNoticeMinutes,
+    bufferAfterMinutes,
+    maxHorizonDays,
+  };
 }
 
-/** Slot rules shared by every resource and event type. */
 export function BookingRulesDialog() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -147,7 +151,9 @@ export function BookingRulesDialog() {
         if (next) setDraft(settingsOf(saved));
       }}
     >
-      <DialogTrigger render={<Button variant="outline">Booking rules</Button>} />
+      <DialogTrigger
+        render={<Button variant="outline">Booking rules</Button>}
+      />
       <DialogContent className="sm:max-w-2xl">
         <form
           className="flex flex-col gap-6"

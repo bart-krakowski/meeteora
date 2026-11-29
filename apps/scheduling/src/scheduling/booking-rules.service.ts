@@ -4,18 +4,18 @@ import type {
   BookingRules,
   BookingRulesSettings,
   RpcError,
+  TenantScoped,
   UpdateBookingRulesRequest,
 } from "@meeteora/contracts";
-import { availability, organizations } from "@meeteora/db";
+import { availability } from "@meeteora/db";
 import { eq } from "drizzle-orm";
 import {
   DATABASE,
   type Database,
   type DatabaseExecutor,
 } from "../database/database";
-import { DEFAULT_BOOKING_RULES, TIME_ZONE } from "./schedule";
-
-const DEFAULT_ORGANIZATION_SLUG = "default";
+import { DEFAULT_BOOKING_RULES } from "./schedule";
+import { organizationTimeZone } from "./tenant";
 
 function rpcError(status: number, message: string): RpcException {
   return new RpcException({ status, message } satisfies RpcError);
@@ -60,29 +60,33 @@ function validRules(request: UpdateBookingRulesRequest): BookingRulesSettings {
   };
 }
 
-/** Slot rules shared by every resource and event type (stored in `availability`). */
 @Injectable()
 export class BookingRulesService {
   @Inject(DATABASE)
   private readonly db: Database;
 
-  async get(): Promise<BookingRules> {
-    return { timeZone: TIME_ZONE, ...(await this.settings()) };
+  async get({ organizationId }: TenantScoped): Promise<BookingRules> {
+    return {
+      timeZone: await organizationTimeZone(this.db, organizationId),
+      ...(await this.settings(organizationId)),
+    };
   }
 
   async update(request: UpdateBookingRulesRequest): Promise<BookingRules> {
+    const { organizationId } = request;
     const rules = validRules(request);
-    const organizationId = await this.defaultOrganizationId(this.db);
+    const timeZone = await organizationTimeZone(this.db, organizationId);
     const values = { ...rules, updatedAt: new Date() };
     await this.db
       .insert(availability)
       .values({ organizationId, ...values })
       .onConflictDoUpdate({ target: availability.organizationId, set: values });
-    return { timeZone: TIME_ZONE, ...rules };
+    return { timeZone, ...rules };
   }
 
-  /** Current rules as slot generation and booking checks read them. */
+
   async settings(
+    organizationId: string,
     executor: DatabaseExecutor = this.db,
   ): Promise<BookingRulesSettings> {
     const [row] = await executor
@@ -93,22 +97,7 @@ export class BookingRulesService {
         maxHorizonDays: availability.maxHorizonDays,
       })
       .from(availability)
-      .innerJoin(
-        organizations,
-        eq(organizations.id, availability.organizationId),
-      )
-      .where(eq(organizations.slug, DEFAULT_ORGANIZATION_SLUG));
+      .where(eq(availability.organizationId, organizationId));
     return row ?? DEFAULT_BOOKING_RULES;
-  }
-
-  private async defaultOrganizationId(
-    executor: DatabaseExecutor,
-  ): Promise<string> {
-    const [organization] = await executor
-      .select({ id: organizations.id })
-      .from(organizations)
-      .where(eq(organizations.slug, DEFAULT_ORGANIZATION_SLUG));
-    if (!organization) throw rpcError(500, "Default organization is missing");
-    return organization.id;
   }
 }

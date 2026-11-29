@@ -7,7 +7,10 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { Pool } from "pg";
+import { TenantsController } from "../tenants/tenants.controller";
+import { TenantsService } from "../tenants/tenants.service";
 import { AUTH, createAuth, type OAuthCredentials } from "./auth";
+import { CONNECTION } from "./connection";
 import { SessionController } from "./session.controller";
 
 function credentials(
@@ -19,7 +22,7 @@ function credentials(
   return clientId && clientSecret ? { clientId, clientSecret } : undefined;
 }
 
-export const CONNECTION = Symbol("CONNECTION");
+export { CONNECTION };
 
 @Global()
 @Module({
@@ -30,12 +33,14 @@ export const CONNECTION = Symbol("CONNECTION");
       useFactory: (config: ConfigService) =>
         createDatabase(config.getOrThrow<string>("DATABASE_URL")),
     },
+    TenantsService,
     {
       provide: AUTH,
-      inject: [ConfigService, CONNECTION],
+      inject: [ConfigService, CONNECTION, TenantsService],
       useFactory: (
         config: ConfigService,
         { db }: ReturnType<typeof createDatabase>,
+        tenants: TenantsService,
       ) => {
         const webOrigin =
           config.get<string>("WEB_ORIGIN") ?? "http://localhost:3000";
@@ -47,12 +52,15 @@ export const CONNECTION = Symbol("CONNECTION");
           social: {
             google: credentials(config, "GOOGLE"),
           },
+          onUserCreated: async (user) => {
+            await tenants.createPersonal(user.id, user.name);
+          },
         });
       },
     },
   ],
-  controllers: [SessionController],
-  exports: [AUTH, CONNECTION],
+  controllers: [SessionController, TenantsController],
+  exports: [AUTH, CONNECTION, TenantsService],
 })
 export class AuthModule implements OnApplicationShutdown {
   @Inject(CONNECTION)

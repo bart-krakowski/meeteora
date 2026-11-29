@@ -3,18 +3,22 @@
 import type { Booking } from "@meeteora/contracts";
 import { Badge } from "@meeteora/ui/components/badge";
 import { Button } from "@meeteora/ui/components/button";
-import { DataTable, dataTableColumns } from "@meeteora/ui/components/data-table";
+import {
+  DataTable,
+  dataTableColumns,
+} from "@meeteora/ui/components/data-table";
 import { toast } from "@meeteora/ui/components/sonner";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { formatDateTime } from "@/lib/format";
+import { useTimeZone } from "@/lib/organizations/hooks";
 import { useTRPC } from "@/trpc/provider";
 import { useInvalidateBookings } from "./use-invalidate-bookings";
 
 interface BookingRow {
   booking: Booking;
   service: string;
-  /** Null when the resource has been deleted. */
+
   host: string | null;
   cancellable: boolean;
 }
@@ -41,6 +45,10 @@ function CancelBookingButton({ id }: { id: string }) {
   );
 }
 
+function WhenCell({ iso }: { iso: string }) {
+  return formatDateTime(iso, useTimeZone());
+}
+
 const column = dataTableColumns<BookingRow>();
 
 const columns = column.columns([
@@ -48,7 +56,7 @@ const columns = column.columns([
     id: "when",
     header: "When",
     sortFn: "basic",
-    cell: ({ getValue }) => formatDateTime(getValue()),
+    cell: ({ getValue }) => <WhenCell iso={getValue()} />,
   }),
   column.accessor((row) => row.booking.attendee.name, {
     id: "attendee",
@@ -69,7 +77,9 @@ const columns = column.columns([
     header: "Host",
     sortFn: "text",
     cell: ({ row }) =>
-      row.original.host ?? <span className="text-muted-foreground">Removed</span>,
+      row.original.host ?? (
+        <span className="text-muted-foreground">Removed</span>
+      ),
   }),
   column.accessor((row) => row.booking.status, {
     id: "status",
@@ -91,11 +101,6 @@ const columns = column.columns([
   }),
 ]);
 
-/**
- * Bookings as a sortable table: when, who, which service, host, status, and
- * Cancel for confirmed bookings that haven't started yet. Rows keep the
- * order they're given until a header is clicked.
- */
 export function BookingsTable({
   bookings,
   eventTypeNames,
@@ -105,7 +110,7 @@ export function BookingsTable({
 }: {
   bookings: Array<Booking>;
   eventTypeNames: ReadonlyMap<string, string>;
-  /** Resource id to name; ids not in it belonged to deleted resources. */
+
   resourceNames: ReadonlyMap<string, string>;
   now: Date;
   emptyMessage?: string;

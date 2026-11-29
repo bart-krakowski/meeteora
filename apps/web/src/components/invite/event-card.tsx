@@ -26,11 +26,6 @@ const REFRESH_MS = 30_000;
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/**
- * The card: one face, set as a type specimen. The name leads, the details
- * sit on hairline rows under it, and the ticket stub holds the live count,
- * the QR code and Register. On a mouse the card leans toward the pointer.
- */
 export function EventCard({
   event,
   text,
@@ -47,7 +42,6 @@ export function EventCard({
   const [revealed, setRevealed] = useState(false);
   const router = useRouter();
 
-  // Live capacity: the server numbers are re-read while the page is open.
   useEffect(() => {
     const id = setInterval(() => {
       if (document.visibilityState === "visible") router.refresh();
@@ -55,13 +49,11 @@ export function EventCard({
     return () => clearInterval(id);
   }, [router]);
 
-  // The count starts once the card has settled.
   useEffect(() => {
     const id = setTimeout(() => setRevealed(true), prefersReducedMotion() ? 0 : 700);
     return () => clearTimeout(id);
   }, []);
 
-  // The card leans a few degrees toward a fine pointer.
   useEffect(() => {
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     if (!finePointer.matches || prefersReducedMotion()) return undefined;
@@ -95,12 +87,9 @@ export function EventCard({
       className={cx(
         "relative grid min-h-dvh w-full place-items-center overflow-clip px-(--edge) py-6",
         "[--edge:64px] min-[1200px]:[--edge:120px] max-sm:py-4 max-sm:[--edge:16px]",
-        // Grain over the ground.
         "after:pointer-events-none after:absolute after:inset-0 after:-z-1 after:bg-(image:--grain) after:opacity-[0.07]",
       )}
     >
-      {/* Card size: 85:55 landscape, as wide as the side margins allow, else as tall as the
-          screen allows; a 55:85 (or taller) portrait card on phones. */}
       <div className="relative z-1 flex flex-col items-center gap-[22px] [--card-w:min(calc(100vw_-_var(--edge)_*_2),calc((100dvh_-_124px)_*_85_/_55))] max-sm:gap-3.5 max-sm:[--card-w:calc(100vw_-_32px)]">
         <div
           data-revealed={revealed || undefined}
@@ -108,12 +97,10 @@ export function EventCard({
           className="group/scene aspect-85/55 w-[max(300px,var(--card-w))] perspective-[2200px] max-sm:aspect-auto max-sm:w-[max(288px,var(--card-w))]"
         >
           <div className="relative size-full transform-3d [transform:rotateX(var(--tilt-x,0deg))_rotateY(var(--tilt-y,0deg))] ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:transition-transform motion-safe:duration-600 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-92 motion-safe:slide-in-from-bottom-12 motion-safe:spin-in-[-5deg] motion-safe:[--tw-animation-duration:1.2s] motion-safe:fill-mode-backwards max-sm:h-auto">
-            {/* Behind the face: its near-black fill is what shows through the notches. */}
             <div
               aria-hidden
               className="absolute inset-0 [transform:translateZ(-2px)] rounded-[16px] bg-black shadow-[0_60px_120px_-40px_rgb(0_0_0/0.95),0_24px_48px_-24px_rgb(0_0_0/0.8)]"
             />
-            {/* The face: body on the left, ticket stub on the right, notched where the stub tears off. */}
             <div
               className={cx(
                 "absolute inset-0 grid grid-cols-[1fr_var(--stub)] grid-rows-1 overflow-hidden rounded-[16px] border border-border bg-card [container-type:size]",
@@ -127,12 +114,10 @@ export function EventCard({
               <div
                 className={cx(
                   "relative grid min-h-0 min-w-0 grid-rows-[auto_1fr_auto] gap-[clamp(10px,1.8cqi,22px)] p-(--pad) max-sm:gap-4",
-                  // The four-column specimen grid (two on phones).
                   "before:pointer-events-none before:absolute before:inset-x-(--pad) before:inset-y-0 before:border-x before:border-border/60 before:bg-[linear-gradient(to_right,color-mix(in_oklab,var(--color-border)_60%,transparent)_1px,transparent_1px)] before:bg-size-[25%_100%] max-sm:before:bg-size-[50%_100%]",
                 )}
               >
                 <Crops />
-                {/* Tags left, the host in the corner like the name on a business card. */}
                 <div className="relative flex min-w-0 items-start justify-between gap-6">
                   <p className={cx(mono, "flex gap-x-[1.8em] text-muted-foreground")}>
                     <span className="text-foreground">01</span>
@@ -149,7 +134,6 @@ export function EventCard({
                   </p>
                 </div>
 
-                {/* As wide as the body, never taller than its share of the card. */}
                 <div className="relative self-end text-(length:--size) [--size:min(calc(var(--fit-l)_*_0.7cqi),22cqh)] max-sm:pt-3 max-sm:[--size:calc(var(--fit-p)_*_0.8cqi)]">
                   <Guide label="Geist Serif" className="top-[0.06em]" />
                   <Guide label="Baseline" className="bottom-[0.115em]" />
@@ -180,19 +164,16 @@ export function EventCard({
                 </dl>
               </div>
 
-              {/* Stub: date, the live count, the link, Register. Moves under the body on phones. */}
               <div
                 className={cx(
                   "relative flex min-h-0 min-w-0 flex-col justify-between gap-[clamp(10px,1.6cqi,20px)] px-[calc(var(--pad)_*_0.75)] py-(--pad)",
                   "max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:grid-rows-[1fr_auto] max-sm:content-between max-sm:gap-x-4 max-sm:gap-y-3.5 max-sm:px-(--pad) max-sm:py-[18px]",
-                  // A hairline ring around each notch, so the cut reads against the dark ground.
                   "before:pointer-events-none before:absolute before:top-[calc(-1_*_var(--notch)_-_2px)] before:left-[calc(-1_*_var(--notch)_-_0.5px)] before:aspect-square before:w-[calc(var(--notch)_*_2_+_2px)] before:rounded-full before:border before:border-foreground/20",
                   "after:pointer-events-none after:absolute after:bottom-[calc(-1_*_var(--notch)_-_2px)] after:left-[calc(-1_*_var(--notch)_-_0.5px)] after:aspect-square after:w-[calc(var(--notch)_*_2_+_2px)] after:rounded-full after:border after:border-foreground/20",
                   "max-sm:before:top-[calc(-1_*_var(--notch))] max-sm:before:left-[calc(-1_*_var(--notch)_-_2px)]",
                   "max-sm:after:top-[calc(-1_*_var(--notch))] max-sm:after:right-[calc(-1_*_var(--notch)_-_2px)] max-sm:after:bottom-auto max-sm:after:left-auto",
                 )}
               >
-                {/* Perforation */}
                 <span
                   aria-hidden
                   className="absolute top-[calc(var(--notch)_+_6px)] bottom-[calc(var(--notch)_+_6px)] -left-px border-l border-dashed border-foreground/15 max-sm:-top-px max-sm:right-[calc(var(--notch)_+_6px)] max-sm:bottom-auto max-sm:left-[calc(var(--notch)_+_6px)] max-sm:border-t max-sm:border-l-0"
@@ -253,11 +234,9 @@ export function EventCard({
 const cx = (...classes: Array<string | false | null | undefined>) =>
   classes.filter(Boolean).join(" ");
 
-/** Small caps-style label text; sizes follow the card (container) width. */
 const monoFace = "font-mono tracking-[0.06em] uppercase";
 const mono = `${monoFace} text-[clamp(10px,0.95cqi,11.5px)] leading-[1.45] max-sm:text-[10.5px]`;
 
-/** Dropped on a narrow landscape card (tablets) so the stub keeps the count, the QR and Register. */
 const narrowHidden = "@max-[760px]:hidden";
 
 const GRAIN =
@@ -269,7 +248,6 @@ const cropClass = cx(
   "after:absolute after:inset-y-0 after:left-1 after:w-px after:bg-foreground/15",
 );
 
-/** Crop marks in the body's corners, half the padding in from each edge. */
 function Crops() {
   return (
     <>
@@ -281,7 +259,6 @@ function Crops() {
   );
 }
 
-/** A dashed typographic guide line across the body, labelled at the right. */
 function Guide({ label, className }: { label: string; className: string }) {
   return (
     <span
@@ -333,7 +310,6 @@ function Row({
 const avatarClass =
   "grid h-[30px] flex-none place-items-center rounded-full font-mono text-[10px] font-medium tracking-[0.02em] max-sm:h-7 motion-safe:group-data-revealed/scene:animate-in fade-in zoom-in-60 slide-in-from-bottom-1.5 duration-550 ease-[cubic-bezier(0.16,1,0.3,1)] delay-[calc(100ms_+_var(--i)_*_70ms)] fill-mode-backwards";
 
-/** Greys from the theme, light to dark. */
 const AVATAR_TONES = [
   "var(--color-foreground)",
   "var(--color-primary)",
@@ -342,7 +318,6 @@ const AVATAR_TONES = [
   "var(--color-secondary)",
 ];
 
-/** The live count, the capacity as tick marks, and who is going. */
 function Capacity({
   event,
   active,
@@ -439,7 +414,6 @@ function Capacity({
   );
 }
 
-/** Counts up to `target` once `active`, then follows live changes. */
 function useCountUp(target: number, active: boolean) {
   const [value, setValue] = useState(target);
   const from = useRef(0);
@@ -471,7 +445,6 @@ function useCountUp(target: number, active: boolean) {
   return value;
 }
 
-/** Below the card: calendar, share, copy. */
 function Actions({ event, url }: { event: PublicEvent; url: string }) {
   const [status, setStatus] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -512,7 +485,6 @@ function Actions({ event, url }: { event: PublicEvent; url: string }) {
             try {
               await navigator.share({ title: event.title, url });
             } catch {
-              /* dismissed */
             }
           } else {
             await copy();
@@ -532,7 +504,6 @@ function Actions({ event, url }: { event: PublicEvent; url: string }) {
   );
 }
 
-/** Text link with an underline that draws in on hover. */
 const actionClass =
   "relative min-h-8 cursor-pointer uppercase text-muted-foreground transition-colors duration-200 hover:text-foreground after:absolute after:inset-x-0 after:bottom-[7px] after:h-px after:origin-right after:scale-x-0 after:bg-current after:transition-[scale] after:duration-350 after:ease-[cubic-bezier(0.16,1,0.3,1)] hover:after:origin-left hover:after:scale-x-100";
 
@@ -543,11 +514,6 @@ function spotsLong(event: PublicEvent) {
   return `${event.spotsLeft} of ${event.capacity} left`;
 }
 
-/**
- * Display size, in container units, so the name fills the card width:
- * the longest line it will balance into, at Geist Serif's ~0.46em average
- * glyph width. Landscape balances into fewer lines than portrait.
- */
 function titleFit(title: string) {
   const length = title.trim().length;
   const longest = Math.max(...title.trim().split(/\s+/).map((word) => word.length));

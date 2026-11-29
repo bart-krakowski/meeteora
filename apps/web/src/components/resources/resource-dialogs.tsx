@@ -1,6 +1,5 @@
 'use client';
 
-import type { Resource } from '@meeteora/contracts';
 import { Button } from '@meeteora/ui/components/button';
 import {
   Dialog,
@@ -27,7 +26,6 @@ import { type ReactElement, useId, useState } from 'react';
 import * as z from 'zod';
 import { useTRPC } from '@/trpc/provider';
 
-/** Refetches the resource list on success and toasts on failure. */
 export function useResourceMutationCallbacks() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -41,9 +39,9 @@ export function useResourceMutationCallbacks() {
   };
 }
 
-const MAX_CAPACITY = 1000;
+export const MAX_CAPACITY = 1000;
 
-const resourceSchema = z.object({
+export const resourceSchema = z.object({
   name: z
     .string()
     .trim()
@@ -201,32 +199,10 @@ export function AddResourceDialog() {
     <ResourceDialog
       trigger={<Button>Add resource</Button>}
       title="Add resource"
-      description="A host or room that bookings can be held by. It's offered right away, Monday to Friday, 9:00 to 17:00. Change that with Hours in its row."
+      description="A host or room that bookings can be held by. It's offered right away, Monday to Friday, 9:00 to 17:00. Change that from its Edit page."
       submitLabel="Add resource"
       pending={create.isPending}
       onSubmit={(values) => create.mutateAsync(values)}
-    />
-  );
-}
-
-export function EditResourceDialog({ resource }: { resource: Resource }) {
-  const trpc = useTRPC();
-  const update = useMutation(
-    trpc.resources.update.mutationOptions(useResourceMutationCallbacks()),
-  );
-  return (
-    <ResourceDialog
-      trigger={
-        <Button variant="ghost" size="sm">
-          Edit
-        </Button>
-      }
-      title={`Edit ${resource.name}`}
-      description="Existing bookings keep their host. A lower capacity only affects new bookings."
-      submitLabel="Save"
-      defaultValues={{ name: resource.name, capacity: resource.capacity }}
-      pending={update.isPending}
-      onSubmit={(values) => update.mutateAsync({ id: resource.id, ...values })}
     />
   );
 }

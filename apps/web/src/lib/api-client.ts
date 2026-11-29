@@ -10,7 +10,6 @@ export class ApiError extends Error {
   }
 }
 
-/** The API's own explanation (`{ message }`), when it sent one. */
 async function errorMessage(response: Response): Promise<string | undefined> {
   try {
     const body: unknown = await response.json();
@@ -21,19 +20,13 @@ async function errorMessage(response: Response): Promise<string | undefined> {
       return message[0];
     }
   } catch {
-    // Not JSON; fall back to the status line.
   }
   return undefined;
 }
 
-/**
- * Minimal typed HTTP client for the internal API gateway.
- * Handles base URL, JSON encoding, query params, and uniform error shape.
- */
 export class ApiClient {
   constructor(
     private readonly baseUrl: string,
-    /** Extra headers per request, e.g. the caller's cookie for authenticated routes. */
     private readonly requestHeaders: () => Promise<Record<string, string>> = async () => ({}),
   ) {}
 
@@ -59,8 +52,8 @@ export class ApiClient {
     return this.request('PUT', this.url(path), body);
   }
 
-  delete<T>(path: string): Promise<T> {
-    return this.request('DELETE', this.url(path));
+  delete<T>(path: string, body?: unknown): Promise<T> {
+    return this.request('DELETE', this.url(path), body);
   }
 
   private url(path: string): URL {
@@ -87,6 +80,7 @@ export class ApiClient {
           `${method} ${url.pathname} failed: ${response.status}`,
       );
     }
+    if (response.status === 204) return undefined as T;
     const data: T = await response.json();
     return data;
   }

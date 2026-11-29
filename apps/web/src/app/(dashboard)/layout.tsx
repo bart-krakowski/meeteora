@@ -16,9 +16,12 @@ const shellStyle: React.CSSProperties = {
 
 export default async function DashboardLayout({ children }: LayoutProps<'/'>) {
   const { user } = await requireSession();
-  // NotificationsProvider reads event types above every page. Hydrate them here:
-  // a page's HydrationBoundary can't fill a query that already exists during SSR.
-  await getQueryClient().prefetchQuery(trpc.eventTypes.list.queryOptions());
+  const queryClient = getQueryClient();
+  await Promise.all([
+    queryClient.fetchQuery(trpc.organizations.current.queryOptions()),
+    queryClient.prefetchQuery(trpc.organizations.list.queryOptions()),
+    queryClient.prefetchQuery(trpc.eventTypes.list.queryOptions()),
+  ]);
 
   return (
     <HydrateClient>

@@ -1,4 +1,8 @@
-import type { Resource, UpdateResourceRequest } from "@meeteora/contracts";
+import type {
+  Membership,
+  Resource,
+  UpdateResourceRequest,
+} from "@meeteora/contracts";
 import {
   BadRequestException,
   Body,
@@ -13,6 +17,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { AuthGuard } from "../auth/auth.guard";
+import { CurrentTenant, TenantGuard } from "../tenants/tenant.guard";
 import { SchedulingClient } from "./scheduling.client";
 
 interface ResourceBody {
@@ -37,12 +42,8 @@ function requireCapacity(body: ResourceBody): number {
   return capacity;
 }
 
-type ResourceChanges = Omit<UpdateResourceRequest, "id">;
+type ResourceChanges = Omit<UpdateResourceRequest, "id" | "organizationId">;
 
-/**
- * A PATCH may change any of name, capacity, weekly hours and days off.
- * Hours are only shape-checked here; the scheduling service validates them.
- */
 function resourceChanges(body: ResourceBody): ResourceChanges {
   const changes: ResourceChanges = {};
   if (body.name !== undefined) changes.name = requireName(body);
@@ -66,20 +67,26 @@ function resourceChanges(body: ResourceBody): ResourceChanges {
 }
 
 @Controller("resources")
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, TenantGuard)
 export class ResourcesController {
   constructor(
     @Inject(SchedulingClient) private readonly scheduling: SchedulingClient,
   ) {}
 
   @Get()
-  list(): Promise<Array<Resource>> {
-    return this.scheduling.listResources();
+  list(@CurrentTenant() tenant: Membership): Promise<Array<Resource>> {
+    return this.scheduling.listResources({
+      organizationId: tenant.organization.id,
+    });
   }
 
   @Post()
-  create(@Body() body: ResourceBody): Promise<Resource> {
+  create(
+    @CurrentTenant() tenant: Membership,
+    @Body() body: ResourceBody,
+  ): Promise<Resource> {
     return this.scheduling.createResource({
+      organizationId: tenant.organization.id,
       name: requireName(body),
       ...(body.capacity !== undefined && { capacity: requireCapacity(body) }),
     });
@@ -87,14 +94,25 @@ export class ResourcesController {
 
   @Patch(":id")
   update(
+    @CurrentTenant() tenant: Membership,
     @Param("id", new ParseUUIDPipe()) id: string,
     @Body() body: ResourceBody,
   ): Promise<Resource> {
-    return this.scheduling.updateResource({ id, ...resourceChanges(body) });
+    return this.scheduling.updateResource({
+      organizationId: tenant.organization.id,
+      id,
+      ...resourceChanges(body),
+    });
   }
 
   @Delete(":id")
-  remove(@Param("id", new ParseUUIDPipe()) id: string): Promise<Resource> {
-    return this.scheduling.deleteResource({ id });
+  remove(
+    @CurrentTenant() tenant: Membership,
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<Resource> {
+    return this.scheduling.deleteResource({
+      organizationId: tenant.organization.id,
+      id,
+    });
   }
 }

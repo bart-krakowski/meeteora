@@ -16,17 +16,13 @@ import { toCivil } from "./civil-time";
 import { EventTypesService } from "./event-types.service";
 import { ResourcesService } from "./resources.service";
 import { BookingRulesService } from "./booking-rules.service";
-import { TIME_ZONE, toWorkingCalendar } from "./schedule";
+import { toWorkingCalendar } from "./schedule";
+import { organizationTimeZone } from "./tenant";
 
 const EVENT_PADDING_MS = 24 * 60 * 60 * 1000;
 const SLOT_LOOKUP_WINDOW_MS = 24 * 60 * 60 * 1000;
-/** Generated per (event type, resource) before merging, so allow more than the default. */
 const MAX_SLOTS = 50_000;
 
-/**
- * Rules are split per resource, so the same event type at the same time comes
- * back once per open resource. Merge those into one slot listing every host.
- */
 function mergeByTime(slots: Array<Slot>): Array<Slot> {
   const merged = new Map<string, Slot>();
   for (const slot of slots) {
@@ -56,41 +52,55 @@ export class SlotsService {
   @Inject(BookingRulesService)
   private readonly bookingRules: BookingRulesService;
 
-  /** `ignoreBookingId` frees the time that booking holds, e.g. while moving it. */
   async list(
+    organizationId: string,
     from: Date,
     to: Date,
     executor: DatabaseExecutor = this.db,
     ignoreBookingId?: string,
   ): Promise<GenerateSlotsResult> {
-    const resources = await this.resources.listSlotResources(executor);
-    const rules = await this.bookingRules.settings(executor);
+    const timeZone = await organizationTimeZone(executor, organizationId);
+    const resources = await this.resources.listSlotResources(
+      organizationId,
+      executor,
+    );
+    const rules = await this.bookingRules.settings(organizationId, executor);
     const result = generateSlots({
       rules: await this.eventTypes.listRules(
+        organizationId,
         resources.map(({ resource }) => resource.id),
         rules,
         executor,
       ),
-      range: { start: toCivil(from, TIME_ZONE), end: toCivil(to, TIME_ZONE) },
-      now: toCivil(new Date(), TIME_ZONE),
-      timeZone: TIME_ZONE,
+      range: { start: toCivil(from, timeZone), end: toCivil(to, timeZone) },
+      now: toCivil(new Date(), timeZone),
+      timeZone,
       calendars: resources.map(({ resource, hours }) =>
-        toWorkingCalendar(resource.id, hours),
+        toWorkingCalendar(resource.id, hours, timeZone),
       ),
       resources: resources.map(({ resource }) => resource),
-      events: await this.occupyingEvents(from, to, executor, ignoreBookingId),
+      events: await this.occupyingEvents(
+        organizationId,
+        timeZone,
+        from,
+        to,
+        executor,
+        ignoreBookingId,
+      ),
       maxSlots: MAX_SLOTS,
     });
     return { ...result, slots: mergeByTime(result.slots) };
   }
 
   async find(
+    organizationId: string,
     ruleId: string,
     start: Date,
     executor: DatabaseExecutor = this.db,
     ignoreBookingId?: string,
   ): Promise<Slot | undefined> {
     const { slots } = await this.list(
+      organizationId,
       start,
       new Date(start.getTime() + SLOT_LOOKUP_WINDOW_MS),
       executor,
@@ -102,6 +112,8 @@ export class SlotsService {
   }
 
   private async occupyingEvents(
+    organizationId: string,
+    timeZone: string,
     from: Date,
     to: Date,
     executor: DatabaseExecutor,
@@ -112,6 +124,7 @@ export class SlotsService {
       .from(bookings)
       .where(
         and(
+          eq(bookings.organizationId, organizationId),
           eq(bookings.status, "confirmed"),
           lt(bookings.startAt, new Date(to.getTime() + EVENT_PADDING_MS)),
           gt(bookings.endAt, new Date(from.getTime() - EVENT_PADDING_MS)),
@@ -121,10 +134,10 @@ export class SlotsService {
 
     return rows.map((row) => ({
       id: row.id,
-      start: toCivil(row.startAt, TIME_ZONE),
-      end: toCivil(row.endAt, TIME_ZONE),
+      start: toCivil(row.startAt, timeZone),
+      end: toCivil(row.endAt, timeZone),
       resourceIds: [row.resourceId],
-      expiresAt: row.expiresAt ? toCivil(row.expiresAt, TIME_ZONE) : undefined,
+      expiresAt: row.expiresAt ? toCivil(row.expiresAt, timeZone) : undefined,
     }));
   }
 }

@@ -49,6 +49,7 @@ export function CalendarViewClient() {
       resources={resources}
       bookings={bookings}
       minNoticeMinutes={bookingRules.minNoticeMinutes}
+      timeZone={bookingRules.timeZone}
       onMoveBooking={(id, start) => reschedule.mutateAsync({ id, start })}
     />
   )

@@ -29,7 +29,6 @@ import { useForm } from "@tanstack/react-form";
 import * as z from "zod";
 import { useInfiniteScroll } from "@/lib/useInfiniteScroll";
 import type {
-  DateParts,
   Day,
   Event,
   EventDateTimeInput,
@@ -74,7 +73,7 @@ import {
   ContextMenuTrigger,
 } from "@meeteora/ui/components/context-menu";
 import { ScrollArea } from "@meeteora/ui/components/scroll-area";
-import { formatDateTime, formatTime, TIME_ZONE } from "@/lib/format";
+import { formatDateTime, formatTime } from "@/lib/format";
 
 const features = calendarFeatures([
   historyFeature,
@@ -194,7 +193,6 @@ type Point = { x: number; y: number };
 
 type ScrollSnapshot = Array<{ element: Element; top: number }>;
 
-/** Every vertically scrollable ancestor (plus the page), with its scrollTop now. */
 function snapshotScroll(from: Element | null | undefined): ScrollSnapshot {
   const snapshot: ScrollSnapshot = [];
   for (let el = from?.parentElement; el; el = el.parentElement) {
@@ -210,16 +208,10 @@ function snapshotScroll(from: Element | null | undefined): ScrollSnapshot {
   return snapshot;
 }
 
-/** How far the content scrolled since the snapshot (autoscroll during drag). */
 function scrolledSince(snapshot: ScrollSnapshot): number {
   return snapshot.reduce((sum, { element, top }) => sum + element.scrollTop - top, 0);
 }
 
-/**
- * The day column under the pointer, by geometry. A DOM hit test doesn't work:
- * the dragged chip stays a DOM child of its origin column, so hit-test
- * ancestry (and dnd-kit's own target) keeps reporting the origin day.
- */
 function dayAtPoint({ x, y }: Point): string | undefined {
   for (const column of document.querySelectorAll<HTMLElement>(
     "[data-day-drop]",
@@ -437,21 +429,29 @@ function toResource({ id, name, capacity }: CalendarResource): Resource {
   return { id, label: name, capacity: [capacity] };
 }
 
-const wallClockFormat = new Intl.DateTimeFormat("en-CA", {
-  timeZone: TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hourCycle: "h23",
-});
+const wallClockFormats = new Map<string, Intl.DateTimeFormat>();
 
-/** Instant -> naive wall-clock string in TIME_ZONE; calendar runs on naive times. */
-function toWallClock(iso: string): string {
+function wallClockFormat(timeZone: string): Intl.DateTimeFormat {
+  let format = wallClockFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    });
+    wallClockFormats.set(timeZone, format);
+  }
+  return format;
+}
+
+function toWallClock(iso: string, timeZone: string): string {
   const parts = Object.fromEntries(
-    wallClockFormat
+    wallClockFormat(timeZone)
       .formatToParts(new Date(iso))
       .map((part) => [part.type, part.value]),
   );
@@ -462,32 +462,38 @@ function formatNotice(minutes: number): string {
   return minutes % 60 === 0 ? `${minutes / 60}h` : `${minutes} min`;
 }
 
-/** Naive wall-clock string in TIME_ZONE -> ISO instant (DST-safe). */
-function fromWallClock(wallClock: string): string {
+function fromWallClock(wallClock: string, timeZone: string): string {
   const target = Date.parse(`${wallClock}Z`);
   let epoch = target;
   for (let pass = 0; pass < 2; pass++) {
-    const seen = Date.parse(`${toWallClock(new Date(epoch).toISOString())}Z`);
+    const seen = Date.parse(
+      `${toWallClock(new Date(epoch).toISOString(), timeZone)}Z`,
+    );
     epoch -= seen - target;
   }
   return new Date(epoch).toISOString();
 }
 
-function formatWallClockRange(start: string, end: string): string {
-  const startIso = fromWallClock(start);
-  return `${formatDateTime(startIso)}–${formatTime(fromWallClock(end))}`;
+function formatWallClockRange(
+  start: string,
+  end: string,
+  timeZone: string,
+): string {
+  const startIso = fromWallClock(start, timeZone);
+  return `${formatDateTime(startIso, timeZone)}–${formatTime(fromWallClock(end, timeZone), timeZone)}`;
 }
 
 function toCalendarEvent(
   booking: CalendarBooking,
   resourceById: ReadonlyMap<string, Resource>,
+  timeZone: string,
 ): DemoEvent {
   const resource = resourceById.get(booking.resourceId);
   return {
     id: booking.id,
     title: booking.title,
-    start: toWallClock(booking.startAt),
-    end: toWallClock(booking.endAt),
+    start: toWallClock(booking.startAt, timeZone),
+    end: toWallClock(booking.endAt, timeZone),
     resources: resource ? [resource] : [],
     consumption: [1],
     categoryId: booking.status === "confirmed" ? "confirmed" : "cancelled",
@@ -1630,11 +1636,13 @@ interface PendingMove {
 
 function ConfirmMoveDialog({
   move,
+  timeZone,
   isSaving,
   onConfirm,
   onCancel,
 }: {
   move: PendingMove | null;
+  timeZone: string;
   isSaving: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -1655,11 +1663,11 @@ function ConfirmMoveDialog({
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt className="text-muted-foreground">From</dt>
             <dd className="tabular-nums line-through decoration-muted-foreground/60">
-              {formatWallClockRange(move.fromStart, move.fromEnd)}
+              {formatWallClockRange(move.fromStart, move.fromEnd, timeZone)}
             </dd>
             <dt className="text-muted-foreground">To</dt>
             <dd className="font-medium tabular-nums">
-              {formatWallClockRange(move.toStart, move.toEnd)}
+              {formatWallClockRange(move.toStart, move.toEnd, timeZone)}
             </dd>
           </dl>
         )}
@@ -1689,10 +1697,9 @@ function ConfirmMoveDialog({
 export interface CalendarViewProps {
   resources: Array<CalendarResource>;
   bookings: Array<CalendarBooking>;
-  /** Persists a booking's new start (ISO instant). Rejects if the time is taken. */
   onMoveBooking: (id: string, start: string) => Promise<unknown>;
-  /** From booking rules; drops sooner than this are refused before asking the server. */
   minNoticeMinutes: number;
+  timeZone: string;
 }
 
 export function CalendarView({
@@ -1700,6 +1707,7 @@ export function CalendarView({
   bookings,
   onMoveBooking,
   minNoticeMinutes,
+  timeZone,
 }: CalendarViewProps) {
   const resources = useMemo(
     () => initialResources.map(toResource),
@@ -1710,12 +1718,16 @@ export function CalendarView({
     const resourceById = new Map(
       initialResources.map((resource) => [resource.id, toResource(resource)]),
     );
-    return bookings.map((booking) => toCalendarEvent(booking, resourceById));
-  }, [bookings, initialResources]);
+    return bookings.map((booking) =>
+      toCalendarEvent(booking, resourceById, timeZone),
+    );
+  }, [bookings, initialResources, timeZone]);
   const eventsRef = useRef(events);
   eventsRef.current = events;
   const minNoticeRef = useRef(minNoticeMinutes);
   minNoticeRef.current = minNoticeMinutes;
+  const timeZoneRef = useRef(timeZone);
+  timeZoneRef.current = timeZone;
 
   const [pendingMove, setPendingMove] = useState<PendingMove | null>(null);
   const [isMovingBooking, setIsMovingBooking] = useState(false);
@@ -1789,10 +1801,8 @@ export function CalendarView({
       enabled: true,
       containerHeight: 1440,
       constraints: { snapToMinutes: 15 },
-      // The calendar has already moved the event locally; confirm, then persist.
       onMoveEnd: (eventId, newStart, newEnd) => {
         const original = eventsRef.current.find((e) => e.id === eventId);
-        // Bookings are always built with wall-clock strings (toCalendarEvent).
         if (
           !original ||
           typeof original.start !== "string" ||
@@ -1800,13 +1810,12 @@ export function CalendarView({
         ) {
           return;
         }
-        // Mirror the server's min-notice rule so past drops never reach the dialog.
         const minNotice = minNoticeRef.current;
         const earliest = Date.now() + minNotice * 60_000;
-        if (Date.parse(fromWallClock(newStart)) < earliest) {
+        if (Date.parse(fromWallClock(newStart, timeZoneRef.current)) < earliest) {
           revertToServer();
           toast.error(
-            `Too soon: bookings need ${formatNotice(minNotice)} notice from now. Earliest: ${formatDateTime(new Date(earliest).toISOString())}`,
+            `Too soon: bookings need ${formatNotice(minNotice)} notice from now. Earliest: ${formatDateTime(new Date(earliest).toISOString(), timeZoneRef.current)}`,
           );
           return;
         }
@@ -1845,7 +1854,6 @@ export function CalendarView({
     setEvents(events);
   }, [setEvents, events]);
 
-  /** Drops local edits and shows the bookings as the server has them. */
   const revertToServer = () => setEvents(eventsRef.current);
 
   const cancelPendingMove = () => {
@@ -1857,7 +1865,10 @@ export function CalendarView({
     if (!pendingMove) return;
     setIsMovingBooking(true);
     try {
-      await onMoveBooking(pendingMove.eventId, fromWallClock(pendingMove.toStart));
+      await onMoveBooking(
+        pendingMove.eventId,
+        fromWallClock(pendingMove.toStart, timeZone),
+      );
       toast.success("Booking moved");
     } catch (error) {
       revertToServer();
@@ -2464,8 +2475,6 @@ export function CalendarView({
     const source = eventDragSource(e.operation.source?.data);
     if (!source) return;
 
-    // dragmove fires before dnd-kit updates operation.position/transform, so
-    // derive the pointer from the event itself rather than the snapshot.
     const { current, initial } = e.operation.position;
     const pointer: Point = e.to ?? {
       x: current.x + (e.by?.x ?? 0),
@@ -2473,7 +2482,6 @@ export function CalendarView({
     };
     const x = pointer.x - initial.x;
     const y = pointer.y - initial.y;
-    // The grid may autoscroll under the pointer; that distance counts too.
     const gridShift = y + scrolledSince(dragScrollRef.current);
     for (const element of dragGroupSiblings(source.event.id)) {
       element.style.translate = `${x}px ${y}px`;
@@ -2500,7 +2508,6 @@ export function CalendarView({
       return;
     }
 
-    // Sync to the final pointer position before committing.
     const { current, initial } = e.operation.position;
     calendar.updateEventMove({
       dayDate: dayAtPoint(current) ?? dropDay(e.operation.target?.data),
@@ -3049,6 +3056,7 @@ export function CalendarView({
 
         <ConfirmMoveDialog
           move={pendingMove}
+          timeZone={timeZone}
           isSaving={isMovingBooking}
           onConfirm={() => void confirmPendingMove()}
           onCancel={cancelPendingMove}

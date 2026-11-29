@@ -8,7 +8,6 @@ import {
   AiSparkleIcon,
   ArrowRightIcon,
   CloseIcon,
-  CursorIcon,
   EraserIcon,
 } from "@meeteora/ui/components/icons";
 import {
@@ -41,8 +40,6 @@ const suggestions = [
   "Draft a reschedule note",
 ];
 
-// Placeholder until the agent backend exists. Swap for a streaming call
-// (e.g. AI SDK `useChat`) — the UI only needs `messages` + `pending`.
 function reply(_prompt: string, signal: AbortSignal): Promise<string> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(
@@ -61,7 +58,6 @@ function reply(_prompt: string, signal: AbortSignal): Promise<string> {
 
 export function AgentChat() {
   const [open, setOpen] = useState(false);
-  // Keyboard toggles are frequent: skip the animation for them.
   const [instant, setInstant] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -96,7 +92,6 @@ export function AgentChat() {
         { id: crypto.randomUUID(), role: "assistant", text: answer },
       ]);
     } catch {
-      // Aborted (cleared or unmounted) — nothing to show.
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;
@@ -119,7 +114,6 @@ export function AgentChat() {
     <PopoverPrimitive.Root
       open={open}
       onOpenChange={(next, details) => {
-        // A chat is a parallel task: keep it open while the page is used.
         if (
           !next &&
           (details.reason === "outside-press" || details.reason === "focus-out")
