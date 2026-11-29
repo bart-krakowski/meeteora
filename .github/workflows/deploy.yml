@@ -57,7 +57,14 @@ jobs:
           for var in K8S_SERVER K8S_CA_CERT K8S_TOKEN; do
             test -n "${!var}" || { echo "$var secret is empty"; exit 1; }
           done
-          echo "$K8S_CA_CERT" | base64 -d > "$RUNNER_TEMP/ca.crt"
+          if printf '%s' "$K8S_CA_CERT" | grep -q -- '-----BEGIN CERTIFICATE-----'; then
+            printf '%s\n' "$K8S_CA_CERT" | tr -d '\r' > "$RUNNER_TEMP/ca.crt"
+          else
+            printf '%s' "$K8S_CA_CERT" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/ca.crt" 2>/dev/null \
+              || { echo "K8S_CA_CERT is neither a PEM certificate nor valid base64"; exit 1; }
+          fi
+          openssl x509 -noout -in "$RUNNER_TEMP/ca.crt" \
+            || { echo "K8S_CA_CERT does not decode to a valid X.509 certificate"; exit 1; }
           kubectl config set-cluster target --server="$K8S_SERVER" --certificate-authority="$RUNNER_TEMP/ca.crt" --embed-certs=true
           kubectl config set-credentials ci-deployer --token="$K8S_TOKEN"
           kubectl config set-context target --cluster=target --user=ci-deployer --namespace=meeteora
