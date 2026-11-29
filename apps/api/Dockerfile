@@ -1,5 +1,5 @@
 FROM node:24-alpine AS base
-RUN npm install -g pnpm@11.1.0
+RUN npm install -g pnpm@12.21.0
 WORKDIR /repo
 
 FROM base AS build
