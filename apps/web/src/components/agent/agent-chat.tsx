@@ -8,7 +8,6 @@ import {
   AiSparkleIcon,
   ArrowRightIcon,
   CloseIcon,
-  CursorIcon,
   EraserIcon,
 } from "@meeteora/ui/components/icons";
 import {
