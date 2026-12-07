@@ -25,6 +25,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type ReactElement, useId, useState } from 'react';
 import * as z from 'zod';
 import { useTRPC } from '@/trpc/provider';
+import { browserTimeZone } from '@/components/time-zone-select';
 
 export function useResourceMutationCallbacks() {
   const trpc = useTRPC();
@@ -199,10 +200,12 @@ export function AddResourceDialog() {
     <ResourceDialog
       trigger={<Button>Add resource</Button>}
       title="Add resource"
-      description="A host or room that bookings can be held by. It's offered right away, Monday to Friday, 9:00 to 17:00. Change that from its Edit page."
+      description="A host or room that bookings can be held by. It's offered right away, Monday to Friday, 9:00 to 17:00 in your time zone. Change that from its Edit page."
       submitLabel="Add resource"
       pending={create.isPending}
-      onSubmit={(values) => create.mutateAsync(values)}
+      onSubmit={(values) =>
+        create.mutateAsync({ ...values, timeZone: browserTimeZone() })
+      }
     />
   );
 }

@@ -14,7 +14,7 @@ import { useMemo } from "react";
 import { BookingsTable } from "@/components/bookings/bookings-table";
 import { useBookingNames } from "@/components/bookings/use-booking-names";
 import { PageBody, PageHeader } from "@/components/page-header";
-import { useTimeZone } from "@/lib/organizations/hooks";
+import { useViewerTimeZone } from "@/components/time-zone-select";
 import { useTRPC } from "@/trpc/provider";
 
 function summarize(bookings: Array<Booking>, now: Date, timeZone: string) {
@@ -56,7 +56,7 @@ export function OverviewView({ now: nowIso }: { now: string }) {
   const { eventTypeNames, resourceNames } = useBookingNames();
 
   const now = useMemo(() => new Date(nowIso), [nowIso]);
-  const timeZone = useTimeZone();
+  const timeZone = useViewerTimeZone();
   const stats = useMemo(
     () => summarize(bookings, now, timeZone),
     [bookings, now, timeZone],

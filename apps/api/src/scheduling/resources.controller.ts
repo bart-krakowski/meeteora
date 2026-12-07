@@ -23,6 +23,7 @@ import { SchedulingClient } from "./scheduling.client";
 interface ResourceBody {
   name?: unknown;
   capacity?: unknown;
+  timeZone?: unknown;
   weekly?: unknown;
   daysOff?: unknown;
 }
@@ -42,12 +43,20 @@ function requireCapacity(body: ResourceBody): number {
   return capacity;
 }
 
+function requireTimeZone(body: ResourceBody): string {
+  if (typeof body.timeZone !== "string" || !body.timeZone) {
+    throw new BadRequestException("timeZone must be a non-empty string");
+  }
+  return body.timeZone;
+}
+
 type ResourceChanges = Omit<UpdateResourceRequest, "id" | "organizationId">;
 
 function resourceChanges(body: ResourceBody): ResourceChanges {
   const changes: ResourceChanges = {};
   if (body.name !== undefined) changes.name = requireName(body);
   if (body.capacity !== undefined) changes.capacity = requireCapacity(body);
+  if (body.timeZone !== undefined) changes.timeZone = requireTimeZone(body);
   if (body.weekly !== undefined) {
     if (typeof body.weekly !== "object" || body.weekly === null) {
       throw new BadRequestException("weekly must be an object");
@@ -88,6 +97,7 @@ export class ResourcesController {
     return this.scheduling.createResource({
       organizationId: tenant.organization.id,
       name: requireName(body),
+      timeZone: requireTimeZone(body),
       ...(body.capacity !== undefined && { capacity: requireCapacity(body) }),
     });
   }

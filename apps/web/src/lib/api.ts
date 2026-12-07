@@ -60,6 +60,7 @@ export const fetchResources = () => client.get<Array<Resource>>("/resources");
 export interface ResourceInput {
   name: string;
   capacity: number;
+  timeZone: string;
 }
 
 export const createResource = (input: ResourceInput) =>
@@ -89,7 +90,6 @@ export const fetchCurrentMembership = () =>
 export interface OrganizationInput {
   name: string;
   slug?: string;
-  timeZone?: string;
 }
 
 export const createOrganization = (input: OrganizationInput) =>

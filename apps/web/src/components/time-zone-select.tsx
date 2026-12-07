@@ -7,10 +7,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@meeteora/ui/components/select";
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
+
+const SERVER_TIME_ZONE = "UTC";
 
 export function browserTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+function subscribeToNothing(): () => void {
+  return () => {};
+}
+
+export function useViewerTimeZone(): string {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    browserTimeZone,
+    () => SERVER_TIME_ZONE,
+  );
 }
 
 function offsetLabel(timeZone: string, at: Date): string {

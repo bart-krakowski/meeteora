@@ -21,6 +21,7 @@ import { formatDateTime } from "@/lib/format";
 import { useCurrentMembership } from "@/lib/organizations/hooks";
 import { useInvalidateBookings } from "@/components/bookings/use-invalidate-bookings";
 import { useTRPC } from "@/trpc/provider";
+import { useViewerTimeZone } from "@/components/time-zone-select";
 
 const STREAM_URL = "/notifications/stream";
 const STORAGE_KEY = "meeteora.notifications";
@@ -90,8 +91,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const trpc = useTRPC();
   const { organization } = useCurrentMembership();
   const organizationId = organization.id;
-  const timeZoneRef = useRef(organization.timeZone);
-  timeZoneRef.current = organization.timeZone;
+  const timeZone = useViewerTimeZone();
+  const timeZoneRef = useRef(timeZone);
+  timeZoneRef.current = timeZone;
   const invalidateBookings = useInvalidateBookings();
   const { data: eventTypes } = useQuery(trpc.eventTypes.list.queryOptions());
   const serviceName = useMemo(() => {

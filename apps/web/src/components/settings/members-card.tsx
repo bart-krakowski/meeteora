@@ -10,12 +10,12 @@ import {
 } from "@meeteora/ui/components/card";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { formatDateTime } from "@/lib/format";
-import { useTimeZone } from "@/lib/organizations/hooks";
+import { useViewerTimeZone } from "@/components/time-zone-select";
 import { useTRPC } from "@/trpc/provider";
 
 export function MembersCard() {
   const trpc = useTRPC();
-  const timeZone = useTimeZone();
+  const timeZone = useViewerTimeZone();
   const { data: members } = useSuspenseQuery(
     trpc.organizations.members.queryOptions(),
   );

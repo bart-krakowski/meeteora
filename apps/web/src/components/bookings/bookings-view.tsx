@@ -8,7 +8,7 @@ import { useMemo } from "react";
 import { BookingsTable } from "@/components/bookings/bookings-table";
 import { useBookingNames } from "@/components/bookings/use-booking-names";
 import { PageBody, PageHeader } from "@/components/page-header";
-import { useTimeZone } from "@/lib/organizations/hooks";
+import { useViewerTimeZone } from "@/components/time-zone-select";
 import { useTRPC } from "@/trpc/provider";
 import {
   BOOKING_VIEW_ORDER,
@@ -48,7 +48,7 @@ export function BookingsView({
   view: BookingView;
   now: string;
 }) {
-  const timeZone = useTimeZone();
+  const timeZone = useViewerTimeZone();
   const trpc = useTRPC();
   const { data: bookings } = useSuspenseQuery(
     trpc.bookings.list.queryOptions({ from: HISTORY_START }),

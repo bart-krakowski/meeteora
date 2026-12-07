@@ -11,7 +11,7 @@ import { toast } from "@meeteora/ui/components/sonner";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { formatDateTime } from "@/lib/format";
-import { useTimeZone } from "@/lib/organizations/hooks";
+import { useViewerTimeZone } from "@/components/time-zone-select";
 import { useTRPC } from "@/trpc/provider";
 import { useInvalidateBookings } from "./use-invalidate-bookings";
 
@@ -46,7 +46,7 @@ function CancelBookingButton({ id }: { id: string }) {
 }
 
 function WhenCell({ iso }: { iso: string }) {
-  return formatDateTime(iso, useTimeZone());
+  return formatDateTime(iso, useViewerTimeZone());
 }
 
 const column = dataTableColumns<BookingRow>();

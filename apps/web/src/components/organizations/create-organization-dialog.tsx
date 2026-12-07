@@ -22,7 +22,6 @@ import { useMutation } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useSwitchOrganization } from "@/lib/organizations/hooks";
 import { useTRPC } from "@/trpc/provider";
-import { browserTimeZone, TimeZoneSelect } from "./time-zone-select";
 
 export function CreateOrganizationDialog({
   open,
@@ -34,9 +33,7 @@ export function CreateOrganizationDialog({
   const trpc = useTRPC();
   const switchOrganization = useSwitchOrganization();
   const [name, setName] = useState("");
-  const [timeZone, setTimeZone] = useState(browserTimeZone);
   const nameId = useId();
-  const timeZoneId = useId();
 
   const create = useMutation(
     trpc.organizations.create.mutationOptions({
@@ -55,10 +52,7 @@ export function CreateOrganizationDialog({
       open={open}
       onOpenChange={(next) => {
         onOpenChange(next);
-        if (next) {
-          setName("");
-          setTimeZone(browserTimeZone());
-        }
+        if (next) setName("");
       }}
     >
       <DialogContent>
@@ -66,7 +60,7 @@ export function CreateOrganizationDialog({
           className="flex flex-col gap-6"
           onSubmit={(event) => {
             event.preventDefault();
-            if (name.trim()) create.mutate({ name: name.trim(), timeZone });
+            if (name.trim()) create.mutate({ name: name.trim() });
           }}
         >
           <DialogHeader>
@@ -91,14 +85,6 @@ export function CreateOrganizationDialog({
                 Its booking link is made from the name; change it later in
                 Settings.
               </FieldDescription>
-            </Field>
-            <Field className="gap-2">
-              <FieldLabel htmlFor={timeZoneId}>Time zone</FieldLabel>
-              <TimeZoneSelect
-                id={timeZoneId}
-                value={timeZone}
-                onChange={setTimeZone}
-              />
             </Field>
           </FieldGroup>
           <DialogFooter>

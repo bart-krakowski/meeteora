@@ -28,7 +28,7 @@ import {
 import { useId, useState } from "react";
 import { CopyLinkButton } from "@/components/events/copy-link-button";
 import { formatDateTime } from "@/lib/format";
-import { useTimeZone } from "@/lib/organizations/hooks";
+import { useViewerTimeZone } from "@/components/time-zone-select";
 import { useTRPC } from "@/trpc/provider";
 
 const ROLE_OPTIONS: Array<{ value: MemberRole; label: string }> = [
@@ -39,7 +39,7 @@ const ROLE_OPTIONS: Array<{ value: MemberRole; label: string }> = [
 export function InvitationsCard() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const timeZone = useTimeZone();
+  const timeZone = useViewerTimeZone();
   const { data: invitations } = useSuspenseQuery(
     trpc.organizations.invitations.queryOptions(),
   );

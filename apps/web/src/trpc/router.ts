@@ -140,12 +140,13 @@ const resourceHoursInput = z.object({
     sunday: dayRanges,
   }),
   daysOff: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(366),
+  timeZone: z.string().min(1),
 });
 
 const resources = t.router({
   list: t.procedure.query(() => call(fetchResources)),
   create: t.procedure
-    .input(resourceInput)
+    .input(resourceInput.extend({ timeZone: resourceHoursInput.shape.timeZone }))
     .mutation(({ input }) => call(() => createResource(input))),
   update: t.procedure
     .input(resourceInput.extend({ id: z.string().uuid() }))
@@ -226,17 +227,16 @@ const orgSlug = z
     "3–40 lowercase letters, digits or dashes; start and end with a letter or digit.",
   );
 const orgName = z.string().trim().min(1, "Enter a name.").max(80);
-const timeZone = z.string().min(1);
 const memberRole = z.enum(["owner", "member"]);
 
 const organizations = t.router({
   list: t.procedure.query(() => call(fetchMemberships)),
   current: t.procedure.query(() => call(fetchCurrentMembership)),
   create: t.procedure
-    .input(z.object({ name: orgName, slug: orgSlug.optional(), timeZone: timeZone.optional() }))
+    .input(z.object({ name: orgName, slug: orgSlug.optional() }))
     .mutation(({ input }) => call(() => createOrganization(input))),
   update: t.procedure
-    .input(z.object({ name: orgName, slug: orgSlug, timeZone }).partial())
+    .input(z.object({ name: orgName, slug: orgSlug }).partial())
     .mutation(({ input }) => call(() => updateCurrentOrganization(input))),
   delete: t.procedure
     .input(z.object({ confirmSlug: z.string() }))

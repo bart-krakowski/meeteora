@@ -15,7 +15,6 @@ import {
   type DatabaseExecutor,
 } from "../database/database";
 import { DEFAULT_BOOKING_RULES } from "./schedule";
-import { organizationTimeZone } from "./tenant";
 
 function rpcError(status: number, message: string): RpcException {
   return new RpcException({ status, message } satisfies RpcError);
@@ -65,25 +64,20 @@ export class BookingRulesService {
   @Inject(DATABASE)
   private readonly db: Database;
 
-  async get({ organizationId }: TenantScoped): Promise<BookingRules> {
-    return {
-      timeZone: await organizationTimeZone(this.db, organizationId),
-      ...(await this.settings(organizationId)),
-    };
+  get({ organizationId }: TenantScoped): Promise<BookingRules> {
+    return this.settings(organizationId);
   }
 
   async update(request: UpdateBookingRulesRequest): Promise<BookingRules> {
     const { organizationId } = request;
     const rules = validRules(request);
-    const timeZone = await organizationTimeZone(this.db, organizationId);
     const values = { ...rules, updatedAt: new Date() };
     await this.db
       .insert(availability)
       .values({ organizationId, ...values })
       .onConflictDoUpdate({ target: availability.organizationId, set: values });
-    return { timeZone, ...rules };
+    return rules;
   }
-
 
   async settings(
     organizationId: string,

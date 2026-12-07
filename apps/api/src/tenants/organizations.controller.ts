@@ -27,7 +27,6 @@ import { TenantsClient } from "./tenants.client";
 interface OrganizationBody {
   name?: unknown;
   slug?: unknown;
-  timeZone?: unknown;
 }
 
 function optionalString(value: unknown, field: string): string | undefined {
@@ -43,7 +42,6 @@ function organizationFields(body: OrganizationBody) {
   return {
     name: optionalString(body.name, "name"),
     slug: optionalString(body.slug, "slug"),
-    timeZone: optionalString(body.timeZone, "timeZone"),
   };
 }
 
@@ -70,9 +68,9 @@ export class OrganizationsController {
     @CurrentSession() session: AuthSession,
     @Body() body: OrganizationBody,
   ): Promise<Organization> {
-    const { name, slug, timeZone } = organizationFields(body);
+    const { name, slug } = organizationFields(body);
     if (!name?.trim()) throw new BadRequestException("name is required");
-    return this.tenants.create({ userId: session.user.id, name, slug, timeZone });
+    return this.tenants.create({ userId: session.user.id, name, slug });
   }
 
   @Get("current")

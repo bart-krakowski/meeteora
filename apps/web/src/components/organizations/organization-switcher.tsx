@@ -31,7 +31,7 @@ import { CreateOrganizationDialog } from "./create-organization-dialog";
 
 function Monogram({ name }: { name: string }) {
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-sm font-semibold text-sidebar-primary-foreground [[data-slot=dropdown-menu-item][data-variant]:focus_&]:text-sidebar-primary-foreground">
       {name.trim().charAt(0).toUpperCase() || "?"}
     </span>
   );

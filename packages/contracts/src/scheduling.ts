@@ -28,7 +28,7 @@ export interface ListSlotsRequest extends TenantScoped {
   to: string;
 }
 
-export type ListSlotsResponse = GenerateSlotsResult;
+export type ListSlotsResponse = Omit<GenerateSlotsResult, "requiredRange">;
 
 export interface Attendee {
   name: string;
@@ -88,11 +88,13 @@ export interface Resource extends ResourceHours {
   id: string;
   name: string;
   capacity: number;
+  timeZone: string;
 }
 
 export interface CreateResourceRequest extends TenantScoped {
   name: string;
   capacity?: number;
+  timeZone: string;
 }
 
 export interface UpdateResourceRequest
@@ -100,6 +102,7 @@ export interface UpdateResourceRequest
   id: string;
   name?: string;
   capacity?: number;
+  timeZone?: string;
 }
 
 export interface ResourceIdRequest extends TenantScoped {
@@ -137,9 +140,7 @@ export interface BookingRulesSettings {
   maxHorizonDays: number;
 }
 
-export interface BookingRules extends BookingRulesSettings {
-  timeZone: string;
-}
+export type BookingRules = BookingRulesSettings;
 
 export interface UpdateBookingRulesRequest
   extends TenantScoped, BookingRulesSettings {}

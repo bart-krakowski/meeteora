@@ -13,6 +13,7 @@ import { useForm } from '@tanstack/react-form';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import * as z from 'zod';
+import { useViewerTimeZone } from '@/components/time-zone-select';
 import { dayKey, formatDayHeading, formatTime } from '@/lib/format';
 import { useTRPC } from '@/trpc/provider';
 
@@ -32,18 +33,14 @@ export function BookingForm({
   slug,
   ruleId,
   slots,
-  timeZone,
 }: {
-
   org: string;
-
   slug: string;
   ruleId: string;
   slots: Array<BookableSlot>;
-
-  timeZone: string;
 }) {
   const trpc = useTRPC();
+  const timeZone = useViewerTimeZone();
   const router = useRouter();
   const book = useMutation(
     trpc.publicBooking.book.mutationOptions({
@@ -90,6 +87,9 @@ export function BookingForm({
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
             <Field data-invalid={isInvalid} className="gap-5">
+              <p className="text-sm text-muted-foreground">
+                Times shown in {timeZone.replaceAll('_', ' ')}.
+              </p>
               <div className="flex flex-col gap-5">
                 {[...groups.entries()].map(([day, daySlots]) => (
                   <section key={day}>

@@ -26,7 +26,6 @@ import {
 import { and, asc, desc, eq, gt, isNull } from "drizzle-orm";
 import { CONNECTION } from "../auth/connection";
 
-const DEFAULT_TIME_ZONE = "Europe/Warsaw";
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_NAME_LENGTH = 80;
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
@@ -75,15 +74,6 @@ function validSlug(slug: unknown): string {
   return slug;
 }
 
-const TIME_ZONES = new Set(Intl.supportedValuesOf("timeZone"));
-
-function validTimeZone(timeZone: unknown): string {
-  if (typeof timeZone !== "string" || !TIME_ZONES.has(timeZone)) {
-    throw rpcError(400, `Unknown time zone: ${String(timeZone)}`);
-  }
-  return timeZone;
-}
-
 function validRole(role: unknown): MemberRole {
   if (!ROLES.includes(role as MemberRole)) {
     throw rpcError(400, `role must be one of: ${ROLES.join(", ")}`);
@@ -96,7 +86,6 @@ function toOrganization(row: typeof organizations.$inferSelect): Organization {
     id: row.id,
     slug: row.slug,
     name: row.name,
-    timeZone: row.timeZone,
   };
 }
 
@@ -160,12 +149,8 @@ export class TenantsService {
     userId,
     name,
     slug,
-    timeZone,
   }: CreateTenantRequest): Promise<Organization> {
-    const validated = {
-      name: validName(name),
-      timeZone: timeZone === undefined ? DEFAULT_TIME_ZONE : validTimeZone(timeZone),
-    };
+    const validated = { name: validName(name) };
     const requestedSlug = slug === undefined ? undefined : validSlug(slug);
 
     return this.db.transaction(async (tx) => {
@@ -203,12 +188,10 @@ export class TenantsService {
     organizationId,
     name,
     slug,
-    timeZone,
   }: UpdateTenantRequest): Promise<Organization> {
     const changes: Partial<typeof organizations.$inferInsert> = {};
     if (name !== undefined) changes.name = validName(name);
     if (slug !== undefined) changes.slug = validSlug(slug);
-    if (timeZone !== undefined) changes.timeZone = validTimeZone(timeZone);
     if (Object.keys(changes).length === 0) {
       throw rpcError(400, "Nothing to update");
     }

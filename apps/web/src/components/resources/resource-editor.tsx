@@ -19,6 +19,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import { TimeZoneSelect } from "@/components/time-zone-select";
 import { useTRPC } from "@/trpc/provider";
 import { DaysOffEditor, rangeErrors, WeeklyHoursEditor } from "./hours-editor";
 import { MAX_CAPACITY, resourceSchema } from "./resource-dialogs";
@@ -26,10 +27,21 @@ import { MAX_CAPACITY, resourceSchema } from "./resource-dialogs";
 interface Draft extends ResourceHours {
   name: string;
   capacity: number;
+  timeZone: string;
 }
 
-function draftOf({ name, capacity, weekly, daysOff }: Resource): Draft {
-  return { name, capacity, weekly, daysOff };
+function draftOf({
+  name,
+  capacity,
+  timeZone,
+  weekly,
+  daysOff,
+}: Resource): Draft {
+  return { name, capacity, timeZone, weekly, daysOff };
+}
+
+function scheduleOf({ timeZone, weekly, daysOff }: Draft): string {
+  return JSON.stringify({ timeZone, weekly, daysOff });
 }
 
 function Section({
@@ -59,14 +71,12 @@ export function ResourceEditor({ id }: { id: string }) {
   const { data: resources } = useSuspenseQuery(
     trpc.resources.list.queryOptions(),
   );
-  const {
-    data: { timeZone },
-  } = useSuspenseQuery(trpc.bookingRules.get.queryOptions());
   const resource = resources.find((r) => r.id === id) as Resource;
   const [draft, setDraft] = useState<Draft>(() => draftOf(resource));
   const [submitted, setSubmitted] = useState(false);
   const nameId = useId();
   const capacityId = useId();
+  const timeZoneId = useId();
 
   const updateDetails = useMutation(trpc.resources.update.mutationOptions());
   const updateHours = useMutation(trpc.resources.updateHours.mutationOptions());
@@ -81,9 +91,7 @@ export function ResourceEditor({ id }: { id: string }) {
     details.success && Object.keys(rangeErrors(draft.weekly)).length === 0;
   const detailsDirty =
     draft.name !== saved.name || draft.capacity !== saved.capacity;
-  const hoursDirty =
-    JSON.stringify({ weekly: draft.weekly, daysOff: draft.daysOff }) !==
-    JSON.stringify({ weekly: saved.weekly, daysOff: saved.daysOff });
+  const hoursDirty = scheduleOf(draft) !== scheduleOf(saved);
 
   const save = async () => {
     setSubmitted(true);
@@ -96,6 +104,7 @@ export function ResourceEditor({ id }: { id: string }) {
         hoursDirty
           ? updateHours.mutateAsync({
               id,
+              timeZone: draft.timeZone,
               weekly: draft.weekly,
               daysOff: draft.daysOff,
             })
@@ -189,8 +198,20 @@ export function ResourceEditor({ id }: { id: string }) {
 
       <Section
         title="Weekly hours"
-        description={`When ${resource.name} can be booked. Times are in ${timeZone}. Changes only affect new bookings and moves.`}
+        description={`When ${resource.name} can be booked, in its own time zone. Changes only affect new bookings and moves.`}
       >
+        <Field className="mb-6 max-w-md gap-2">
+          <FieldLabel htmlFor={timeZoneId}>Time zone</FieldLabel>
+          <TimeZoneSelect
+            id={timeZoneId}
+            value={draft.timeZone}
+            onChange={(timeZone) => setDraft((prev) => ({ ...prev, timeZone }))}
+          />
+          <FieldDescription>
+            Hours and days off below are read in this zone. Changing it keeps
+            existing bookings at the same moment.
+          </FieldDescription>
+        </Field>
         <WeeklyHoursEditor
           value={draft.weekly}
           onChange={(weekly) => setDraft((prev) => ({ ...prev, weekly }))}
@@ -203,7 +224,7 @@ export function ResourceEditor({ id }: { id: string }) {
       >
         <DaysOffEditor
           value={draft.daysOff}
-          timeZone={timeZone}
+          timeZone={draft.timeZone}
           onChange={(daysOff) => setDraft((prev) => ({ ...prev, daysOff }))}
         />
       </Section>

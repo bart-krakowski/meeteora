@@ -16,11 +16,13 @@ import {
   PopoverTrigger,
 } from "@meeteora/ui/components/popover";
 import { ScrollArea } from "@meeteora/ui/components/scroll-area";
+import { useSidebar } from "@meeteora/ui/components/sidebar";
 import { cn } from "@meeteora/ui/lib/utils";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { SidebarHeaderAction } from "@/components/sidebar-header-action";
 import { formatRelative, formatShortDateTime } from "@/lib/format";
-import { useTimeZone } from "@/lib/organizations/hooks";
+import { useViewerTimeZone } from "@/components/time-zone-select";
 import { useNotifications } from "./notifications-provider";
 
 const CLOCK_TICK_MS = 30_000;
@@ -77,7 +79,7 @@ function NotificationItem({
   serviceName: string;
   onNavigate: () => void;
 }) {
-  const timeZone = useTimeZone();
+  const timeZone = useViewerTimeZone();
   const { booking } = notification;
   const kind = KIND[notification.kind];
   return (
@@ -161,6 +163,7 @@ export function NotificationsPanel() {
     serviceName,
   } = useNotifications();
   const now = useNow();
+  const { isMobile, setOpenMobile } = useSidebar();
   const [open, setOpen] = useState(false);
 
   const changeOpen = (next: boolean) => {
@@ -170,24 +173,18 @@ export function NotificationsPanel() {
 
   return (
     <Popover open={open} onOpenChange={changeOpen}>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            className="relative"
-            aria-label={`Notifications, ${unreadCount} unread`}
-          />
-        }
+      <SidebarHeaderAction
+        label={`Notifications, ${unreadCount} unread`}
+        render={<PopoverTrigger />}
       >
         <BellIcon />
         <UnreadBadge count={unreadCount} />
-      </PopoverTrigger>
+      </SidebarHeaderAction>
       <PopoverContent
-        side="right"
-        align="start"
+        side={isMobile ? "bottom" : "right"}
+        align={isMobile ? "end" : "start"}
         sideOffset={8}
-        className="max-h-(--available-height) w-96 gap-0 overflow-hidden p-0"
+        className="max-h-(--available-height) w-96 max-w-(--available-width) gap-0 overflow-hidden p-0"
       >
         <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-4 pb-3">
           <div className="flex flex-col gap-0.5">
@@ -217,7 +214,10 @@ export function NotificationsPanel() {
                     unread={isUnread(notification)}
                     now={now}
                     serviceName={serviceName(notification.booking.ruleId)}
-                    onNavigate={() => changeOpen(false)}
+                    onNavigate={() => {
+                      changeOpen(false);
+                      setOpenMobile(false);
+                    }}
                   />
                 ))}
               </ul>

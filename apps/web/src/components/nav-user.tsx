@@ -22,7 +22,12 @@ import {
 } from "@meeteora/ui/components/sidebar";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth/client";
-import { BadgeCheckIcon, BellIcon, ChevronsUpDownIcon, LogOutIcon } from "@meeteora/ui/components/icons";
+import {
+  BadgeCheckIcon,
+  BellIcon,
+  ChevronsUpDownIcon,
+  LogOutIcon,
+} from "@meeteora/ui/components/icons";
 
 function initials(name: string): string {
   return name
@@ -103,17 +108,6 @@ export function NavUser({
                   </div>
                 </div>
               </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <BadgeCheckIcon />
-                Account
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <BellIcon />
-                Notifications
-              </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={signOut}>

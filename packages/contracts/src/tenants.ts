@@ -21,7 +21,6 @@ export interface Organization {
   id: string;
   slug: string;
   name: string;
-  timeZone: string;
 }
 
 export interface Membership {
@@ -71,14 +70,12 @@ export interface CreateTenantRequest {
   userId: string;
   name: string;
   slug?: string;
-  timeZone?: string;
 }
 
 export interface UpdateTenantRequest {
   organizationId: string;
   name?: string;
   slug?: string;
-  timeZone?: string;
 }
 
 export interface TenantIdRequest {

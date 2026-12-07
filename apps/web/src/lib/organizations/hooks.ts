@@ -11,10 +11,6 @@ export function useCurrentMembership() {
   return useSuspenseQuery(trpc.organizations.current.queryOptions()).data;
 }
 
-export function useTimeZone(): string {
-  return useCurrentMembership().organization.timeZone;
-}
-
 export function useSwitchOrganization() {
   const queryClient = useQueryClient();
   const router = useRouter();

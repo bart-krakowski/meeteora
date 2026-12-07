@@ -31,6 +31,7 @@ function toResource(row: typeof resources.$inferSelect): Resource {
     id: row.id,
     name: row.name,
     capacity: row.capacity,
+    timeZone: row.timeZone,
     ...storedHours(row),
   };
 }
@@ -38,6 +39,7 @@ function toResource(row: typeof resources.$inferSelect): Resource {
 export interface SlotResourceWithHours {
   resource: SlotResource;
   hours: ResourceHours;
+  timeZone: string;
 }
 
 function validName(name: unknown): string {
@@ -64,6 +66,15 @@ function validCapacity(capacity: unknown): number {
   return capacity;
 }
 
+const TIME_ZONES = new Set(Intl.supportedValuesOf("timeZone"));
+
+function validTimeZone(timeZone: unknown): string {
+  if (typeof timeZone !== "string" || !TIME_ZONES.has(timeZone)) {
+    throw rpcError(400, `Unknown time zone: ${String(timeZone)}`);
+  }
+  return timeZone;
+}
+
 @Injectable()
 export class ResourcesService {
   @Inject(DATABASE)
@@ -82,12 +93,14 @@ export class ResourcesService {
     organizationId,
     name,
     capacity,
+    timeZone,
   }: CreateResourceRequest): Promise<Resource> {
     const [row] = await this.db
       .insert(resources)
       .values({
         organizationId,
         name: validName(name),
+        timeZone: validTimeZone(timeZone),
         ...(capacity !== undefined && { capacity: validCapacity(capacity) }),
       })
       .returning();
@@ -99,12 +112,14 @@ export class ResourcesService {
     id,
     name,
     capacity,
+    timeZone,
     weekly,
     daysOff,
   }: UpdateResourceRequest): Promise<Resource> {
     const changes: Partial<typeof resources.$inferInsert> = {};
     if (name !== undefined) changes.name = validName(name);
     if (capacity !== undefined) changes.capacity = validCapacity(capacity);
+    if (timeZone !== undefined) changes.timeZone = validTimeZone(timeZone);
     if (weekly !== undefined) changes.weekly = validWeekly(weekly);
     if (daysOff !== undefined) changes.daysOff = validDaysOff(daysOff);
     if (Object.keys(changes).length === 0) {
@@ -163,6 +178,7 @@ export class ResourcesService {
       .select({
         id: resources.id,
         capacity: resources.capacity,
+        timeZone: resources.timeZone,
         weekly: resources.weekly,
         daysOff: resources.daysOff,
       })
@@ -172,6 +188,7 @@ export class ResourcesService {
     return rows.map((row) => ({
       resource: { id: row.id, capacity: [row.capacity] },
       hours: storedHours(row),
+      timeZone: row.timeZone,
     }));
   }
 }

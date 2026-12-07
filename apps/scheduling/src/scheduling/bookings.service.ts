@@ -15,7 +15,7 @@ import { bookings, eventTypes, outbox } from "@meeteora/db";
 import { parseInstant } from "./instant";
 import { BookingRulesService } from "./booking-rules.service";
 import { SlotsService } from "./slots.service";
-import { organizationTimeZone } from "./tenant";
+import { resourceTimeZone } from "./resource-time-zone";
 
 const LIST_LIMIT = 200;
 const MINUTE_MS = 60_000;
@@ -145,7 +145,11 @@ export class BookingsService {
       );
       const earliest = Date.now() + minNoticeMinutes * MINUTE_MS;
       if (startAt.getTime() < earliest) {
-        const timeZone = await organizationTimeZone(tx, organizationId);
+        const timeZone = await resourceTimeZone(
+          tx,
+          organizationId,
+          booking.resourceId,
+        );
         throw rpcError(
           409,
           `Too soon: bookings need ${formatNotice(minNoticeMinutes)} notice. Earliest: ${formatInstant(new Date(earliest), timeZone)}`,

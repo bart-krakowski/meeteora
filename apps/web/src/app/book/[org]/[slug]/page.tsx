@@ -60,7 +60,7 @@ export default async function BookPage({
         </p>
         <h1 className="text-2xl font-semibold">{eventType.name}</h1>
         <p className="text-sm text-muted-foreground">
-          {eventType.durationMinutes} minutes · {organization.timeZone} time
+          {eventType.durationMinutes} minutes
         </p>
       </header>
       {available.length === 0 ? (
@@ -73,7 +73,6 @@ export default async function BookPage({
           slug={slug}
           ruleId={eventType.id}
           slots={available}
-          timeZone={organization.timeZone}
         />
       )}
     </main>

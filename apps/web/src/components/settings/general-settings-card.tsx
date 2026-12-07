@@ -21,7 +21,6 @@ import { toast } from "@meeteora/ui/components/sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
-import { TimeZoneSelect } from "@/components/organizations/time-zone-select";
 import { useCurrentMembership } from "@/lib/organizations/hooks";
 import { useTRPC } from "@/trpc/provider";
 
@@ -39,11 +38,9 @@ export function GeneralSettingsCard({ canEdit }: { canEdit: boolean }) {
   const { organization } = useCurrentMembership();
   const [name, setName] = useState(organization.name);
   const [slug, setSlug] = useState(organization.slug);
-  const [timeZone, setTimeZone] = useState(organization.timeZone);
   const [origin, setOrigin] = useState("");
   const nameId = useId();
   const slugId = useId();
-  const timeZoneId = useId();
 
   useEffect(() => setOrigin(window.location.origin), []);
 
@@ -65,7 +62,6 @@ export function GeneralSettingsCard({ canEdit }: { canEdit: boolean }) {
   const changes = {
     ...(trimmedName !== organization.name && { name: trimmedName }),
     ...(slug !== organization.slug && { slug }),
-    ...(timeZone !== organization.timeZone && { timeZone }),
   };
   const isDirty = Object.keys(changes).length > 0;
 
@@ -129,28 +125,6 @@ export function GeneralSettingsCard({ canEdit }: { canEdit: boolean }) {
                 </FieldDescription>
               )}
             </Field>
-            <Field className="gap-2">
-              <FieldLabel htmlFor={timeZoneId}>Time zone</FieldLabel>
-              {canEdit ? (
-                <TimeZoneSelect
-                  id={timeZoneId}
-                  value={timeZone}
-                  onChange={setTimeZone}
-                />
-              ) : (
-                <Input
-                  id={timeZoneId}
-                  value={timeZone}
-                  disabled
-                  className="max-w-sm"
-                />
-              )}
-              <FieldDescription>
-                Resource hours, days off and every date in the app are read in
-                this zone. Changing it keeps bookings at the same moment, so
-                their local times shift.
-              </FieldDescription>
-            </Field>
           </FieldGroup>
         </CardContent>
         {canEdit && (
@@ -162,7 +136,6 @@ export function GeneralSettingsCard({ canEdit }: { canEdit: boolean }) {
               onClick={() => {
                 setName(organization.name);
                 setSlug(organization.slug);
-                setTimeZone(organization.timeZone);
               }}
             >
               Reset

@@ -1,7 +1,6 @@
 "use client";
 
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { Button } from "@meeteora/ui/components/button";
 import {
   Command,
   CommandDialog,
@@ -17,6 +16,7 @@ import {
   CalendarPlusIcon,
   SearchIcon,
 } from "@meeteora/ui/components/icons";
+import { useSidebar } from "@meeteora/ui/components/sidebar";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
@@ -25,17 +25,20 @@ import {
 } from "@/app/(dashboard)/actions";
 import { useInvalidateBookings } from "@/components/bookings/use-invalidate-bookings";
 import { navItems } from "@/components/nav-items";
+import { SidebarHeaderAction } from "@/components/sidebar-header-action";
 
 export function CommandMenu() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [, startTransition] = useTransition();
   const invalidateBookings = useInvalidateBookings();
+  const { setOpenMobile } = useSidebar();
 
   useHotkey("Meta+K", () => setOpen((prev) => !prev));
 
   const run = (action: () => void) => {
     setOpen(false);
+    setOpenMobile(false);
     action();
   };
 
@@ -47,14 +50,9 @@ export function CommandMenu() {
 
   return (
     <>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label="Search (⌘K)"
-        onClick={() => setOpen(true)}
-      >
+      <SidebarHeaderAction label="Search (⌘K)" onClick={() => setOpen(true)}>
         <SearchIcon />
-      </Button>
+      </SidebarHeaderAction>
       <CommandDialog open={open} onOpenChange={setOpen}>
         <Command>
           <CommandInput placeholder="Search pages and actions…" />

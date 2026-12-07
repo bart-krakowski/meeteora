@@ -28,7 +28,6 @@ export const organizations = pgTable("organizations", {
   id: uuid("id").primaryKey().defaultRandom(),
   slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
-  timeZone: text("time_zone").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -104,6 +103,7 @@ export const resources = pgTable("resources", {
     .references(() => organizations.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   capacity: integer("capacity").notNull().default(1),
+  timeZone: text("time_zone").notNull(),
   weekly: jsonb("weekly")
     .$type<Record<string, Array<{ start: string; end: string }>>>()
     .notNull()

@@ -4,6 +4,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-q
 import dynamic from 'next/dynamic'
 import { useMemo } from 'react'
 import { HISTORY_START } from '@/components/bookings/booking-views'
+import { useViewerTimeZone } from '@/components/time-zone-select'
 import type { CalendarBooking } from '@/components/calendar/calendar-view'
 import { useTRPC } from '@/trpc/provider'
 
@@ -27,6 +28,7 @@ export function CalendarViewClient() {
   )
   const { data: eventTypes } = useSuspenseQuery(trpc.eventTypes.list.queryOptions())
   const { data: bookingRules } = useSuspenseQuery(trpc.bookingRules.get.queryOptions())
+  const timeZone = useViewerTimeZone()
 
   const resources = useMemo(
     () => resourceList.map(({ id, name, capacity }) => ({ id, name, capacity })),
@@ -49,7 +51,7 @@ export function CalendarViewClient() {
       resources={resources}
       bookings={bookings}
       minNoticeMinutes={bookingRules.minNoticeMinutes}
-      timeZone={bookingRules.timeZone}
+      timeZone={timeZone}
       onMoveBooking={(id, start) => reschedule.mutateAsync({ id, start })}
     />
   )
