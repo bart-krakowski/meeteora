@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { Button } from "@meeteora/ui/components/button";
-import { toast } from "@meeteora/ui/components/sonner";
-import { useMutation } from "@tanstack/react-query";
-import { useSwitchOrganization } from "@/lib/organizations/hooks";
-import { useTRPC } from "@/trpc/provider";
+import { Button } from '@meeteora/ui/components/button';
+import { toast } from '@meeteora/ui/components/sonner';
+import { useMutation } from '@tanstack/react-query';
+import { useSwitchOrganization } from '@/lib/organizations/hooks';
+import { useTRPC } from '@/trpc/provider';
 
 export function AcceptInvitationButton({
   token,
@@ -19,7 +19,7 @@ export function AcceptInvitationButton({
     trpc.invitations.accept.mutationOptions({
       onSuccess: async ({ organization }) => {
         toast.success(`You joined ${organization.name}`);
-        await switchOrganization(organization.id, "/");
+        await switchOrganization(organization.id, '/');
       },
     }),
   );
@@ -30,7 +30,7 @@ export function AcceptInvitationButton({
         disabled={accept.isPending || accept.isSuccess}
         onClick={() => accept.mutate({ token })}
       >
-        {accept.isPending ? "Joining…" : `Join ${organizationName}`}
+        {accept.isPending ? 'Joining…' : `Join ${organizationName}`}
       </Button>
       {accept.isError && (
         <p role="alert" className="text-sm text-destructive">

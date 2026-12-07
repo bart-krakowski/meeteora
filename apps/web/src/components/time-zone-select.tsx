@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   Select,
@@ -6,10 +6,10 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@meeteora/ui/components/select";
-import { useMemo, useSyncExternalStore } from "react";
+} from '@meeteora/ui/components/select';
+import { useMemo, useSyncExternalStore } from 'react';
 
-const SERVER_TIME_ZONE = "UTC";
+const SERVER_TIME_ZONE = 'UTC';
 
 export function browserTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -28,13 +28,13 @@ export function useViewerTimeZone(): string {
 }
 
 function offsetLabel(timeZone: string, at: Date): string {
-  const part = new Intl.DateTimeFormat("en-US", {
+  const part = new Intl.DateTimeFormat('en-US', {
     timeZone,
-    timeZoneName: "shortOffset",
+    timeZoneName: 'shortOffset',
   })
     .formatToParts(at)
-    .find(({ type }) => type === "timeZoneName");
-  return part?.value.replace("GMT", "UTC") ?? "";
+    .find(({ type }) => type === 'timeZoneName');
+  return part?.value.replace('GMT', 'UTC') ?? '';
 }
 
 export function TimeZoneSelect({
@@ -48,11 +48,11 @@ export function TimeZoneSelect({
 }) {
   const items = useMemo(() => {
     const now = new Date();
-    const zones = Intl.supportedValuesOf("timeZone");
+    const zones = Intl.supportedValuesOf('timeZone');
     if (!zones.includes(value)) zones.unshift(value);
     return zones.map((zone) => ({
       value: zone,
-      label: `${zone.replaceAll("_", " ")} (${offsetLabel(zone, now)})`,
+      label: `${zone.replaceAll('_', ' ')} (${offsetLabel(zone, now)})`,
     }));
   }, [value]);
 
@@ -61,7 +61,7 @@ export function TimeZoneSelect({
       items={items}
       value={value}
       onValueChange={(next) => {
-        if (typeof next === "string") onChange(next);
+        if (typeof next === 'string') onChange(next);
       }}
     >
       <SelectTrigger id={id} className="w-full max-w-sm">

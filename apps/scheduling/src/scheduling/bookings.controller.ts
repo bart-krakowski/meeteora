@@ -12,7 +12,9 @@ import { BookingsService } from './bookings.service';
 
 @Controller()
 export class BookingsController {
-  constructor(@Inject(BookingsService) private readonly bookings: BookingsService) {}
+  constructor(
+    @Inject(BookingsService) private readonly bookings: BookingsService,
+  ) {}
 
   @MessagePattern(SchedulingPatterns.createBooking)
   create(@Payload() request: CreateBookingRequest): Promise<Booking> {

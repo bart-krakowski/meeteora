@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { Button } from "@meeteora/ui/components/button";
-import { useEffect, useRef, useState } from "react";
-import { CheckIcon, CopyIcon } from "@meeteora/ui/components/icons";
+import { Button } from '@meeteora/ui/components/button';
+import { useEffect, useRef, useState } from 'react';
+import { CheckIcon, CopyIcon } from '@meeteora/ui/components/icons';
 
 export function CopyLinkButton({ path }: { path: string }) {
   const [copied, setCopied] = useState(false);
@@ -22,7 +22,7 @@ export function CopyLinkButton({ path }: { path: string }) {
       }}
     >
       {copied ? <CheckIcon /> : <CopyIcon />}
-      {copied ? "Copied" : "Copy link"}
+      {copied ? 'Copied' : 'Copy link'}
     </Button>
   );
 }

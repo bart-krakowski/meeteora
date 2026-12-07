@@ -1,6 +1,6 @@
-import { connection } from "next/server";
-import { OverviewView } from "@/components/overview/overview-view";
-import { getQueryClient, HydrateClient, trpc } from "@/trpc/server";
+import { connection } from 'next/server';
+import { OverviewView } from '@/components/overview/overview-view';
+import { getQueryClient, HydrateClient, trpc } from '@/trpc/server';
 
 export default async function OverviewPage() {
   await connection();

@@ -63,7 +63,10 @@ export class OutboxRelay implements OnModuleInit, OnModuleDestroy {
             });
             done.push(row.id);
           } catch (error) {
-            this.logger.error(`Failed to publish ${row.topic} (${row.id})`, error);
+            this.logger.error(
+              `Failed to publish ${row.topic} (${row.id})`,
+              error,
+            );
             break;
           }
         }
@@ -71,7 +74,10 @@ export class OutboxRelay implements OnModuleInit, OnModuleDestroy {
         if (done.length > 0) {
           await tx.execute(sql`
             update outbox set published_at = now()
-            where id in (${sql.join(done.map((id) => sql`${id}::uuid`), sql`, `)})
+            where id in (${sql.join(
+              done.map((id) => sql`${id}::uuid`),
+              sql`, `,
+            )})
           `);
         }
         return done.length;
@@ -81,7 +87,8 @@ export class OutboxRelay implements OnModuleInit, OnModuleDestroy {
         delete from outbox where published_at < now() - ${RETENTION}::interval
       `);
 
-      if (published > 0) this.logger.debug(`Published ${published} outbox event(s)`);
+      if (published > 0)
+        this.logger.debug(`Published ${published} outbox event(s)`);
     } catch (error) {
       this.logger.error('Outbox flush failed', error);
     } finally {

@@ -1,5 +1,5 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { RpcException } from "@nestjs/microservices";
+import { Inject, Injectable } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
 import type {
   CreateResourceRequest,
   Resource,
@@ -8,16 +8,16 @@ import type {
   RpcError,
   TenantScoped,
   UpdateResourceRequest,
-} from "@meeteora/contracts";
-import { bookings, resources } from "@meeteora/db";
-import type { SlotResource } from "@tanstack/time";
-import { and, asc, eq, gt } from "drizzle-orm";
+} from '@meeteora/contracts';
+import { bookings, resources } from '@meeteora/db';
+import type { SlotResource } from '@tanstack/time';
+import { and, asc, eq, gt } from 'drizzle-orm';
 import {
   DATABASE,
   type Database,
   type DatabaseExecutor,
-} from "../database/database";
-import { storedHours, validDaysOff, validWeekly } from "./hours";
+} from '../database/database';
+import { storedHours, validDaysOff, validWeekly } from './hours';
 
 const MAX_NAME_LENGTH = 80;
 const MAX_CAPACITY = 1000;
@@ -43,8 +43,8 @@ export interface SlotResourceWithHours {
 }
 
 function validName(name: unknown): string {
-  const trimmed = typeof name === "string" ? name.trim() : "";
-  if (!trimmed) throw rpcError(400, "name must be a non-empty string");
+  const trimmed = typeof name === 'string' ? name.trim() : '';
+  if (!trimmed) throw rpcError(400, 'name must be a non-empty string');
   if (trimmed.length > MAX_NAME_LENGTH) {
     throw rpcError(400, `name must be at most ${MAX_NAME_LENGTH} characters`);
   }
@@ -53,7 +53,7 @@ function validName(name: unknown): string {
 
 function validCapacity(capacity: unknown): number {
   if (
-    typeof capacity !== "number" ||
+    typeof capacity !== 'number' ||
     !Number.isInteger(capacity) ||
     capacity < 1 ||
     capacity > MAX_CAPACITY
@@ -66,10 +66,10 @@ function validCapacity(capacity: unknown): number {
   return capacity;
 }
 
-const TIME_ZONES = new Set(Intl.supportedValuesOf("timeZone"));
+const TIME_ZONES = new Set(Intl.supportedValuesOf('timeZone'));
 
 function validTimeZone(timeZone: unknown): string {
-  if (typeof timeZone !== "string" || !TIME_ZONES.has(timeZone)) {
+  if (typeof timeZone !== 'string' || !TIME_ZONES.has(timeZone)) {
     throw rpcError(400, `Unknown time zone: ${String(timeZone)}`);
   }
   return timeZone;
@@ -123,7 +123,7 @@ export class ResourcesService {
     if (weekly !== undefined) changes.weekly = validWeekly(weekly);
     if (daysOff !== undefined) changes.daysOff = validDaysOff(daysOff);
     if (Object.keys(changes).length === 0) {
-      throw rpcError(400, "Nothing to update");
+      throw rpcError(400, 'Nothing to update');
     }
     const [row] = await this.db
       .update(resources)
@@ -145,7 +145,7 @@ export class ResourcesService {
           and(
             eq(bookings.organizationId, organizationId),
             eq(bookings.resourceId, id),
-            eq(bookings.status, "confirmed"),
+            eq(bookings.status, 'confirmed'),
             gt(bookings.endAt, new Date()),
           ),
         )
@@ -153,7 +153,7 @@ export class ResourcesService {
       if (upcoming) {
         throw rpcError(
           409,
-          "Resource has upcoming bookings; cancel them first",
+          'Resource has upcoming bookings; cancel them first',
         );
       }
       const [row] = await tx

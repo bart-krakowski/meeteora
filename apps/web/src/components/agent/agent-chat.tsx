@@ -1,22 +1,22 @@
-"use client";
+'use client';
 
-import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { useHotkey } from "@tanstack/react-hotkeys";
-import { Bubble, BubbleContent } from "@meeteora/ui/components/bubble";
-import { Button } from "@meeteora/ui/components/button";
+import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
+import { useHotkey } from '@tanstack/react-hotkeys';
+import { Bubble, BubbleContent } from '@meeteora/ui/components/bubble';
+import { Button } from '@meeteora/ui/components/button';
 import {
   AiSparkleIcon,
   ArrowRightIcon,
   CloseIcon,
   EraserIcon,
-} from "@meeteora/ui/components/icons";
+} from '@meeteora/ui/components/icons';
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupTextarea,
-} from "@meeteora/ui/components/input-group";
-import { Message, MessageContent } from "@meeteora/ui/components/message";
+} from '@meeteora/ui/components/input-group';
+import { Message, MessageContent } from '@meeteora/ui/components/message';
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -24,20 +24,20 @@ import {
   MessageScrollerItem,
   MessageScrollerProvider,
   MessageScrollerViewport,
-} from "@meeteora/ui/components/message-scroller";
-import { cn } from "@meeteora/ui/lib/utils";
-import { useEffect, useRef, useState } from "react";
+} from '@meeteora/ui/components/message-scroller';
+import { cn } from '@meeteora/ui/lib/utils';
+import { useEffect, useRef, useState } from 'react';
 
 type ChatMessage = {
   id: string;
-  role: "user" | "assistant";
+  role: 'user' | 'assistant';
   text: string;
 };
 
 const suggestions = [
   "Summarize today's bookings",
-  "Which events are filling up?",
-  "Draft a reschedule note",
+  'Which events are filling up?',
+  'Draft a reschedule note',
 ];
 
 function reply(_prompt: string, signal: AbortSignal): Promise<string> {
@@ -49,7 +49,7 @@ function reply(_prompt: string, signal: AbortSignal): Promise<string> {
         ),
       700,
     );
-    signal.addEventListener("abort", () => {
+    signal.addEventListener('abort', () => {
       clearTimeout(timer);
       reject(signal.reason);
     });
@@ -60,14 +60,14 @@ export function AgentChat() {
   const [open, setOpen] = useState(false);
   const [instant, setInstant] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState('');
   const [pending, setPending] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  useHotkey("Meta+I", () => {
+  useHotkey('Meta+I', () => {
     setInstant(true);
     setOpen((prev) => !prev);
   });
@@ -76,11 +76,11 @@ export function AgentChat() {
     const prompt = text.trim();
     if (!prompt || pending) return;
 
-    setDraft("");
+    setDraft('');
     setPending(true);
     setMessages((prev) => [
       ...prev,
-      { id: crypto.randomUUID(), role: "user", text: prompt },
+      { id: crypto.randomUUID(), role: 'user', text: prompt },
     ]);
 
     const controller = new AbortController();
@@ -89,7 +89,7 @@ export function AgentChat() {
       const answer = await reply(prompt, controller.signal);
       setMessages((prev) => [
         ...prev,
-        { id: crypto.randomUUID(), role: "assistant", text: answer },
+        { id: crypto.randomUUID(), role: 'assistant', text: answer },
       ]);
     } catch {
     } finally {
@@ -116,7 +116,7 @@ export function AgentChat() {
       onOpenChange={(next, details) => {
         if (
           !next &&
-          (details.reason === "outside-press" || details.reason === "focus-out")
+          (details.reason === 'outside-press' || details.reason === 'focus-out')
         ) {
           return;
         }
@@ -149,14 +149,14 @@ export function AgentChat() {
             data-instant={instant || undefined}
             initialFocus={inputRef}
             className={cn(
-              "flex h-[min(36rem,calc(100dvh-6rem))] w-[min(24rem,calc(100vw-2rem))] origin-(--transform-origin) flex-col overflow-hidden rounded-3xl text-sm text-popover-foreground outline-hidden",
-              "bg-popover/85 shadow-2xl ring-1 ring-foreground/10 backdrop-blur-xl backdrop-saturate-150",
-              "[@media(prefers-reduced-transparency:reduce)]:bg-popover [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
-              "transition-[opacity,scale,translate,filter] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
-              "data-starting-style:translate-y-2 data-starting-style:scale-[0.96] data-starting-style:opacity-0 data-starting-style:blur-xs",
-              "data-ending-style:translate-y-2 data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:blur-xs data-ending-style:duration-150",
-              "data-instant:duration-0",
-              "motion-reduce:data-starting-style:translate-y-0 motion-reduce:data-starting-style:scale-100 motion-reduce:data-starting-style:blur-none motion-reduce:data-ending-style:translate-y-0 motion-reduce:data-ending-style:scale-100 motion-reduce:data-ending-style:blur-none",
+              'flex h-[min(36rem,calc(100dvh-6rem))] w-[min(24rem,calc(100vw-2rem))] origin-(--transform-origin) flex-col overflow-hidden rounded-3xl text-sm text-popover-foreground outline-hidden',
+              'bg-popover/85 shadow-2xl ring-1 ring-foreground/10 backdrop-blur-xl backdrop-saturate-150',
+              '[@media(prefers-reduced-transparency:reduce)]:bg-popover [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none',
+              'transition-[opacity,scale,translate,filter] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]',
+              'data-starting-style:translate-y-2 data-starting-style:scale-[0.96] data-starting-style:opacity-0 data-starting-style:blur-xs',
+              'data-ending-style:translate-y-2 data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:blur-xs data-ending-style:duration-150',
+              'data-instant:duration-0',
+              'motion-reduce:data-starting-style:translate-y-0 motion-reduce:data-starting-style:scale-100 motion-reduce:data-starting-style:blur-none motion-reduce:data-ending-style:translate-y-0 motion-reduce:data-ending-style:scale-100 motion-reduce:data-ending-style:blur-none',
             )}
           >
             <header className="flex shrink-0 items-center gap-2 py-2.5 pr-2.5 pl-4 bg-muted/40">
@@ -204,7 +204,7 @@ export function AgentChat() {
                         <MessageScrollerItem
                           key={message.id}
                           messageId={message.id}
-                          scrollAnchor={message.role === "user"}
+                          scrollAnchor={message.role === 'user'}
                           className="transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] starting:translate-y-1.5 starting:opacity-0 motion-reduce:starting:translate-y-0"
                         >
                           <ChatBubble message={message} />
@@ -236,7 +236,7 @@ export function AgentChat() {
                   onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={(event) => {
                     if (
-                      event.key === "Enter" &&
+                      event.key === 'Enter' &&
                       !event.shiftKey &&
                       !event.nativeEvent.isComposing
                     ) {
@@ -271,13 +271,13 @@ export function AgentChat() {
 }
 
 function ChatBubble({ message }: { message: ChatMessage }) {
-  const mine = message.role === "user";
+  const mine = message.role === 'user';
   return (
-    <Message align={mine ? "end" : "start"}>
+    <Message align={mine ? 'end' : 'start'}>
       <MessageContent>
         <Bubble
-          align={mine ? "end" : "start"}
-          variant={mine ? "muted" : "ghost"}
+          align={mine ? 'end' : 'start'}
+          variant={mine ? 'muted' : 'ghost'}
         >
           <BubbleContent className="whitespace-pre-wrap">
             {message.text}

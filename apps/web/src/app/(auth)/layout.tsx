@@ -1,9 +1,9 @@
-import { redirect } from "next/navigation";
-import { AuthShowcase } from "@/components/auth/auth-showcase";
-import { getSession } from "@/lib/auth/session";
+import { redirect } from 'next/navigation';
+import { AuthShowcase } from '@/components/auth/auth-showcase';
+import { getSession } from '@/lib/auth/session';
 
-export default async function AuthLayout({ children }: LayoutProps<"/">) {
-  if (await getSession()) redirect("/");
+export default async function AuthLayout({ children }: LayoutProps<'/'>) {
+  if (await getSession()) redirect('/');
 
   return (
     <div className="h-dvh lg:grid lg:grid-cols-2">

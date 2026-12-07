@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { Button } from "@meeteora/ui/components/button";
+import { Button } from '@meeteora/ui/components/button';
 import {
   Dialog,
   DialogClose,
@@ -9,19 +9,19 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@meeteora/ui/components/dialog";
+} from '@meeteora/ui/components/dialog';
 import {
   Field,
   FieldDescription,
   FieldGroup,
   FieldLabel,
-} from "@meeteora/ui/components/field";
-import { Input } from "@meeteora/ui/components/input";
-import { toast } from "@meeteora/ui/components/sonner";
-import { useMutation } from "@tanstack/react-query";
-import { useId, useState } from "react";
-import { useSwitchOrganization } from "@/lib/organizations/hooks";
-import { useTRPC } from "@/trpc/provider";
+} from '@meeteora/ui/components/field';
+import { Input } from '@meeteora/ui/components/input';
+import { toast } from '@meeteora/ui/components/sonner';
+import { useMutation } from '@tanstack/react-query';
+import { useId, useState } from 'react';
+import { useSwitchOrganization } from '@/lib/organizations/hooks';
+import { useTRPC } from '@/trpc/provider';
 
 export function CreateOrganizationDialog({
   open,
@@ -32,7 +32,7 @@ export function CreateOrganizationDialog({
 }) {
   const trpc = useTRPC();
   const switchOrganization = useSwitchOrganization();
-  const [name, setName] = useState("");
+  const [name, setName] = useState('');
   const nameId = useId();
 
   const create = useMutation(
@@ -40,7 +40,7 @@ export function CreateOrganizationDialog({
       onSuccess: async (organization) => {
         onOpenChange(false);
         toast.success(`${organization.name} created`);
-        await switchOrganization(organization.id, "/resources");
+        await switchOrganization(organization.id, '/resources');
       },
       onError: (error) =>
         toast.error(error.message || "Couldn't create it. Try again."),
@@ -52,7 +52,7 @@ export function CreateOrganizationDialog({
       open={open}
       onOpenChange={(next) => {
         onOpenChange(next);
-        if (next) setName("");
+        if (next) setName('');
       }}
     >
       <DialogContent>
@@ -92,7 +92,7 @@ export function CreateOrganizationDialog({
               Cancel
             </DialogClose>
             <Button type="submit" disabled={!name.trim() || create.isPending}>
-              {create.isPending ? "Creating…" : "Create organization"}
+              {create.isPending ? 'Creating…' : 'Create organization'}
             </Button>
           </DialogFooter>
         </form>

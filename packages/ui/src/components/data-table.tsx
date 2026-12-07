@@ -46,7 +46,10 @@ export const dataTableFeatures = tableFeatures({
 
 export type DataTableFeatures = typeof dataTableFeatures;
 
-export type DataTableColumn<TData extends RowData> = ColumnDef<DataTableFeatures, TData>;
+export type DataTableColumn<TData extends RowData> = ColumnDef<
+  DataTableFeatures,
+  TData
+>;
 
 export function dataTableColumns<TData extends RowData>() {
   return createColumnHelper<DataTableFeatures, TData>();

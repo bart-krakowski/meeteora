@@ -1,5 +1,5 @@
-import { Controller, Inject } from "@nestjs/common";
-import { MessagePattern, Payload } from "@nestjs/microservices";
+import { Controller, Inject } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
 import {
   type AcceptInvitationRequest,
   type CreateInvitationRequest,
@@ -17,12 +17,14 @@ import {
   type TenantIdRequest,
   TenantPatterns,
   type UpdateTenantRequest,
-} from "@meeteora/contracts";
-import { TenantsService } from "./tenants.service";
+} from '@meeteora/contracts';
+import { TenantsService } from './tenants.service';
 
 @Controller()
 export class TenantsController {
-  constructor(@Inject(TenantsService) private readonly tenants: TenantsService) {}
+  constructor(
+    @Inject(TenantsService) private readonly tenants: TenantsService,
+  ) {}
 
   @MessagePattern(TenantPatterns.resolve)
   resolve(@Payload() request: ResolveTenantRequest): Promise<Membership> {
@@ -30,7 +32,9 @@ export class TenantsController {
   }
 
   @MessagePattern(TenantPatterns.listForUser)
-  listForUser(@Payload() request: ListTenantsRequest): Promise<Array<Membership>> {
+  listForUser(
+    @Payload() request: ListTenantsRequest,
+  ): Promise<Array<Membership>> {
     return this.tenants.listForUser(request);
   }
 
@@ -50,7 +54,9 @@ export class TenantsController {
   }
 
   @MessagePattern(TenantPatterns.bySlug)
-  bySlug(@Payload() request: TenantBySlugRequest): Promise<Organization | null> {
+  bySlug(
+    @Payload() request: TenantBySlugRequest,
+  ): Promise<Organization | null> {
     return this.tenants.bySlug(request);
   }
 
@@ -60,12 +66,16 @@ export class TenantsController {
   }
 
   @MessagePattern(TenantPatterns.createInvitation)
-  createInvitation(@Payload() request: CreateInvitationRequest): Promise<Invitation> {
+  createInvitation(
+    @Payload() request: CreateInvitationRequest,
+  ): Promise<Invitation> {
     return this.tenants.createInvitation(request);
   }
 
   @MessagePattern(TenantPatterns.listInvitations)
-  listInvitations(@Payload() request: TenantIdRequest): Promise<Array<Invitation>> {
+  listInvitations(
+    @Payload() request: TenantIdRequest,
+  ): Promise<Array<Invitation>> {
     return this.tenants.listInvitations(request);
   }
 
@@ -85,7 +95,9 @@ export class TenantsController {
   }
 
   @MessagePattern(TenantPatterns.acceptInvitation)
-  acceptInvitation(@Payload() request: AcceptInvitationRequest): Promise<Membership> {
+  acceptInvitation(
+    @Payload() request: AcceptInvitationRequest,
+  ): Promise<Membership> {
     return this.tenants.acceptInvitation(request);
   }
 }

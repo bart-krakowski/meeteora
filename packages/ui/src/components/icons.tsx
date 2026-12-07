@@ -1,6 +1,6 @@
-import type * as React from "react";
+import type * as React from 'react';
 
-export type IconProps = Omit<React.SVGProps<SVGSVGElement>, "children"> & {
+export type IconProps = Omit<React.SVGProps<SVGSVGElement>, 'children'> & {
   size?: number | string;
   title?: string;
 };
@@ -9,21 +9,21 @@ export type Icon = React.ComponentType<IconProps>;
 function IconSvg({
   size = 16,
   strokeWidth = 1.5,
-  viewBox = "0 0 16 16",
+  viewBox = '0 0 16 16',
   title,
   children,
   ...props
 }: IconProps & { children: React.ReactNode }) {
   const shared = {
-    xmlns: "http://www.w3.org/2000/svg",
+    xmlns: 'http://www.w3.org/2000/svg',
     width: size,
     height: size,
     viewBox,
-    fill: "none",
-    stroke: "currentColor",
+    fill: 'none',
+    stroke: 'currentColor',
     strokeWidth,
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
     ...props,
   } as const;
   if (title) {
@@ -333,7 +333,7 @@ export function SidebarLeftIcon({
         stroke="none"
         style={{
           width: expanded ? 4 : 1.5,
-          transition: "width 200ms ease-out",
+          transition: 'width 200ms ease-out',
         }}
       />
     </IconSvg>

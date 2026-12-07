@@ -1,21 +1,21 @@
 export const TenantPatterns = {
-  resolve: "tenants.resolve",
-  listForUser: "tenants.list-for-user",
-  create: "tenants.create",
-  update: "tenants.update",
-  delete: "tenants.delete",
-  bySlug: "tenants.by-slug",
-  listMembers: "tenants.members.list",
-  createInvitation: "tenants.invitations.create",
-  listInvitations: "tenants.invitations.list",
-  revokeInvitation: "tenants.invitations.revoke",
-  getInvitation: "tenants.invitations.get",
-  acceptInvitation: "tenants.invitations.accept",
+  resolve: 'tenants.resolve',
+  listForUser: 'tenants.list-for-user',
+  create: 'tenants.create',
+  update: 'tenants.update',
+  delete: 'tenants.delete',
+  bySlug: 'tenants.by-slug',
+  listMembers: 'tenants.members.list',
+  createInvitation: 'tenants.invitations.create',
+  listInvitations: 'tenants.invitations.list',
+  revokeInvitation: 'tenants.invitations.revoke',
+  getInvitation: 'tenants.invitations.get',
+  acceptInvitation: 'tenants.invitations.accept',
 } as const;
 
-export const ACTIVE_ORGANIZATION_COOKIE = "meeteora.org";
+export const ACTIVE_ORGANIZATION_COOKIE = 'meeteora.org';
 
-export type MemberRole = "owner" | "member";
+export type MemberRole = 'owner' | 'member';
 
 export interface Organization {
   id: string;
@@ -47,11 +47,11 @@ export interface Invitation {
 }
 
 export interface InvitationPreview {
-  organization: Pick<Organization, "name" | "slug">;
+  organization: Pick<Organization, 'name' | 'slug'>;
   role: MemberRole;
   invitedBy: string;
   expiresAt: string;
-  status: "pending" | "expired" | "accepted" | "revoked";
+  status: 'pending' | 'expired' | 'accepted' | 'revoked';
 }
 
 export interface ResolveTenantRequest {

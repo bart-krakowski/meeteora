@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { useCallback } from "react";
-import { useTRPC } from "@/trpc/provider";
-import { clearOrganizationAction, switchOrganizationAction } from "./actions";
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { useCallback } from 'react';
+import { useTRPC } from '@/trpc/provider';
+import { clearOrganizationAction, switchOrganizationAction } from './actions';
 
 export function useCurrentMembership() {
   const trpc = useTRPC();
@@ -15,7 +15,7 @@ export function useSwitchOrganization() {
   const queryClient = useQueryClient();
   const router = useRouter();
   return useCallback(
-    async (organizationId: string | null, redirectTo = "/") => {
+    async (organizationId: string | null, redirectTo = '/') => {
       if (organizationId) await switchOrganizationAction(organizationId);
       else await clearOrganizationAction();
       queryClient.clear();

@@ -1,28 +1,28 @@
-import { TRPCError } from "@trpc/server";
-import Link from "next/link";
-import { connection } from "next/server";
-import { Button } from "@meeteora/ui/components/button";
-import { AcceptInvitationButton } from "@/components/organizations/accept-invitation-button";
-import { Logo } from "@/components/logo";
-import { getSession } from "@/lib/auth/session";
-import { api } from "@/trpc/server";
+import { TRPCError } from '@trpc/server';
+import Link from 'next/link';
+import { connection } from 'next/server';
+import { Button } from '@meeteora/ui/components/button';
+import { AcceptInvitationButton } from '@/components/organizations/accept-invitation-button';
+import { Logo } from '@/components/logo';
+import { getSession } from '@/lib/auth/session';
+import { api } from '@/trpc/server';
 
 async function findInvitation(token: string) {
   try {
     return await api.invitations.preview({ token });
   } catch (error) {
-    if (error instanceof TRPCError && error.code === "NOT_FOUND") return null;
+    if (error instanceof TRPCError && error.code === 'NOT_FOUND') return null;
     throw error;
   }
 }
 
 const UNUSABLE: Record<string, string> = {
-  expired: "This join link has expired. Ask for a new one.",
-  accepted: "This join link was already used. Ask for a new one.",
-  revoked: "This join link was revoked.",
+  expired: 'This join link has expired. Ask for a new one.',
+  accepted: 'This join link was already used. Ask for a new one.',
+  revoked: 'This join link was revoked.',
 };
 
-export default async function JoinPage({ params }: PageProps<"/join/[token]">) {
+export default async function JoinPage({ params }: PageProps<'/join/[token]'>) {
   await connection();
   const { token } = await params;
   const [invitation, session] = await Promise.all([
@@ -48,11 +48,11 @@ export default async function JoinPage({ params }: PageProps<"/join/[token]">) {
               Join {invitation.organization.name}
             </h1>
             <p className="text-sm text-muted-foreground">
-              {invitation.invitedBy} invited you as{" "}
-              {invitation.role === "owner" ? "an owner" : "a member"}.
+              {invitation.invitedBy} invited you as{' '}
+              {invitation.role === 'owner' ? 'an owner' : 'a member'}.
             </p>
           </div>
-          {invitation.status !== "pending" ? (
+          {invitation.status !== 'pending' ? (
             <p className="text-sm text-muted-foreground">
               {UNUSABLE[invitation.status]}
             </p>

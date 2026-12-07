@@ -1,5 +1,5 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { RpcException } from "@nestjs/microservices";
+import { Inject, Injectable } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
 import {
   type Booking,
   type BookingIdRequest,
@@ -8,14 +8,14 @@ import {
   type ListBookingsRequest,
   type RescheduleBookingRequest,
   type RpcError,
-} from "@meeteora/contracts";
-import { and, asc, eq, gte, sql } from "drizzle-orm";
-import { DATABASE, type Database } from "../database/database";
-import { bookings, eventTypes, outbox } from "@meeteora/db";
-import { parseInstant } from "./instant";
-import { BookingRulesService } from "./booking-rules.service";
-import { SlotsService } from "./slots.service";
-import { resourceTimeZone } from "./resource-time-zone";
+} from '@meeteora/contracts';
+import { and, asc, eq, gte, sql } from 'drizzle-orm';
+import { DATABASE, type Database } from '../database/database';
+import { bookings, eventTypes, outbox } from '@meeteora/db';
+import { parseInstant } from './instant';
+import { BookingRulesService } from './booking-rules.service';
+import { SlotsService } from './slots.service';
+import { resourceTimeZone } from './resource-time-zone';
 
 const LIST_LIMIT = 200;
 const MINUTE_MS = 60_000;
@@ -25,9 +25,9 @@ function rpcError(status: number, message: string): RpcException {
 }
 
 function formatInstant(instant: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
+  return new Intl.DateTimeFormat('en-GB', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
     timeZone,
   }).format(instant);
 }
@@ -51,7 +51,7 @@ function toBooking(row: typeof bookings.$inferSelect): Booking {
 }
 
 async function lockOrganization(
-  tx: Pick<Database, "execute">,
+  tx: Pick<Database, 'execute'>,
   organizationId: string,
 ): Promise<void> {
   await tx.execute(
@@ -94,7 +94,7 @@ export class BookingsService {
 
       const slot = await this.slots.find(organizationId, ruleId, startAt, tx);
       const resourceId = slot?.availableResourceIds[0];
-      if (!slot || !resourceId) throw rpcError(409, "Slot is not available");
+      if (!slot || !resourceId) throw rpcError(409, 'Slot is not available');
 
       const [inserted] = await tx
         .insert(bookings)
@@ -129,14 +129,11 @@ export class BookingsService {
         .select()
         .from(bookings)
         .where(
-          and(
-            eq(bookings.id, id),
-            eq(bookings.organizationId, organizationId),
-          ),
+          and(eq(bookings.id, id), eq(bookings.organizationId, organizationId)),
         );
       if (!booking) throw rpcError(404, `Unknown booking: ${id}`);
-      if (booking.status !== "confirmed") {
-        throw rpcError(409, "Only confirmed bookings can be moved");
+      if (booking.status !== 'confirmed') {
+        throw rpcError(409, 'Only confirmed bookings can be moved');
       }
       if (booking.startAt.getTime() === startAt.getTime()) return booking;
       const { minNoticeMinutes } = await this.bookingRules.settings(
@@ -170,7 +167,7 @@ export class BookingsService {
         );
       }
       if (!slot.availableResourceIds.includes(booking.resourceId)) {
-        throw rpcError(409, "The host is already fully booked at that time");
+        throw rpcError(409, 'The host is already fully booked at that time');
       }
 
       const [updated] = await tx
@@ -221,12 +218,12 @@ export class BookingsService {
     const row = await this.db.transaction(async (tx) => {
       const [cancelled] = await tx
         .update(bookings)
-        .set({ status: "cancelled", cancelledAt: new Date() })
+        .set({ status: 'cancelled', cancelledAt: new Date() })
         .where(
           and(
             eq(bookings.id, id),
             eq(bookings.organizationId, organizationId),
-            eq(bookings.status, "confirmed"),
+            eq(bookings.status, 'confirmed'),
           ),
         )
         .returning();
@@ -244,7 +241,7 @@ export class BookingsService {
   }
 
   private async queueEvent(
-    db: Pick<Database, "insert">,
+    db: Pick<Database, 'insert'>,
     topic: string,
     payload: Booking,
   ): Promise<void> {

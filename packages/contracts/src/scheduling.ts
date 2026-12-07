@@ -1,22 +1,22 @@
-import type { GenerateSlotsResult } from "@tanstack/time";
+import type { GenerateSlotsResult } from '@tanstack/time';
 
 export const SchedulingPatterns = {
-  health: "scheduling.health",
-  listSlots: "slots.list",
-  createBooking: "bookings.create",
-  listBookings: "bookings.list",
-  getBooking: "bookings.get",
-  cancelBooking: "bookings.cancel",
-  rescheduleBooking: "bookings.reschedule",
-  listEventTypes: "event-types.list",
-  createEventType: "event-types.create",
-  deleteEventType: "event-types.delete",
-  listResources: "resources.list",
-  createResource: "resources.create",
-  updateResource: "resources.update",
-  deleteResource: "resources.delete",
-  getBookingRules: "booking-rules.get",
-  updateBookingRules: "booking-rules.update",
+  health: 'scheduling.health',
+  listSlots: 'slots.list',
+  createBooking: 'bookings.create',
+  listBookings: 'bookings.list',
+  getBooking: 'bookings.get',
+  cancelBooking: 'bookings.cancel',
+  rescheduleBooking: 'bookings.reschedule',
+  listEventTypes: 'event-types.list',
+  createEventType: 'event-types.create',
+  deleteEventType: 'event-types.delete',
+  listResources: 'resources.list',
+  createResource: 'resources.create',
+  updateResource: 'resources.update',
+  deleteResource: 'resources.delete',
+  getBookingRules: 'booking-rules.get',
+  updateBookingRules: 'booking-rules.update',
 } as const;
 
 export interface TenantScoped {
@@ -28,7 +28,7 @@ export interface ListSlotsRequest extends TenantScoped {
   to: string;
 }
 
-export type ListSlotsResponse = Omit<GenerateSlotsResult, "requiredRange">;
+export type ListSlotsResponse = Omit<GenerateSlotsResult, 'requiredRange'>;
 
 export interface Attendee {
   name: string;
@@ -54,7 +54,7 @@ export interface RescheduleBookingRequest extends TenantScoped {
   start: string;
 }
 
-export type BookingStatus = "confirmed" | "cancelled";
+export type BookingStatus = 'confirmed' | 'cancelled';
 
 export interface Booking {
   id: string;
@@ -110,13 +110,13 @@ export interface ResourceIdRequest extends TenantScoped {
 }
 
 export const WEEKDAYS = [
-  "monday",
-  "tuesday",
-  "wednesday",
-  "thursday",
-  "friday",
-  "saturday",
-  "sunday",
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+  'sunday',
 ] as const;
 
 export type Weekday = (typeof WEEKDAYS)[number];
@@ -146,7 +146,7 @@ export interface UpdateBookingRulesRequest
   extends TenantScoped, BookingRulesSettings {}
 
 export interface HealthResponse {
-  status: "ok";
+  status: 'ok';
 }
 
 export interface RpcError {

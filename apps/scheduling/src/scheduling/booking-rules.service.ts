@@ -1,20 +1,20 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { RpcException } from "@nestjs/microservices";
+import { Inject, Injectable } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
 import type {
   BookingRules,
   BookingRulesSettings,
   RpcError,
   TenantScoped,
   UpdateBookingRulesRequest,
-} from "@meeteora/contracts";
-import { availability } from "@meeteora/db";
-import { eq } from "drizzle-orm";
+} from '@meeteora/contracts';
+import { availability } from '@meeteora/db';
+import { eq } from 'drizzle-orm';
 import {
   DATABASE,
   type Database,
   type DatabaseExecutor,
-} from "../database/database";
-import { DEFAULT_BOOKING_RULES } from "./schedule";
+} from '../database/database';
+import { DEFAULT_BOOKING_RULES } from './schedule';
 
 function rpcError(status: number, message: string): RpcException {
   return new RpcException({ status, message } satisfies RpcError);
@@ -27,7 +27,7 @@ function integerIn(
   max: number,
 ): number {
   if (
-    typeof value !== "number" ||
+    typeof value !== 'number' ||
     !Number.isInteger(value) ||
     value < min ||
     value > max
@@ -42,20 +42,20 @@ function validRules(request: UpdateBookingRulesRequest): BookingRulesSettings {
     slotStepMinutes:
       request.slotStepMinutes === null
         ? null
-        : integerIn(request.slotStepMinutes, "slotStepMinutes", 5, 240),
+        : integerIn(request.slotStepMinutes, 'slotStepMinutes', 5, 240),
     minNoticeMinutes: integerIn(
       request.minNoticeMinutes,
-      "minNoticeMinutes",
+      'minNoticeMinutes',
       0,
       30 * 24 * 60,
     ),
     bufferAfterMinutes: integerIn(
       request.bufferAfterMinutes,
-      "bufferAfterMinutes",
+      'bufferAfterMinutes',
       0,
       240,
     ),
-    maxHorizonDays: integerIn(request.maxHorizonDays, "maxHorizonDays", 1, 365),
+    maxHorizonDays: integerIn(request.maxHorizonDays, 'maxHorizonDays', 1, 365),
   };
 }
 

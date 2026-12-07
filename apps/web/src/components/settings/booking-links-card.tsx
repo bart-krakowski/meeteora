@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   Card,
@@ -6,12 +6,12 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@meeteora/ui/components/card";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import Link from "next/link";
-import { CopyLinkButton } from "@/components/events/copy-link-button";
-import { useCurrentMembership } from "@/lib/organizations/hooks";
-import { useTRPC } from "@/trpc/provider";
+} from '@meeteora/ui/components/card';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import Link from 'next/link';
+import { CopyLinkButton } from '@/components/events/copy-link-button';
+import { useCurrentMembership } from '@/lib/organizations/hooks';
+import { useTRPC } from '@/trpc/provider';
 
 export function BookingLinksCard() {
   const trpc = useTRPC();
@@ -25,8 +25,8 @@ export function BookingLinksCard() {
       <CardHeader>
         <CardTitle>Booking links</CardTitle>
         <CardDescription>
-          Share these so guests can book. Anyone with a link can see open
-          times and book without an account.
+          Share these so guests can book. Anyone with a link can see open times
+          and book without an account.
         </CardDescription>
       </CardHeader>
       <CardContent>

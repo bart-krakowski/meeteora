@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useHotkey } from "@tanstack/react-hotkeys";
+import { useHotkey } from '@tanstack/react-hotkeys';
 import {
   Command,
   CommandDialog,
@@ -10,22 +10,22 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-} from "@meeteora/ui/components/command";
+} from '@meeteora/ui/components/command';
 import {
   CalendarMinusIcon,
   CalendarPlusIcon,
   SearchIcon,
-} from "@meeteora/ui/components/icons";
-import { useSidebar } from "@meeteora/ui/components/sidebar";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+} from '@meeteora/ui/components/icons';
+import { useSidebar } from '@meeteora/ui/components/sidebar';
+import { useRouter } from 'next/navigation';
+import { useState, useTransition } from 'react';
 import {
   simulateBookingAction,
   simulateCancellationAction,
-} from "@/app/(dashboard)/actions";
-import { useInvalidateBookings } from "@/components/bookings/use-invalidate-bookings";
-import { navItems } from "@/components/nav-items";
-import { SidebarHeaderAction } from "@/components/sidebar-header-action";
+} from '@/app/(dashboard)/actions';
+import { useInvalidateBookings } from '@/components/bookings/use-invalidate-bookings';
+import { navItems } from '@/components/nav-items';
+import { SidebarHeaderAction } from '@/components/sidebar-header-action';
 
 export function CommandMenu() {
   const router = useRouter();
@@ -34,7 +34,7 @@ export function CommandMenu() {
   const invalidateBookings = useInvalidateBookings();
   const { setOpenMobile } = useSidebar();
 
-  useHotkey("Meta+K", () => setOpen((prev) => !prev));
+  useHotkey('Meta+K', () => setOpen((prev) => !prev));
 
   const run = (action: () => void) => {
     setOpen(false);
@@ -70,7 +70,7 @@ export function CommandMenu() {
                 </CommandItem>
               ))}
             </CommandGroup>
-            {process.env.NODE_ENV === "development" && (
+            {process.env.NODE_ENV === 'development' && (
               <>
                 <CommandSeparator />
                 <CommandGroup heading="Development">

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   DropdownMenu,
@@ -8,21 +8,27 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@meeteora/ui/components/dropdown-menu";
+} from '@meeteora/ui/components/dropdown-menu';
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@meeteora/ui/components/sidebar";
-import { useTransition } from "react";
+} from '@meeteora/ui/components/sidebar';
+import { useTransition } from 'react';
 import {
   simulateBookingAction,
   simulateCancellationAction,
-} from "@/app/(dashboard)/actions";
-import { useInvalidateBookings } from "@/components/bookings/use-invalidate-bookings";
-import { useNotifications } from "@/components/notifications/notifications-provider";
-import { CalendarMinusIcon, CalendarPlusIcon, ChevronsUpDownIcon, EraserIcon, FlaskIcon } from "@meeteora/ui/components/icons";
+} from '@/app/(dashboard)/actions';
+import { useInvalidateBookings } from '@/components/bookings/use-invalidate-bookings';
+import { useNotifications } from '@/components/notifications/notifications-provider';
+import {
+  CalendarMinusIcon,
+  CalendarPlusIcon,
+  ChevronsUpDownIcon,
+  EraserIcon,
+  FlaskIcon,
+} from '@meeteora/ui/components/icons';
 
 export function NavDevelopment() {
   const { isMobile } = useSidebar();
@@ -55,14 +61,14 @@ export function NavDevelopment() {
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">Development</span>
               <span className="truncate text-xs text-muted-foreground">
-                {pending ? "Working…" : "Local simulation tools"}
+                {pending ? 'Working…' : 'Local simulation tools'}
               </span>
             </div>
             <ChevronsUpDownIcon className="ml-auto size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             className="min-w-56"
-            side={isMobile ? "bottom" : "right"}
+            side={isMobile ? 'bottom' : 'right'}
             align="end"
             sideOffset={4}
           >

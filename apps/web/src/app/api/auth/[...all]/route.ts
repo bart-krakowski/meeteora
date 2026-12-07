@@ -1,11 +1,11 @@
-const AUTH_URL = process.env.AUTH_URL ?? "http://localhost:3003";
+const AUTH_URL = process.env.AUTH_URL ?? 'http://localhost:3003';
 
-const DROPPED_REQUEST_HEADERS = ["host", "connection", "content-length"];
+const DROPPED_REQUEST_HEADERS = ['host', 'connection', 'content-length'];
 const DROPPED_RESPONSE_HEADERS = [
-  "content-encoding",
-  "content-length",
-  "transfer-encoding",
-  "connection",
+  'content-encoding',
+  'content-length',
+  'transfer-encoding',
+  'connection',
 ];
 
 async function proxy(request: Request): Promise<Response> {
@@ -14,20 +14,20 @@ async function proxy(request: Request): Promise<Response> {
 
   const headers = new Headers(request.headers);
   for (const name of DROPPED_REQUEST_HEADERS) headers.delete(name);
-  headers.set("x-forwarded-host", request.headers.get("host") ?? incoming.host);
-  headers.set("x-forwarded-proto", incoming.protocol.replace(":", ""));
+  headers.set('x-forwarded-host', request.headers.get('host') ?? incoming.host);
+  headers.set('x-forwarded-proto', incoming.protocol.replace(':', ''));
 
-  const hasBody = request.method !== "GET" && request.method !== "HEAD";
+  const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
   const upstream = await fetch(target, {
     method: request.method,
     headers,
     body: hasBody ? await request.arrayBuffer() : undefined,
-    redirect: "manual",
-    cache: "no-store",
+    redirect: 'manual',
+    cache: 'no-store',
     signal: request.signal,
   }).catch(() => undefined);
 
-  if (!upstream) return new Response("Auth is unavailable", { status: 502 });
+  if (!upstream) return new Response('Auth is unavailable', { status: 502 });
 
   const responseHeaders = new Headers(upstream.headers);
   for (const name of DROPPED_RESPONSE_HEADERS) responseHeaders.delete(name);

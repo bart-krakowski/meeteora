@@ -1,21 +1,21 @@
-"use client";
+'use client';
 
-import type { Booking } from "@meeteora/contracts";
-import { Button } from "@meeteora/ui/components/button";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import Link from "next/link";
-import { useMemo } from "react";
-import { BookingsTable } from "@/components/bookings/bookings-table";
-import { useBookingNames } from "@/components/bookings/use-booking-names";
-import { PageBody, PageHeader } from "@/components/page-header";
-import { useViewerTimeZone } from "@/components/time-zone-select";
-import { useTRPC } from "@/trpc/provider";
+import type { Booking } from '@meeteora/contracts';
+import { Button } from '@meeteora/ui/components/button';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useMemo } from 'react';
+import { BookingsTable } from '@/components/bookings/bookings-table';
+import { useBookingNames } from '@/components/bookings/use-booking-names';
+import { PageBody, PageHeader } from '@/components/page-header';
+import { useViewerTimeZone } from '@/components/time-zone-select';
+import { useTRPC } from '@/trpc/provider';
 import {
   BOOKING_VIEW_ORDER,
   BOOKING_VIEWS,
   type BookingView,
   HISTORY_START,
-} from "./booking-views";
+} from './booking-views';
 
 const byStart = (a: Booking, b: Booking) => a.startAt.localeCompare(b.startAt);
 
@@ -24,7 +24,7 @@ function split(
   nowIso: string,
 ): Record<BookingView, Array<Booking>> {
   const confirmed = bookings.filter(
-    (booking) => booking.status === "confirmed",
+    (booking) => booking.status === 'confirmed',
   );
   return {
     upcoming: confirmed
@@ -35,7 +35,7 @@ function split(
       .toSorted(byStart)
       .toReversed(),
     cancelled: bookings
-      .filter((booking) => booking.status !== "confirmed")
+      .filter((booking) => booking.status !== 'confirmed')
       .toSorted(byStart)
       .toReversed(),
   };
@@ -69,13 +69,13 @@ export function BookingsView({
             <Button
               key={key}
               nativeButton={false}
-              variant={key === view ? "secondary" : "ghost"}
+              variant={key === view ? 'secondary' : 'ghost'}
               size="sm"
-              aria-current={key === view ? "page" : undefined}
+              aria-current={key === view ? 'page' : undefined}
               render={
                 <Link
                   href={
-                    key === "upcoming" ? "/bookings" : `/bookings?view=${key}`
+                    key === 'upcoming' ? '/bookings' : `/bookings?view=${key}`
                   }
                 />
               }

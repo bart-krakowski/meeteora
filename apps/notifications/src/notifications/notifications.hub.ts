@@ -1,6 +1,6 @@
-import { Injectable } from "@nestjs/common";
-import type { AppNotification } from "@meeteora/contracts";
-import { filter, type Observable, Subject } from "rxjs";
+import { Injectable } from '@nestjs/common';
+import type { AppNotification } from '@meeteora/contracts';
+import { filter, type Observable, Subject } from 'rxjs';
 
 export const REPLAY_LIMIT = 100;
 

@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useQueryClient } from "@tanstack/react-query";
-import { useCallback } from "react";
-import { useTRPC } from "@/trpc/provider";
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
+import { useTRPC } from '@/trpc/provider';
 
 export function useInvalidateBookings() {
   const trpc = useTRPC();

@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { Button } from "@meeteora/ui/components/button";
+import { Button } from '@meeteora/ui/components/button';
 import {
   Card,
   CardContent,
@@ -8,27 +8,27 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@meeteora/ui/components/card";
+} from '@meeteora/ui/components/card';
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@meeteora/ui/components/field";
-import { Input } from "@meeteora/ui/components/input";
-import { toast } from "@meeteora/ui/components/sonner";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { useEffect, useId, useState } from "react";
-import { useCurrentMembership } from "@/lib/organizations/hooks";
-import { useTRPC } from "@/trpc/provider";
+} from '@meeteora/ui/components/field';
+import { Input } from '@meeteora/ui/components/input';
+import { toast } from '@meeteora/ui/components/sonner';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { useEffect, useId, useState } from 'react';
+import { useCurrentMembership } from '@/lib/organizations/hooks';
+import { useTRPC } from '@/trpc/provider';
 
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
 
 function slugError(slug: string): string | undefined {
   if (SLUG.test(slug)) return undefined;
-  return "3–40 lowercase letters, digits or dashes; start and end with a letter or digit.";
+  return '3–40 lowercase letters, digits or dashes; start and end with a letter or digit.';
 }
 
 export function GeneralSettingsCard({ canEdit }: { canEdit: boolean }) {
@@ -38,7 +38,7 @@ export function GeneralSettingsCard({ canEdit }: { canEdit: boolean }) {
   const { organization } = useCurrentMembership();
   const [name, setName] = useState(organization.name);
   const [slug, setSlug] = useState(organization.slug);
-  const [origin, setOrigin] = useState("");
+  const [origin, setOrigin] = useState('');
   const nameId = useId();
   const slugId = useId();
 
@@ -47,7 +47,7 @@ export function GeneralSettingsCard({ canEdit }: { canEdit: boolean }) {
   const save = useMutation(
     trpc.organizations.update.mutationOptions({
       onSuccess: () => {
-        toast.success("Settings saved");
+        toast.success('Settings saved');
         void queryClient.invalidateQueries();
         router.refresh();
       },
@@ -94,7 +94,7 @@ export function GeneralSettingsCard({ canEdit }: { canEdit: boolean }) {
                 className="max-w-sm"
               />
               {nameInvalid && (
-                <FieldError errors={[{ message: "Enter a name." }]} />
+                <FieldError errors={[{ message: 'Enter a name.' }]} />
               )}
             </Field>
             <Field data-invalid={Boolean(slugInvalid)} className="gap-2">
@@ -120,8 +120,8 @@ export function GeneralSettingsCard({ canEdit }: { canEdit: boolean }) {
               ) : (
                 <FieldDescription>
                   {slug !== organization.slug
-                    ? "Links already shared with the old address will stop working."
-                    : "Guests book at this address followed by the event type."}
+                    ? 'Links already shared with the old address will stop working.'
+                    : 'Guests book at this address followed by the event type.'}
                 </FieldDescription>
               )}
             </Field>
@@ -143,10 +143,13 @@ export function GeneralSettingsCard({ canEdit }: { canEdit: boolean }) {
             <Button
               type="submit"
               disabled={
-                !isDirty || nameInvalid || Boolean(slugInvalid) || save.isPending
+                !isDirty ||
+                nameInvalid ||
+                Boolean(slugInvalid) ||
+                save.isPending
               }
             >
-              {save.isPending ? "Saving…" : "Save"}
+              {save.isPending ? 'Saving…' : 'Save'}
             </Button>
           </CardFooter>
         )}

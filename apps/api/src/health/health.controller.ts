@@ -4,7 +4,9 @@ import { SchedulingClient } from '../scheduling/scheduling.client';
 
 @Controller('health')
 export class HealthController {
-  constructor(@Inject(SchedulingClient) private readonly scheduling: SchedulingClient) {}
+  constructor(
+    @Inject(SchedulingClient) private readonly scheduling: SchedulingClient,
+  ) {}
 
   @Get()
   check(): Promise<HealthResponse> {

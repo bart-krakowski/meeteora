@@ -24,7 +24,9 @@ function collect(events: Promise<Array<MessageEvent>>) {
 describe('NotificationsStreamController', () => {
   it('starts a fresh connection with a snapshot, then streams live events', async () => {
     const { hub, controller } = setup();
-    const events = firstValueFrom(controller.stream(TEST_ORGANIZATION_ID).pipe(take(2), toArray()));
+    const events = firstValueFrom(
+      controller.stream(TEST_ORGANIZATION_ID).pipe(take(2), toArray()),
+    );
     hub.publish(toNotification('booking.created', testBooking('c')));
     expect(await collect(events)).toEqual([
       { type: 'snapshot', id: 'booking.created:b' },
@@ -35,7 +37,9 @@ describe('NotificationsStreamController', () => {
   it('replays missed events for a known last event id', async () => {
     const { controller } = setup();
     const events = firstValueFrom(
-      controller.stream(TEST_ORGANIZATION_ID, 'booking.created:a').pipe(take(1), toArray()),
+      controller
+        .stream(TEST_ORGANIZATION_ID, 'booking.created:a')
+        .pipe(take(1), toArray()),
     );
     expect(await collect(events)).toEqual([
       { type: 'notification', id: 'booking.created:b' },
@@ -64,13 +68,19 @@ describe('NotificationsStreamController', () => {
   it("only streams the requested organization's notifications", async () => {
     const { hub, controller } = setup();
     hub.publish(
-      toNotification('booking.created', testBooking('x', OTHER_ORGANIZATION_ID)),
+      toNotification(
+        'booking.created',
+        testBooking('x', OTHER_ORGANIZATION_ID),
+      ),
     );
     const events = firstValueFrom(
       controller.stream(TEST_ORGANIZATION_ID).pipe(take(2), toArray()),
     );
     hub.publish(
-      toNotification('booking.created', testBooking('y', OTHER_ORGANIZATION_ID)),
+      toNotification(
+        'booking.created',
+        testBooking('y', OTHER_ORGANIZATION_ID),
+      ),
     );
     hub.publish(toNotification('booking.created', testBooking('c')));
     const [snapshot, live] = await events;

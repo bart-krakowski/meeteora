@@ -1,12 +1,12 @@
-import { AUTH_QUEUE } from "@meeteora/contracts";
-import { Global, Module } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
-import { ClientsModule, Transport } from "@nestjs/microservices";
-import { AUTH_SERVICE, AuthClient } from "./auth.client";
-import { AuthGuard } from "./auth.guard";
-import { TenantGuard } from "../tenants/tenant.guard";
-import { TenantsClient } from "../tenants/tenants.client";
-import { MeController } from "./me.controller";
+import { AUTH_QUEUE } from '@meeteora/contracts';
+import { Global, Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { ClientsModule, Transport } from '@nestjs/microservices';
+import { AUTH_SERVICE, AuthClient } from './auth.client';
+import { AuthGuard } from './auth.guard';
+import { TenantGuard } from '../tenants/tenant.guard';
+import { TenantsClient } from '../tenants/tenants.client';
+import { MeController } from './me.controller';
 
 @Global()
 @Module({
@@ -18,7 +18,7 @@ import { MeController } from "./me.controller";
         useFactory: (config: ConfigService) => ({
           transport: Transport.RMQ,
           options: {
-            urls: [config.getOrThrow<string>("RABBITMQ_URL")],
+            urls: [config.getOrThrow<string>('RABBITMQ_URL')],
             queue: AUTH_QUEUE,
             queueOptions: { durable: true },
           },

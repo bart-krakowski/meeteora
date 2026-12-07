@@ -2,7 +2,7 @@ import {
   ACTIVE_ORGANIZATION_COOKIE,
   type AuthSession,
   type Membership,
-} from "@meeteora/contracts";
+} from '@meeteora/contracts';
 import {
   type CanActivate,
   createParamDecorator,
@@ -11,18 +11,21 @@ import {
   Inject,
   Injectable,
   UnauthorizedException,
-} from "@nestjs/common";
-import type { Request } from "express";
-import { TenantsClient } from "./tenants.client";
+} from '@nestjs/common';
+import type { Request } from 'express';
+import { TenantsClient } from './tenants.client';
 
 type TenantRequest = Request & { auth?: AuthSession; tenant?: Membership };
 
-export const ORGANIZATION_HEADER = "x-organization-id";
+export const ORGANIZATION_HEADER = 'x-organization-id';
 
-function readCookie(header: string | undefined, name: string): string | undefined {
+function readCookie(
+  header: string | undefined,
+  name: string,
+): string | undefined {
   if (!header) return undefined;
-  for (const part of header.split(";")) {
-    const index = part.indexOf("=");
+  for (const part of header.split(';')) {
+    const index = part.indexOf('=');
     if (index === -1) continue;
     if (part.slice(0, index).trim() === name) {
       return decodeURIComponent(part.slice(index + 1).trim());
@@ -42,7 +45,7 @@ export class TenantGuard implements CanActivate {
 
     const header = request.headers[ORGANIZATION_HEADER];
     const requested =
-      (typeof header === "string" ? header : undefined) ??
+      (typeof header === 'string' ? header : undefined) ??
       readCookie(request.headers.cookie, ACTIVE_ORGANIZATION_COOKIE);
 
     request.tenant = await this.tenants.resolve({
@@ -63,7 +66,7 @@ export const CurrentTenant = createParamDecorator(
 );
 
 export function requireOwner(tenant: Membership): void {
-  if (tenant.role !== "owner") {
-    throw new ForbiddenException("Only owners can do this");
+  if (tenant.role !== 'owner') {
+    throw new ForbiddenException('Only owners can do this');
   }
 }

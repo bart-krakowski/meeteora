@@ -1,1 +1,1 @@
-export const CONNECTION = Symbol("CONNECTION");
+export const CONNECTION = Symbol('CONNECTION');

@@ -19,26 +19,26 @@ import {
   type TenantScoped,
   type UpdateBookingRulesRequest,
   type UpdateResourceRequest,
-} from "@meeteora/contracts";
+} from '@meeteora/contracts';
 import {
   HttpException,
   Inject,
   Injectable,
   ServiceUnavailableException,
-} from "@nestjs/common";
-import type { ClientProxy } from "@nestjs/microservices";
-import { firstValueFrom, timeout } from "rxjs";
+} from '@nestjs/common';
+import type { ClientProxy } from '@nestjs/microservices';
+import { firstValueFrom, timeout } from 'rxjs';
 
-export const SCHEDULING_SERVICE = Symbol("SCHEDULING_SERVICE");
+export const SCHEDULING_SERVICE = Symbol('SCHEDULING_SERVICE');
 
 const REQUEST_TIMEOUT_MS = 5000;
 
 function isRpcError(error: unknown): error is RpcError {
   return (
-    typeof error === "object" &&
+    typeof error === 'object' &&
     error !== null &&
-    typeof (error as RpcError).status === "number" &&
-    typeof (error as RpcError).message === "string"
+    typeof (error as RpcError).status === 'number' &&
+    typeof (error as RpcError).message === 'string'
   );
 }
 
@@ -107,7 +107,9 @@ export class SchedulingClient {
     return this.send(SchedulingPatterns.getBookingRules, request);
   }
 
-  updateBookingRules(request: UpdateBookingRulesRequest): Promise<BookingRules> {
+  updateBookingRules(
+    request: UpdateBookingRulesRequest,
+  ): Promise<BookingRules> {
     return this.send(SchedulingPatterns.updateBookingRules, request);
   }
 

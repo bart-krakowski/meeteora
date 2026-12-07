@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import { Button } from "@meeteora/ui/components/button";
+import { Button } from '@meeteora/ui/components/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@meeteora/ui/components/card";
+} from '@meeteora/ui/components/card';
 import {
   Dialog,
   DialogClose,
@@ -17,24 +17,24 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@meeteora/ui/components/dialog";
-import { Field, FieldLabel } from "@meeteora/ui/components/field";
-import { Input } from "@meeteora/ui/components/input";
-import { toast } from "@meeteora/ui/components/sonner";
-import { useMutation } from "@tanstack/react-query";
-import { useId, useState } from "react";
+} from '@meeteora/ui/components/dialog';
+import { Field, FieldLabel } from '@meeteora/ui/components/field';
+import { Input } from '@meeteora/ui/components/input';
+import { toast } from '@meeteora/ui/components/sonner';
+import { useMutation } from '@tanstack/react-query';
+import { useId, useState } from 'react';
 import {
   useCurrentMembership,
   useSwitchOrganization,
-} from "@/lib/organizations/hooks";
-import { useTRPC } from "@/trpc/provider";
+} from '@/lib/organizations/hooks';
+import { useTRPC } from '@/trpc/provider';
 
 export function DeleteOrganizationCard() {
   const trpc = useTRPC();
   const { organization } = useCurrentMembership();
   const switchOrganization = useSwitchOrganization();
   const [open, setOpen] = useState(false);
-  const [confirmSlug, setConfirmSlug] = useState("");
+  const [confirmSlug, setConfirmSlug] = useState('');
   const confirmId = useId();
 
   const remove = useMutation(
@@ -56,9 +56,9 @@ export function DeleteOrganizationCard() {
       <CardHeader>
         <CardTitle>Delete organization</CardTitle>
         <CardDescription>
-          Permanently deletes {organization.name} with all its resources,
-          event types, bookings, join links and memberships. Its booking
-          links stop working. This can't be undone.
+          Permanently deletes {organization.name} with all its resources, event
+          types, bookings, join links and memberships. Its booking links stop
+          working. This can't be undone.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -66,7 +66,7 @@ export function DeleteOrganizationCard() {
           open={open}
           onOpenChange={(next) => {
             setOpen(next);
-            if (next) setConfirmSlug("");
+            if (next) setConfirmSlug('');
           }}
         >
           <DialogTrigger
@@ -89,8 +89,8 @@ export function DeleteOrganizationCard() {
               </DialogHeader>
               <Field className="gap-2">
                 <FieldLabel htmlFor={confirmId}>
-                  Type <span className="font-mono">{organization.slug}</span>{" "}
-                  to confirm
+                  Type <span className="font-mono">{organization.slug}</span> to
+                  confirm
                 </FieldLabel>
                 <Input
                   id={confirmId}
@@ -109,7 +109,7 @@ export function DeleteOrganizationCard() {
                   variant="destructive"
                   disabled={!confirmed || remove.isPending}
                 >
-                  {remove.isPending ? "Deleting…" : "Delete forever"}
+                  {remove.isPending ? 'Deleting…' : 'Delete forever'}
                 </Button>
               </DialogFooter>
             </form>

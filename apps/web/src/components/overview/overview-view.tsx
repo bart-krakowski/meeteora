@@ -1,26 +1,26 @@
-"use client";
+'use client';
 
-import type { Booking } from "@meeteora/contracts";
-import { Button } from "@meeteora/ui/components/button";
+import type { Booking } from '@meeteora/contracts';
+import { Button } from '@meeteora/ui/components/button';
 import {
   Card,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@meeteora/ui/components/card";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import Link from "next/link";
-import { useMemo } from "react";
-import { BookingsTable } from "@/components/bookings/bookings-table";
-import { useBookingNames } from "@/components/bookings/use-booking-names";
-import { PageBody, PageHeader } from "@/components/page-header";
-import { useViewerTimeZone } from "@/components/time-zone-select";
-import { useTRPC } from "@/trpc/provider";
+} from '@meeteora/ui/components/card';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useMemo } from 'react';
+import { BookingsTable } from '@/components/bookings/bookings-table';
+import { useBookingNames } from '@/components/bookings/use-booking-names';
+import { PageBody, PageHeader } from '@/components/page-header';
+import { useViewerTimeZone } from '@/components/time-zone-select';
+import { useTRPC } from '@/trpc/provider';
 
 function summarize(bookings: Array<Booking>, now: Date, timeZone: string) {
-  const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone });
+  const dayFormat = new Intl.DateTimeFormat('en-CA', { timeZone });
   const confirmed = bookings.filter(
-    (booking) => booking.status === "confirmed",
+    (booking) => booking.status === 'confirmed',
   );
   const today = dayFormat.format(now);
   return {
@@ -62,7 +62,7 @@ export function OverviewView({ now: nowIso }: { now: string }) {
     [bookings, now, timeZone],
   );
   const confirmed = useMemo(
-    () => bookings.filter((booking) => booking.status === "confirmed"),
+    () => bookings.filter((booking) => booking.status === 'confirmed'),
     [bookings],
   );
 

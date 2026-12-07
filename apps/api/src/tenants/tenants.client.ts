@@ -12,25 +12,25 @@ import {
   type RpcError,
   TenantPatterns,
   type UpdateTenantRequest,
-} from "@meeteora/contracts";
+} from '@meeteora/contracts';
 import {
   HttpException,
   Inject,
   Injectable,
   ServiceUnavailableException,
-} from "@nestjs/common";
-import type { ClientProxy } from "@nestjs/microservices";
-import { firstValueFrom, timeout } from "rxjs";
-import { AUTH_SERVICE } from "../auth/auth.client";
+} from '@nestjs/common';
+import type { ClientProxy } from '@nestjs/microservices';
+import { firstValueFrom, timeout } from 'rxjs';
+import { AUTH_SERVICE } from '../auth/auth.client';
 
 const REQUEST_TIMEOUT_MS = 5000;
 
 function isRpcError(error: unknown): error is RpcError {
   return (
-    typeof error === "object" &&
+    typeof error === 'object' &&
     error !== null &&
-    typeof (error as RpcError).status === "number" &&
-    typeof (error as RpcError).message === "string"
+    typeof (error as RpcError).status === 'number' &&
+    typeof (error as RpcError).message === 'string'
   );
 }
 

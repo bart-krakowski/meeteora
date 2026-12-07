@@ -1,8 +1,8 @@
-import { resources } from "@meeteora/db";
-import { and, eq } from "drizzle-orm";
-import type { DatabaseExecutor } from "../database/database";
+import { resources } from '@meeteora/db';
+import { and, eq } from 'drizzle-orm';
+import type { DatabaseExecutor } from '../database/database';
 
-const FALLBACK_TIME_ZONE = "UTC";
+const FALLBACK_TIME_ZONE = 'UTC';
 
 export async function resourceTimeZone(
   executor: DatabaseExecutor,

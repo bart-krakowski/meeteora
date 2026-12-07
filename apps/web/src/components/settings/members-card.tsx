@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import { Badge } from "@meeteora/ui/components/badge";
+import { Badge } from '@meeteora/ui/components/badge';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@meeteora/ui/components/card";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { formatDateTime } from "@/lib/format";
-import { useViewerTimeZone } from "@/components/time-zone-select";
-import { useTRPC } from "@/trpc/provider";
+} from '@meeteora/ui/components/card';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { formatDateTime } from '@/lib/format';
+import { useViewerTimeZone } from '@/components/time-zone-select';
+import { useTRPC } from '@/trpc/provider';
 
 export function MembersCard() {
   const trpc = useTRPC();
@@ -49,7 +49,7 @@ export function MembersCard() {
                   Joined {formatDateTime(member.joinedAt, timeZone)}
                 </span>
                 <Badge
-                  variant={member.role === "owner" ? "default" : "secondary"}
+                  variant={member.role === 'owner' ? 'default' : 'secondary'}
                   className="capitalize"
                 >
                   {member.role}

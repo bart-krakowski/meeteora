@@ -1,5 +1,5 @@
-import { Controller, Inject } from "@nestjs/common";
-import { MessagePattern, Payload } from "@nestjs/microservices";
+import { Controller, Inject } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
 import {
   type CreateResourceRequest,
   type Resource,
@@ -7,8 +7,8 @@ import {
   SchedulingPatterns,
   type TenantScoped,
   type UpdateResourceRequest,
-} from "@meeteora/contracts";
-import { ResourcesService } from "./resources.service";
+} from '@meeteora/contracts';
+import { ResourcesService } from './resources.service';
 
 @Controller()
 export class ResourcesController {

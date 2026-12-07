@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { PageBody, PageHeader } from "@/components/page-header";
-import { useCurrentMembership } from "@/lib/organizations/hooks";
-import { BookingLinksCard } from "./booking-links-card";
-import { DeleteOrganizationCard } from "./delete-organization-card";
-import { GeneralSettingsCard } from "./general-settings-card";
-import { InvitationsCard } from "./invitations-card";
-import { MembersCard } from "./members-card";
+import { PageBody, PageHeader } from '@/components/page-header';
+import { useCurrentMembership } from '@/lib/organizations/hooks';
+import { BookingLinksCard } from './booking-links-card';
+import { DeleteOrganizationCard } from './delete-organization-card';
+import { GeneralSettingsCard } from './general-settings-card';
+import { InvitationsCard } from './invitations-card';
+import { MembersCard } from './members-card';
 
 export function SettingsView() {
   const { organization, role } = useCurrentMembership();
-  const isOwner = role === "owner";
+  const isOwner = role === 'owner';
 
   return (
     <PageBody>

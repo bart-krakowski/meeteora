@@ -1,4 +1,4 @@
-import type { EventType, Membership } from "@meeteora/contracts";
+import type { EventType, Membership } from '@meeteora/contracts';
 import {
   BadRequestException,
   Body,
@@ -10,10 +10,10 @@ import {
   ParseUUIDPipe,
   Post,
   UseGuards,
-} from "@nestjs/common";
-import { AuthGuard } from "../auth/auth.guard";
-import { CurrentTenant, TenantGuard } from "../tenants/tenant.guard";
-import { SchedulingClient } from "./scheduling.client";
+} from '@nestjs/common';
+import { AuthGuard } from '../auth/auth.guard';
+import { CurrentTenant, TenantGuard } from '../tenants/tenant.guard';
+import { SchedulingClient } from './scheduling.client';
 
 interface CreateEventTypeBody {
   name?: unknown;
@@ -23,7 +23,7 @@ interface CreateEventTypeBody {
 
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
 
-@Controller("event-types")
+@Controller('event-types')
 @UseGuards(AuthGuard, TenantGuard)
 export class EventTypesController {
   constructor(
@@ -42,35 +42,35 @@ export class EventTypesController {
     @CurrentTenant() tenant: Membership,
     @Body() body: CreateEventTypeBody,
   ): Promise<EventType> {
-    if (typeof body.name !== "string" || !body.name.trim()) {
-      throw new BadRequestException("name must be a non-empty string");
+    if (typeof body.name !== 'string' || !body.name.trim()) {
+      throw new BadRequestException('name must be a non-empty string');
     }
     if (
-      typeof body.durationMinutes !== "number" ||
+      typeof body.durationMinutes !== 'number' ||
       !Number.isInteger(body.durationMinutes)
     ) {
-      throw new BadRequestException("durationMinutes must be an integer");
+      throw new BadRequestException('durationMinutes must be an integer');
     }
     if (
       body.slug !== undefined &&
-      (typeof body.slug !== "string" || !SLUG_PATTERN.test(body.slug))
+      (typeof body.slug !== 'string' || !SLUG_PATTERN.test(body.slug))
     ) {
       throw new BadRequestException(
-        "slug must be kebab-case (a-z, 0-9, dashes)",
+        'slug must be kebab-case (a-z, 0-9, dashes)',
       );
     }
     return this.scheduling.createEventType({
       organizationId: tenant.organization.id,
       name: body.name,
-      slug: typeof body.slug === "string" ? body.slug : undefined,
+      slug: typeof body.slug === 'string' ? body.slug : undefined,
       durationMinutes: body.durationMinutes,
     });
   }
 
-  @Delete(":id")
+  @Delete(':id')
   remove(
     @CurrentTenant() tenant: Membership,
-    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
   ): Promise<EventType> {
     return this.scheduling.deleteEventType({
       organizationId: tenant.organization.id,

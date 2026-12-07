@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   DropdownMenu,
@@ -8,31 +8,31 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@meeteora/ui/components/dropdown-menu";
+} from '@meeteora/ui/components/dropdown-menu';
 import {
   CheckIcon,
   ChevronsUpDownIcon,
   PlusIcon,
-} from "@meeteora/ui/components/icons";
+} from '@meeteora/ui/components/icons';
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@meeteora/ui/components/sidebar";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+} from '@meeteora/ui/components/sidebar';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import {
   useCurrentMembership,
   useSwitchOrganization,
-} from "@/lib/organizations/hooks";
-import { useTRPC } from "@/trpc/provider";
-import { CreateOrganizationDialog } from "./create-organization-dialog";
+} from '@/lib/organizations/hooks';
+import { useTRPC } from '@/trpc/provider';
+import { CreateOrganizationDialog } from './create-organization-dialog';
 
 function Monogram({ name }: { name: string }) {
   return (
     <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-sm font-semibold text-sidebar-primary-foreground [[data-slot=dropdown-menu-item][data-variant]:focus_&]:text-sidebar-primary-foreground">
-      {name.trim().charAt(0).toUpperCase() || "?"}
+      {name.trim().charAt(0).toUpperCase() || '?'}
     </span>
   );
 }
@@ -73,7 +73,7 @@ export function OrganizationSwitcher() {
             </DropdownMenuTrigger>
             <DropdownMenuContent
               className="min-w-60"
-              side={isMobile ? "bottom" : "right"}
+              side={isMobile ? 'bottom' : 'right'}
               align="start"
               sideOffset={4}
             >

@@ -1,6 +1,6 @@
-import { initTRPC, TRPCError } from "@trpc/server";
-import { z } from "zod";
-import { ApiError } from "@/lib/api-client";
+import { initTRPC, TRPCError } from '@trpc/server';
+import { z } from 'zod';
+import { ApiError } from '@/lib/api-client';
 import {
   acceptInvitation,
   cancelBooking,
@@ -31,30 +31,30 @@ import {
   updateBookingRules,
   updateCurrentOrganization,
   updateResource,
-} from "@/lib/api";
+} from '@/lib/api';
 import {
   getPublicEvent,
   listPublicEvents,
   RegistrationError,
   registerForEvent,
-} from "@/lib/events/store";
+} from '@/lib/events/store';
 
 const t = initTRPC.create();
 
-function toTrpcCode(status: number | undefined): TRPCError["code"] {
+function toTrpcCode(status: number | undefined): TRPCError['code'] {
   switch (status) {
     case 400:
-      return "BAD_REQUEST";
+      return 'BAD_REQUEST';
     case 401:
-      return "UNAUTHORIZED";
+      return 'UNAUTHORIZED';
     case 403:
-      return "FORBIDDEN";
+      return 'FORBIDDEN';
     case 404:
-      return "NOT_FOUND";
+      return 'NOT_FOUND';
     case 409:
-      return "CONFLICT";
+      return 'CONFLICT';
     default:
-      return "INTERNAL_SERVER_ERROR";
+      return 'INTERNAL_SERVER_ERROR';
   }
 }
 
@@ -69,8 +69,8 @@ async function call<T>(fn: () => Promise<T>): Promise<T> {
       });
     }
     throw new TRPCError({
-      code: "INTERNAL_SERVER_ERROR",
-      message: error instanceof Error ? error.message : "Request failed",
+      code: 'INTERNAL_SERVER_ERROR',
+      message: error instanceof Error ? error.message : 'Request failed',
     });
   }
 }
@@ -121,13 +121,13 @@ const eventTypes = t.router({
 });
 
 const resourceInput = z.object({
-  name: z.string().trim().min(1, "Enter a name.").max(80),
+  name: z.string().trim().min(1, 'Enter a name.').max(80),
   capacity: z.number().int().min(1).max(1000),
 });
 
 const hm = z
   .string()
-  .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$|^24:00$/, "Use HH:MM.");
+  .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$|^24:00$/, 'Use HH:MM.');
 const dayRanges = z.array(z.object({ start: hm, end: hm })).max(8);
 const resourceHoursInput = z.object({
   weekly: z.object({
@@ -146,7 +146,9 @@ const resourceHoursInput = z.object({
 const resources = t.router({
   list: t.procedure.query(() => call(fetchResources)),
   create: t.procedure
-    .input(resourceInput.extend({ timeZone: resourceHoursInput.shape.timeZone }))
+    .input(
+      resourceInput.extend({ timeZone: resourceHoursInput.shape.timeZone }),
+    )
     .mutation(({ input }) => call(() => createResource(input))),
   update: t.procedure
     .input(resourceInput.extend({ id: z.string().uuid() }))
@@ -169,7 +171,11 @@ const bookingRules = t.router({
     .input(
       z.object({
         slotStepMinutes: z.number().int().min(5).max(240).nullable(),
-        minNoticeMinutes: z.number().int().min(0).max(30 * 24 * 60),
+        minNoticeMinutes: z
+          .number()
+          .int()
+          .min(0)
+          .max(30 * 24 * 60),
         bufferAfterMinutes: z.number().int().min(0).max(240),
         maxHorizonDays: z.number().int().min(1).max(365),
       }),
@@ -188,7 +194,7 @@ const publicEvents = t.router({
     .query(({ input }) => {
       const event = getPublicEvent(input.slug);
       if (!event) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "Event not found." });
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Event not found.' });
       }
       return event;
     }),
@@ -196,8 +202,8 @@ const publicEvents = t.router({
     .input(
       z.object({
         slug: z.string().min(1),
-        name: z.string().trim().min(1, "Enter your name.").max(80),
-        email: z.string().trim().email("Enter a valid email address."),
+        name: z.string().trim().min(1, 'Enter your name.').max(80),
+        email: z.string().trim().email('Enter a valid email address.'),
       }),
     )
     .mutation(({ input }) => {
@@ -207,11 +213,11 @@ const publicEvents = t.router({
         if (error instanceof RegistrationError) {
           throw new TRPCError({
             code:
-              error.code === "not_found"
-                ? "NOT_FOUND"
-                : error.code === "duplicate"
-                  ? "CONFLICT"
-                  : "FORBIDDEN",
+              error.code === 'not_found'
+                ? 'NOT_FOUND'
+                : error.code === 'duplicate'
+                  ? 'CONFLICT'
+                  : 'FORBIDDEN',
             message: error.message,
           });
         }
@@ -224,10 +230,10 @@ const orgSlug = z
   .string()
   .regex(
     /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/,
-    "3–40 lowercase letters, digits or dashes; start and end with a letter or digit.",
+    '3–40 lowercase letters, digits or dashes; start and end with a letter or digit.',
   );
-const orgName = z.string().trim().min(1, "Enter a name.").max(80);
-const memberRole = z.enum(["owner", "member"]);
+const orgName = z.string().trim().min(1, 'Enter a name.').max(80);
+const memberRole = z.enum(['owner', 'member']);
 
 const organizations = t.router({
   list: t.procedure.query(() => call(fetchMemberships)),
@@ -249,7 +255,7 @@ const organizations = t.router({
     .input(
       z.object({
         role: memberRole,
-        email: z.string().trim().email().optional().or(z.literal("")),
+        email: z.string().trim().email().optional().or(z.literal('')),
       }),
     )
     .mutation(({ input }) =>

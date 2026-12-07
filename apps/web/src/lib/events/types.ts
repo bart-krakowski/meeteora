@@ -22,7 +22,7 @@ export interface EventCover {
   credit?: string;
 }
 
-export type RegistrationStatus = "open" | "waitlist" | "closed";
+export type RegistrationStatus = 'open' | 'waitlist' | 'closed';
 
 export interface PublicAttendee {
   id: string;
@@ -49,7 +49,7 @@ export interface PublicEvent {
   registrationClosesAt: string;
 }
 
-export type RegistrationOutcome = "confirmed" | "waitlisted";
+export type RegistrationOutcome = 'confirmed' | 'waitlisted';
 
 export interface RegistrationResult {
   outcome: RegistrationOutcome;

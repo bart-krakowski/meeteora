@@ -11,7 +11,10 @@ interface BetterAuthSession {
   session: { id: string; userId: string; expiresAt: Date };
 }
 
-export function toAuthSession({ user, session }: BetterAuthSession): AuthSession {
+export function toAuthSession({
+  user,
+  session,
+}: BetterAuthSession): AuthSession {
   return {
     user: {
       id: user.id,

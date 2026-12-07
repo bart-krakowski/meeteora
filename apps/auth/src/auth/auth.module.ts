@@ -1,17 +1,17 @@
-import { createDatabase } from "@meeteora/db";
+import { createDatabase } from '@meeteora/db';
 import {
   Global,
   Inject,
   Module,
   type OnApplicationShutdown,
-} from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
-import type { Pool } from "pg";
-import { TenantsController } from "../tenants/tenants.controller";
-import { TenantsService } from "../tenants/tenants.service";
-import { AUTH, createAuth, type OAuthCredentials } from "./auth";
-import { CONNECTION } from "./connection";
-import { SessionController } from "./session.controller";
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { Pool } from 'pg';
+import { TenantsController } from '../tenants/tenants.controller';
+import { TenantsService } from '../tenants/tenants.service';
+import { AUTH, createAuth, type OAuthCredentials } from './auth';
+import { CONNECTION } from './connection';
+import { SessionController } from './session.controller';
 
 function credentials(
   config: ConfigService,
@@ -31,7 +31,7 @@ export { CONNECTION };
       provide: CONNECTION,
       inject: [ConfigService],
       useFactory: (config: ConfigService) =>
-        createDatabase(config.getOrThrow<string>("DATABASE_URL")),
+        createDatabase(config.getOrThrow<string>('DATABASE_URL')),
     },
     TenantsService,
     {
@@ -43,14 +43,14 @@ export { CONNECTION };
         tenants: TenantsService,
       ) => {
         const webOrigin =
-          config.get<string>("WEB_ORIGIN") ?? "http://localhost:3000";
+          config.get<string>('WEB_ORIGIN') ?? 'http://localhost:3000';
         return createAuth({
           db,
-          secret: config.getOrThrow<string>("BETTER_AUTH_SECRET"),
-          baseURL: config.get<string>("BETTER_AUTH_URL") ?? webOrigin,
+          secret: config.getOrThrow<string>('BETTER_AUTH_SECRET'),
+          baseURL: config.get<string>('BETTER_AUTH_URL') ?? webOrigin,
           trustedOrigins: [webOrigin],
           social: {
-            google: credentials(config, "GOOGLE"),
+            google: credentials(config, 'GOOGLE'),
           },
           onUserCreated: async (user) => {
             await tenants.createPersonal(user.id, user.name);

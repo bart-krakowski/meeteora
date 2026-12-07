@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   type ResourceHours,
@@ -6,48 +6,48 @@ import {
   type Weekday,
   type WeeklyHours,
   WEEKDAYS,
-} from "@meeteora/contracts";
-import { Button } from "@meeteora/ui/components/button";
-import { Calendar } from "@meeteora/ui/components/calendar";
-import { Checkbox } from "@meeteora/ui/components/checkbox";
-import { CloseIcon, CopyIcon, PlusIcon } from "@meeteora/ui/components/icons";
+} from '@meeteora/contracts';
+import { Button } from '@meeteora/ui/components/button';
+import { Calendar } from '@meeteora/ui/components/calendar';
+import { Checkbox } from '@meeteora/ui/components/checkbox';
+import { CloseIcon, CopyIcon, PlusIcon } from '@meeteora/ui/components/icons';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@meeteora/ui/components/select";
+} from '@meeteora/ui/components/select';
 
 const DAY_LABELS: Record<Weekday, string> = {
-  monday: "Monday",
-  tuesday: "Tuesday",
-  wednesday: "Wednesday",
-  thursday: "Thursday",
-  friday: "Friday",
-  saturday: "Saturday",
-  sunday: "Sunday",
+  monday: 'Monday',
+  tuesday: 'Tuesday',
+  wednesday: 'Wednesday',
+  thursday: 'Thursday',
+  friday: 'Friday',
+  saturday: 'Saturday',
+  sunday: 'Sunday',
 };
 
 const DAY_SHORT: Record<Weekday, string> = {
-  monday: "Mon",
-  tuesday: "Tue",
-  wednesday: "Wed",
-  thursday: "Thu",
-  friday: "Fri",
-  saturday: "Sat",
-  sunday: "Sun",
+  monday: 'Mon',
+  tuesday: 'Tue',
+  wednesday: 'Wed',
+  thursday: 'Thu',
+  friday: 'Fri',
+  saturday: 'Sat',
+  sunday: 'Sun',
 };
 
-const DEFAULT_RANGE: TimeRange = { start: "09:00", end: "17:00" };
+const DEFAULT_RANGE: TimeRange = { start: '09:00', end: '17:00' };
 const MAX_RANGES_PER_DAY = 8;
 
-const dayOffFormat = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
+const dayOffFormat = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
 });
 
 function formatDayOff(day: string): string {
@@ -64,11 +64,11 @@ export function rangeErrors(
     );
     for (const [index, range] of ranges.entries()) {
       if (!range.start || !range.end) {
-        errors[day] = "Fill in both times.";
+        errors[day] = 'Fill in both times.';
       } else if (range.end <= range.start) {
         errors[day] = `${range.start}–${range.end} ends before it starts.`;
       } else if (index > 0 && range.start < ranges[index - 1].end) {
-        errors[day] = "Ranges overlap.";
+        errors[day] = 'Ranges overlap.';
       }
       if (errors[day]) break;
     }
@@ -77,7 +77,7 @@ export function rangeErrors(
 }
 
 function formatRanges(ranges: Array<TimeRange>): string {
-  return ranges.map((range) => `${range.start}–${range.end}`).join(", ");
+  return ranges.map((range) => `${range.start}–${range.end}`).join(', ');
 }
 
 export function summarizeHours({ weekly, daysOff }: ResourceHours): string {
@@ -95,23 +95,23 @@ export function summarizeHours({ weekly, daysOff }: ResourceHours): string {
   }
   const weeklyText =
     groups.length === 0
-      ? "Closed"
+      ? 'Closed'
       : groups
           .map(({ from, to, hours }) =>
             from === to
               ? `${DAY_SHORT[from]} ${hours}`
               : `${DAY_SHORT[from]}–${DAY_SHORT[to]} ${hours}`,
           )
-          .join("; ");
+          .join('; ');
   const count = daysOff.length;
   return count === 0
     ? weeklyText
-    : `${weeklyText} · ${count} ${count === 1 ? "day" : "days"} off`;
+    : `${weeklyText} · ${count} ${count === 1 ? 'day' : 'days'} off`;
 }
 
 const QUARTER_HOURS = Array.from({ length: 97 }, (_, i) => {
   const minutes = i * 15;
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 });
 const START_TIMES = QUARTER_HOURS.slice(0, -1);
 const END_TIMES = QUARTER_HOURS.slice(1);
@@ -121,13 +121,13 @@ function TimeSelect({
   value,
   invalid,
   onChange,
-  "aria-label": ariaLabel,
+  'aria-label': ariaLabel,
 }: {
   options: Array<string>;
   value: string;
   invalid: boolean;
   onChange: (time: string) => void;
-  "aria-label": string;
+  'aria-label': string;
 }) {
   const times = options.includes(value)
     ? options
@@ -172,7 +172,7 @@ export function WeeklyHoursEditor({
   const copyToWeekdays = (from: Weekday) => {
     const weekly = { ...value };
     for (const day of WEEKDAYS) {
-      if (day === "saturday" || day === "sunday") continue;
+      if (day === 'saturday' || day === 'sunday') continue;
       weekly[day] = value[from].map((range) => ({ ...range }));
     }
     onChange(weekly);
@@ -265,8 +265,8 @@ export function WeeklyHoursEditor({
                     const last = ranges.at(-1);
                     setDay(day, [
                       ...ranges,
-                      last && last.end < "23:00"
-                        ? { start: last.end, end: "23:00" }
+                      last && last.end < '23:00'
+                        ? { start: last.end, end: '23:00' }
                         : { ...DEFAULT_RANGE },
                     ]);
                   }}
@@ -293,12 +293,15 @@ export function WeeklyHoursEditor({
 }
 
 function parseDay(day: string): Date {
-  const [year, month, date] = day.split("-").map(Number);
+  const [year, month, date] = day.split('-').map(Number);
   return new Date(year, month - 1, date);
 }
 
+function pad(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
 function formatDay(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
@@ -311,7 +314,7 @@ export function DaysOffEditor({
   onChange: (daysOff: Array<string>) => void;
   timeZone: string;
 }) {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone }).format(
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone }).format(
     new Date(),
   );
   const past = value.filter((day) => day < today);
@@ -342,8 +345,8 @@ export function DaysOffEditor({
               key={day}
               className={
                 day < today
-                  ? "flex items-center gap-1 rounded-full bg-muted py-1 pr-1 pl-3 text-sm text-muted-foreground"
-                  : "flex items-center gap-1 rounded-full bg-muted py-1 pr-1 pl-3 text-sm"
+                  ? 'flex items-center gap-1 rounded-full bg-muted py-1 pr-1 pl-3 text-sm text-muted-foreground'
+                  : 'flex items-center gap-1 rounded-full bg-muted py-1 pr-1 pl-3 text-sm'
               }
             >
               {formatDayOff(day)}

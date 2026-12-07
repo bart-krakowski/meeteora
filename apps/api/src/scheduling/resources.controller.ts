@@ -2,7 +2,7 @@ import type {
   Membership,
   Resource,
   UpdateResourceRequest,
-} from "@meeteora/contracts";
+} from '@meeteora/contracts';
 import {
   BadRequestException,
   Body,
@@ -15,10 +15,10 @@ import {
   Patch,
   Post,
   UseGuards,
-} from "@nestjs/common";
-import { AuthGuard } from "../auth/auth.guard";
-import { CurrentTenant, TenantGuard } from "../tenants/tenant.guard";
-import { SchedulingClient } from "./scheduling.client";
+} from '@nestjs/common';
+import { AuthGuard } from '../auth/auth.guard';
+import { CurrentTenant, TenantGuard } from '../tenants/tenant.guard';
+import { SchedulingClient } from './scheduling.client';
 
 interface ResourceBody {
   name?: unknown;
@@ -29,28 +29,32 @@ interface ResourceBody {
 }
 
 function requireName(body: ResourceBody): string {
-  if (typeof body.name !== "string" || !body.name.trim()) {
-    throw new BadRequestException("name must be a non-empty string");
+  if (typeof body.name !== 'string' || !body.name.trim()) {
+    throw new BadRequestException('name must be a non-empty string');
   }
   return body.name;
 }
 
 function requireCapacity(body: ResourceBody): number {
   const { capacity } = body;
-  if (typeof capacity !== "number" || !Number.isInteger(capacity) || capacity < 1) {
-    throw new BadRequestException("capacity must be a positive integer");
+  if (
+    typeof capacity !== 'number' ||
+    !Number.isInteger(capacity) ||
+    capacity < 1
+  ) {
+    throw new BadRequestException('capacity must be a positive integer');
   }
   return capacity;
 }
 
 function requireTimeZone(body: ResourceBody): string {
-  if (typeof body.timeZone !== "string" || !body.timeZone) {
-    throw new BadRequestException("timeZone must be a non-empty string");
+  if (typeof body.timeZone !== 'string' || !body.timeZone) {
+    throw new BadRequestException('timeZone must be a non-empty string');
   }
   return body.timeZone;
 }
 
-type ResourceChanges = Omit<UpdateResourceRequest, "id" | "organizationId">;
+type ResourceChanges = Omit<UpdateResourceRequest, 'id' | 'organizationId'>;
 
 function resourceChanges(body: ResourceBody): ResourceChanges {
   const changes: ResourceChanges = {};
@@ -58,24 +62,24 @@ function resourceChanges(body: ResourceBody): ResourceChanges {
   if (body.capacity !== undefined) changes.capacity = requireCapacity(body);
   if (body.timeZone !== undefined) changes.timeZone = requireTimeZone(body);
   if (body.weekly !== undefined) {
-    if (typeof body.weekly !== "object" || body.weekly === null) {
-      throw new BadRequestException("weekly must be an object");
+    if (typeof body.weekly !== 'object' || body.weekly === null) {
+      throw new BadRequestException('weekly must be an object');
     }
-    changes.weekly = body.weekly as ResourceChanges["weekly"];
+    changes.weekly = body.weekly as ResourceChanges['weekly'];
   }
   if (body.daysOff !== undefined) {
     if (!Array.isArray(body.daysOff)) {
-      throw new BadRequestException("daysOff must be a list");
+      throw new BadRequestException('daysOff must be a list');
     }
     changes.daysOff = body.daysOff as Array<string>;
   }
   if (Object.keys(changes).length === 0) {
-    throw new BadRequestException("Nothing to update");
+    throw new BadRequestException('Nothing to update');
   }
   return changes;
 }
 
-@Controller("resources")
+@Controller('resources')
 @UseGuards(AuthGuard, TenantGuard)
 export class ResourcesController {
   constructor(
@@ -102,10 +106,10 @@ export class ResourcesController {
     });
   }
 
-  @Patch(":id")
+  @Patch(':id')
   update(
     @CurrentTenant() tenant: Membership,
-    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: ResourceBody,
   ): Promise<Resource> {
     return this.scheduling.updateResource({
@@ -115,10 +119,10 @@ export class ResourcesController {
     });
   }
 
-  @Delete(":id")
+  @Delete(':id')
   remove(
     @CurrentTenant() tenant: Membership,
-    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
   ): Promise<Resource> {
     return this.scheduling.deleteResource({
       organizationId: tenant.organization.id,

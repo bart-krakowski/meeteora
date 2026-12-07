@@ -1,9 +1,9 @@
-import { connection } from "next/server";
-import { PageBody, PageHeader } from "@/components/page-header";
-import { BookingRulesDialog } from "@/components/resources/booking-rules-dialog";
-import { AddResourceDialog } from "@/components/resources/resource-dialogs";
-import { ResourcesTable } from "@/components/resources/resources-table";
-import { getQueryClient, HydrateClient, trpc } from "@/trpc/server";
+import { connection } from 'next/server';
+import { PageBody, PageHeader } from '@/components/page-header';
+import { BookingRulesDialog } from '@/components/resources/booking-rules-dialog';
+import { AddResourceDialog } from '@/components/resources/resource-dialogs';
+import { ResourcesTable } from '@/components/resources/resources-table';
+import { getQueryClient, HydrateClient, trpc } from '@/trpc/server';
 
 export default async function ResourcesPage() {
   await connection();

@@ -1,7 +1,7 @@
-import { connection } from "next/server";
-import { PageBody, PageHeader } from "@/components/page-header";
-import { getQueryClient, HydrateClient, trpc } from "@/trpc/server";
-import { EventsTable } from "./events-table";
+import { connection } from 'next/server';
+import { PageBody, PageHeader } from '@/components/page-header';
+import { getQueryClient, HydrateClient, trpc } from '@/trpc/server';
+import { EventsTable } from './events-table';
 
 export async function EventsView() {
   await connection();

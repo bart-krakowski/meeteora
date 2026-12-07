@@ -1,6 +1,6 @@
-import { connection } from "next/server";
-import { SettingsView } from "@/components/settings/settings-view";
-import { getQueryClient, HydrateClient, trpc } from "@/trpc/server";
+import { connection } from 'next/server';
+import { SettingsView } from '@/components/settings/settings-view';
+import { getQueryClient, HydrateClient, trpc } from '@/trpc/server';
 
 export default async function SettingsPage() {
   await connection();
@@ -12,7 +12,7 @@ export default async function SettingsPage() {
     queryClient.prefetchQuery(trpc.organizations.members.queryOptions()),
     queryClient.prefetchQuery(trpc.eventTypes.list.queryOptions()),
 
-    role === "owner"
+    role === 'owner'
       ? queryClient.prefetchQuery(trpc.organizations.invitations.queryOptions())
       : undefined,
   ]);

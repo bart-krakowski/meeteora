@@ -1,27 +1,27 @@
-import type { Metadata } from "next";
-import { headers } from "next/headers";
-import { notFound } from "next/navigation";
-import { connection } from "next/server";
-import { EventInvitation } from "@/components/invite/event-invitation";
-import { formatEventDate } from "@/lib/events/format";
-import { getPublicEvent } from "@/lib/events/store";
+import type { Metadata } from 'next';
+import { headers } from 'next/headers';
+import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
+import { EventInvitation } from '@/components/invite/event-invitation';
+import { formatEventDate } from '@/lib/events/format';
+import { getPublicEvent } from '@/lib/events/store';
 
 async function origin() {
   const list = await headers();
   const host =
-    list.get("x-forwarded-host") ?? list.get("host") ?? "localhost:3000";
+    list.get('x-forwarded-host') ?? list.get('host') ?? 'localhost:3000';
   const proto =
-    list.get("x-forwarded-proto") ??
-    (host.startsWith("localhost") ? "http" : "https");
+    list.get('x-forwarded-proto') ??
+    (host.startsWith('localhost') ? 'http' : 'https');
   return `${proto}://${host}`;
 }
 
 export async function generateMetadata({
   params,
-}: PageProps<"/e/[slug]">): Promise<Metadata> {
+}: PageProps<'/e/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const event = getPublicEvent(slug);
-  if (!event) return { title: "Event not found" };
+  if (!event) return { title: 'Event not found' };
   const base = await origin();
   const description = `${formatEventDate(event)} · ${event.location.venue}, ${event.location.city}. ${event.description}`;
   return {
@@ -30,17 +30,17 @@ export async function generateMetadata({
     description,
     alternates: { canonical: `/e/${slug}` },
     openGraph: {
-      type: "website",
+      type: 'website',
       url: `/e/${slug}`,
       title: event.title,
       description,
-      siteName: "Meeteora",
+      siteName: 'Meeteora',
     },
-    twitter: { card: "summary_large_image", title: event.title, description },
+    twitter: { card: 'summary_large_image', title: event.title, description },
   };
 }
 
-export default async function EventPage({ params }: PageProps<"/e/[slug]">) {
+export default async function EventPage({ params }: PageProps<'/e/[slug]'>) {
   await connection();
   const { slug } = await params;
   const event = getPublicEvent(slug);

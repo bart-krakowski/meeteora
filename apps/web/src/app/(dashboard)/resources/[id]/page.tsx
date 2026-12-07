@@ -1,8 +1,8 @@
-import { notFound } from "next/navigation";
-import { connection } from "next/server";
-import { PageBody, PageHeader } from "@/components/page-header";
-import { ResourceEditor } from "@/components/resources/resource-editor";
-import { getQueryClient, HydrateClient, trpc } from "@/trpc/server";
+import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
+import { PageBody, PageHeader } from '@/components/page-header';
+import { ResourceEditor } from '@/components/resources/resource-editor';
+import { getQueryClient, HydrateClient, trpc } from '@/trpc/server';
 
 export default async function ResourcePage({
   params,

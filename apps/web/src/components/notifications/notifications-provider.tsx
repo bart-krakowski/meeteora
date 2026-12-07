@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
 import {
   type AppNotification,
   NOTIFICATION_EVENT,
   NOTIFICATIONS_SNAPSHOT_EVENT,
-} from "@meeteora/contracts";
-import { toast } from "@meeteora/ui/components/sonner";
-import { useQuery } from "@tanstack/react-query";
+} from '@meeteora/contracts';
+import { toast } from '@meeteora/ui/components/sonner';
+import { useQuery } from '@tanstack/react-query';
 import {
   createContext,
   type ReactNode,
@@ -16,15 +16,15 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
-import { formatDateTime } from "@/lib/format";
-import { useCurrentMembership } from "@/lib/organizations/hooks";
-import { useInvalidateBookings } from "@/components/bookings/use-invalidate-bookings";
-import { useTRPC } from "@/trpc/provider";
-import { useViewerTimeZone } from "@/components/time-zone-select";
+} from 'react';
+import { formatDateTime } from '@/lib/format';
+import { useCurrentMembership } from '@/lib/organizations/hooks';
+import { useInvalidateBookings } from '@/components/bookings/use-invalidate-bookings';
+import { useTRPC } from '@/trpc/provider';
+import { useViewerTimeZone } from '@/components/time-zone-select';
 
-const STREAM_URL = "/notifications/stream";
-const STORAGE_KEY = "meeteora.notifications";
+const STREAM_URL = '/notifications/stream';
+const STORAGE_KEY = 'meeteora.notifications';
 const MAX_NOTIFICATIONS = 100;
 
 interface Markers {
@@ -50,7 +50,7 @@ export function useNotifications(): NotificationsContextValue {
   const value = useContext(NotificationsContext);
   if (!value) {
     throw new Error(
-      "useNotifications must be used within NotificationsProvider",
+      'useNotifications must be used within NotificationsProvider',
     );
   }
   return value;
@@ -71,11 +71,11 @@ function storageKey(organizationId: string): string {
 function readMarkers(organizationId: string): Markers {
   try {
     const stored = JSON.parse(
-      localStorage.getItem(storageKey(organizationId)) ?? "{}",
+      localStorage.getItem(storageKey(organizationId)) ?? '{}',
     );
-    return { readAt: stored.readAt ?? "", clearedAt: stored.clearedAt ?? "" };
+    return { readAt: stored.readAt ?? '', clearedAt: stored.clearedAt ?? '' };
   } catch {
-    return { readAt: "", clearedAt: "" };
+    return { readAt: '', clearedAt: '' };
   }
 }
 
@@ -104,8 +104,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   serviceNameRef.current = serviceName;
   const [received, setReceived] = useState<Array<AppNotification>>([]);
   const [markers, setMarkers] = useState<Markers>({
-    readAt: "",
-    clearedAt: "",
+    readAt: '',
+    clearedAt: '',
   });
 
   useEffect(() => setMarkers(readMarkers(organizationId)), [organizationId]);
@@ -145,7 +145,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     (update: (latest: string) => Partial<Markers>) => {
       setMarkers((current) => {
         const now = new Date().toISOString();
-        const newest = received[0]?.createdAt ?? "";
+        const newest = received[0]?.createdAt ?? '';
         const latest = newest > now ? newest : now;
         const next = { ...current, ...update(latest) };
         localStorage.setItem(storageKey(organizationId), JSON.stringify(next));

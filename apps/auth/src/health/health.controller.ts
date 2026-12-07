@@ -6,7 +6,9 @@ import { CONNECTION } from '../auth/auth.module';
 
 @Controller('health')
 export class HealthController {
-  constructor(@Inject(CONNECTION) private readonly connection: { pool: Pool }) {}
+  constructor(
+    @Inject(CONNECTION) private readonly connection: { pool: Pool },
+  ) {}
 
   @Get()
   async check(): Promise<HealthResponse> {

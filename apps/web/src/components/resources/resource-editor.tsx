@@ -1,28 +1,28 @@
-"use client";
+'use client';
 
-import type { Resource, ResourceHours } from "@meeteora/contracts";
-import { Button } from "@meeteora/ui/components/button";
+import type { Resource, ResourceHours } from '@meeteora/contracts';
+import { Button } from '@meeteora/ui/components/button';
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@meeteora/ui/components/field";
-import { Input } from "@meeteora/ui/components/input";
-import { toast } from "@meeteora/ui/components/sonner";
+} from '@meeteora/ui/components/field';
+import { Input } from '@meeteora/ui/components/input';
+import { toast } from '@meeteora/ui/components/sonner';
 import {
   useMutation,
   useQueryClient,
   useSuspenseQuery,
-} from "@tanstack/react-query";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
-import { TimeZoneSelect } from "@/components/time-zone-select";
-import { useTRPC } from "@/trpc/provider";
-import { DaysOffEditor, rangeErrors, WeeklyHoursEditor } from "./hours-editor";
-import { MAX_CAPACITY, resourceSchema } from "./resource-dialogs";
+} from '@tanstack/react-query';
+import Link from 'next/link';
+import { notFound, useRouter } from 'next/navigation';
+import { useId, useState } from 'react';
+import { TimeZoneSelect } from '@/components/time-zone-select';
+import { useTRPC } from '@/trpc/provider';
+import { DaysOffEditor, rangeErrors, WeeklyHoursEditor } from './hours-editor';
+import { MAX_CAPACITY, resourceSchema } from './resource-dialogs';
 
 interface Draft extends ResourceHours {
   name: string;
@@ -66,12 +66,19 @@ function Section({
 
 export function ResourceEditor({ id }: { id: string }) {
   const trpc = useTRPC();
-  const queryClient = useQueryClient();
-  const router = useRouter();
   const { data: resources } = useSuspenseQuery(
     trpc.resources.list.queryOptions(),
   );
-  const resource = resources.find((r) => r.id === id) as Resource;
+  const resource = resources.find((r) => r.id === id);
+  if (!resource) notFound();
+  return <ResourceEditorForm resource={resource} />;
+}
+
+function ResourceEditorForm({ resource }: { resource: Resource }) {
+  const { id } = resource;
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const router = useRouter();
   const [draft, setDraft] = useState<Draft>(() => draftOf(resource));
   const [submitted, setSubmitted] = useState(false);
   const nameId = useId();
@@ -121,15 +128,17 @@ export function ResourceEditor({ id }: { id: string }) {
           : undefined,
       ]);
       toast.success(`${details.data.name} saved`);
-      router.push("/resources");
+      router.push('/resources');
     } catch (error) {
       toast.error(
-        (error as { message?: string }).message || "Couldn't save. Try again.",
+        error instanceof Error && error.message
+          ? error.message
+          : "Couldn't save. Try again.",
       );
     }
   };
 
-  const showError = (field: "name" | "capacity") =>
+  const showError = (field: 'name' | 'capacity') =>
     (submitted || draft[field] !== saved[field]) && fieldErrors[field];
 
   return (
@@ -145,7 +154,7 @@ export function ResourceEditor({ id }: { id: string }) {
         description="Existing bookings keep their host. A lower capacity only affects new bookings."
       >
         <FieldGroup className="max-w-md">
-          <Field data-invalid={Boolean(showError("name"))} className="gap-2">
+          <Field data-invalid={Boolean(showError('name'))} className="gap-2">
             <FieldLabel htmlFor={nameId}>Name</FieldLabel>
             <Input
               id={nameId}
@@ -153,17 +162,17 @@ export function ResourceEditor({ id }: { id: string }) {
               onChange={(event) =>
                 setDraft((prev) => ({ ...prev, name: event.target.value }))
               }
-              aria-invalid={Boolean(showError("name"))}
+              aria-invalid={Boolean(showError('name'))}
               placeholder="e.g. Anna or Room 2"
             />
-            {showError("name") && (
+            {showError('name') && (
               <FieldError
                 errors={fieldErrors.name?.map((message) => ({ message }))}
               />
             )}
           </Field>
           <Field
-            data-invalid={Boolean(showError("capacity"))}
+            data-invalid={Boolean(showError('capacity'))}
             className="gap-2"
           >
             <FieldLabel htmlFor={capacityId}>Capacity</FieldLabel>
@@ -174,20 +183,20 @@ export function ResourceEditor({ id }: { id: string }) {
               min={1}
               max={MAX_CAPACITY}
               step={1}
-              value={Number.isNaN(draft.capacity) ? "" : draft.capacity}
+              value={Number.isNaN(draft.capacity) ? '' : draft.capacity}
               onChange={(event) =>
                 setDraft((prev) => ({
                   ...prev,
                   capacity: event.target.valueAsNumber,
                 }))
               }
-              aria-invalid={Boolean(showError("capacity"))}
+              aria-invalid={Boolean(showError('capacity'))}
               className="w-28 tabular-nums"
             />
             <FieldDescription>
               How many bookings may overlap on this resource at once.
             </FieldDescription>
-            {showError("capacity") && (
+            {showError('capacity') && (
               <FieldError
                 errors={fieldErrors.capacity?.map((message) => ({ message }))}
               />
@@ -241,7 +250,7 @@ export function ResourceEditor({ id }: { id: string }) {
           type="submit"
           disabled={!(detailsDirty || hoursDirty) || !isValid || pending}
         >
-          {pending ? "Saving…" : "Save"}
+          {pending ? 'Saving…' : 'Save'}
         </Button>
       </div>
     </form>

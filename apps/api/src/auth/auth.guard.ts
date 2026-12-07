@@ -1,4 +1,4 @@
-import type { AuthSession } from "@meeteora/contracts";
+import type { AuthSession } from '@meeteora/contracts';
 import {
   type CanActivate,
   createParamDecorator,
@@ -6,9 +6,9 @@ import {
   Inject,
   Injectable,
   UnauthorizedException,
-} from "@nestjs/common";
-import type { Request } from "express";
-import { AuthClient } from "./auth.client";
+} from '@nestjs/common';
+import type { Request } from 'express';
+import { AuthClient } from './auth.client';
 
 type AuthenticatedRequest = Request & { auth?: AuthSession };
 
@@ -30,7 +30,6 @@ export class AuthGuard implements CanActivate {
     return true;
   }
 }
-
 
 export const CurrentSession = createParamDecorator(
   (_data: unknown, context: ExecutionContext): AuthSession => {

@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
-import { useTRPC } from "@/trpc/provider";
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useTRPC } from '@/trpc/provider';
 
 export function useBookingNames() {
   const trpc = useTRPC();

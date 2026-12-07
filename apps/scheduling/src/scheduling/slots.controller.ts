@@ -16,6 +16,10 @@ export class SlotsController {
   list(
     @Payload() { organizationId, from, to }: ListSlotsRequest,
   ): Promise<ListSlotsResponse> {
-    return this.slots.list(organizationId, parseInstant(from), parseInstant(to));
+    return this.slots.list(
+      organizationId,
+      parseInstant(from),
+      parseInstant(to),
+    );
   }
 }

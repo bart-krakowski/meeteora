@@ -5,7 +5,7 @@ import type {
   MemberRole,
   Membership,
   Organization,
-} from "@meeteora/contracts";
+} from '@meeteora/contracts';
 import {
   BadRequestException,
   Body,
@@ -19,10 +19,10 @@ import {
   Patch,
   Post,
   UseGuards,
-} from "@nestjs/common";
-import { AuthGuard, CurrentSession } from "../auth/auth.guard";
-import { CurrentTenant, requireOwner, TenantGuard } from "./tenant.guard";
-import { TenantsClient } from "./tenants.client";
+} from '@nestjs/common';
+import { AuthGuard, CurrentSession } from '../auth/auth.guard';
+import { CurrentTenant, requireOwner, TenantGuard } from './tenant.guard';
+import { TenantsClient } from './tenants.client';
 
 interface OrganizationBody {
   name?: unknown;
@@ -31,32 +31,30 @@ interface OrganizationBody {
 
 function optionalString(value: unknown, field: string): string | undefined {
   if (value === undefined) return undefined;
-  if (typeof value !== "string") {
+  if (typeof value !== 'string') {
     throw new BadRequestException(`${field} must be a string`);
   }
   return value;
 }
 
-
 function organizationFields(body: OrganizationBody) {
   return {
-    name: optionalString(body.name, "name"),
-    slug: optionalString(body.slug, "slug"),
+    name: optionalString(body.name, 'name'),
+    slug: optionalString(body.slug, 'slug'),
   };
 }
 
 function requireRole(value: unknown): MemberRole {
-  if (value !== "owner" && value !== "member") {
+  if (value !== 'owner' && value !== 'member') {
     throw new BadRequestException('role must be "owner" or "member"');
   }
   return value;
 }
 
-@Controller("organizations")
+@Controller('organizations')
 @UseGuards(AuthGuard)
 export class OrganizationsController {
   constructor(@Inject(TenantsClient) private readonly tenants: TenantsClient) {}
-
 
   @Get()
   list(@CurrentSession() session: AuthSession): Promise<Array<Membership>> {
@@ -69,17 +67,17 @@ export class OrganizationsController {
     @Body() body: OrganizationBody,
   ): Promise<Organization> {
     const { name, slug } = organizationFields(body);
-    if (!name?.trim()) throw new BadRequestException("name is required");
+    if (!name?.trim()) throw new BadRequestException('name is required');
     return this.tenants.create({ userId: session.user.id, name, slug });
   }
 
-  @Get("current")
+  @Get('current')
   @UseGuards(TenantGuard)
   current(@CurrentTenant() tenant: Membership): Membership {
     return tenant;
   }
 
-  @Patch("current")
+  @Patch('current')
   @UseGuards(TenantGuard)
   update(
     @CurrentTenant() tenant: Membership,
@@ -92,7 +90,7 @@ export class OrganizationsController {
     });
   }
 
-  @Delete("current")
+  @Delete('current')
   @UseGuards(TenantGuard)
   remove(
     @CurrentTenant() tenant: Membership,
@@ -107,20 +105,20 @@ export class OrganizationsController {
     return this.tenants.delete(tenant.organization.id);
   }
 
-  @Get("current/members")
+  @Get('current/members')
   @UseGuards(TenantGuard)
   members(@CurrentTenant() tenant: Membership): Promise<Array<Member>> {
     return this.tenants.listMembers(tenant.organization.id);
   }
 
-  @Get("current/invitations")
+  @Get('current/invitations')
   @UseGuards(TenantGuard)
   invitations(@CurrentTenant() tenant: Membership): Promise<Array<Invitation>> {
     requireOwner(tenant);
     return this.tenants.listInvitations(tenant.organization.id);
   }
 
-  @Post("current/invitations")
+  @Post('current/invitations')
   @UseGuards(TenantGuard)
   invite(
     @CurrentSession() session: AuthSession,
@@ -131,17 +129,17 @@ export class OrganizationsController {
     return this.tenants.createInvitation({
       organizationId: tenant.organization.id,
       invitedByUserId: session.user.id,
-      role: requireRole(body?.role ?? "member"),
-      email: optionalString(body?.email, "email"),
+      role: requireRole(body?.role ?? 'member'),
+      email: optionalString(body?.email, 'email'),
     });
   }
 
-  @Delete("current/invitations/:id")
+  @Delete('current/invitations/:id')
   @UseGuards(TenantGuard)
   @HttpCode(204)
   async revoke(
     @CurrentTenant() tenant: Membership,
-    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
   ): Promise<void> {
     requireOwner(tenant);
     await this.tenants.revokeInvitation({

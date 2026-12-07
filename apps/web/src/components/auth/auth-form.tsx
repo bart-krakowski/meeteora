@@ -1,60 +1,60 @@
-"use client";
+'use client';
 
-import { Button } from "@meeteora/ui/components/button";
+import { Button } from '@meeteora/ui/components/button';
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@meeteora/ui/components/field";
-import { Input } from "@meeteora/ui/components/input";
-import { useForm } from "@tanstack/react-form";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import * as z from "zod";
-import { authClient } from "@/lib/auth/client";
-import { EyeIcon, EyeOffIcon, GoogleIcon } from "@meeteora/ui/components/icons";
+} from '@meeteora/ui/components/field';
+import { Input } from '@meeteora/ui/components/input';
+import { useForm } from '@tanstack/react-form';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import * as z from 'zod';
+import { authClient } from '@/lib/auth/client';
+import { EyeIcon, EyeOffIcon, GoogleIcon } from '@meeteora/ui/components/icons';
 
-type Mode = "sign-in" | "sign-up";
-type SocialProvider = "google";
+type Mode = 'sign-in' | 'sign-up';
+type SocialProvider = 'google';
 
 const COPY = {
-  "sign-in": {
-    title: "Welcome back",
-    subtitle: "Sign in to manage your bookings and events.",
-    socialVerb: "Sign in",
-    pending: "Signing in…",
-    switchLabel: "Create account",
-    switchHref: "/sign-up",
+  'sign-in': {
+    title: 'Welcome back',
+    subtitle: 'Sign in to manage your bookings and events.',
+    socialVerb: 'Sign in',
+    pending: 'Signing in…',
+    switchLabel: 'Create account',
+    switchHref: '/sign-up',
   },
-  "sign-up": {
-    title: "Create your account",
-    subtitle: "Start taking bookings in minutes.",
-    socialVerb: "Sign up",
-    pending: "Creating account…",
-    switchLabel: "Already have an account? Sign in",
-    switchHref: "/sign-in",
+  'sign-up': {
+    title: 'Create your account',
+    subtitle: 'Start taking bookings in minutes.',
+    socialVerb: 'Sign up',
+    pending: 'Creating account…',
+    switchLabel: 'Already have an account? Sign in',
+    switchHref: '/sign-in',
   },
 } as const;
 
 const PROVIDER_LABEL: Record<SocialProvider, string> = {
-  google: "Google",
+  google: 'Google',
 };
 
 const credentialsSchema = z.object({
-  name: z.string().max(80, "Name is too long."),
-  email: z.string().email("Enter a valid email address."),
-  password: z.string().min(8, "Password must be at least 8 characters."),
+  name: z.string().max(80, 'Name is too long.'),
+  email: z.string().email('Enter a valid email address.'),
+  password: z.string().min(8, 'Password must be at least 8 characters.'),
 });
 
 function authSchema(mode: Mode) {
   return credentialsSchema.superRefine((value, ctx) => {
-    if (mode === "sign-up" && !value.name.trim()) {
+    if (mode === 'sign-up' && !value.name.trim()) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["name"],
-        message: "Enter your name.",
+        path: ['name'],
+        message: 'Enter your name.',
       });
     }
   });
@@ -66,14 +66,14 @@ function PasswordInput({
   onBlur,
   onChange,
   autoComplete,
-  "aria-invalid": ariaInvalid,
+  'aria-invalid': ariaInvalid,
 }: {
   id: string;
   value: string;
   onBlur: () => void;
   onChange: (value: string) => void;
   autoComplete: string;
-  "aria-invalid"?: boolean;
+  'aria-invalid'?: boolean;
 }) {
   const [visible, setVisible] = useState(false);
 
@@ -82,7 +82,7 @@ function PasswordInput({
       <Input
         id={id}
         name={id}
-        type={visible ? "text" : "password"}
+        type={visible ? 'text' : 'password'}
         value={value}
         onBlur={onBlur}
         onChange={(event) => onChange(event.target.value)}
@@ -100,14 +100,14 @@ function PasswordInput({
       >
         {visible ? <EyeOffIcon /> : <EyeIcon />}
         <span className="sr-only">
-          {visible ? "Hide password" : "Show password"}
+          {visible ? 'Hide password' : 'Show password'}
         </span>
       </Button>
     </div>
   );
 }
 
-export function AuthForm({ mode, next = "/" }: { mode: Mode; next?: string }) {
+export function AuthForm({ mode, next = '/' }: { mode: Mode; next?: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [socialPending, setSocialPending] = useState<SocialProvider | null>(
@@ -116,14 +116,14 @@ export function AuthForm({ mode, next = "/" }: { mode: Mode; next?: string }) {
   const copy = COPY[mode];
 
   const form = useForm({
-    defaultValues: { name: "", email: "", password: "" },
+    defaultValues: { name: '', email: '', password: '' },
     validators: {
       onSubmit: authSchema(mode),
     },
     onSubmit: async ({ value }) => {
       setError(null);
       const { error: authError } =
-        mode === "sign-up"
+        mode === 'sign-up'
           ? await authClient.signUp.email({
               name: value.name,
               email: value.email,
@@ -135,7 +135,7 @@ export function AuthForm({ mode, next = "/" }: { mode: Mode; next?: string }) {
             });
 
       if (authError) {
-        setError(authError.message ?? "Something went wrong. Try again.");
+        setError(authError.message ?? 'Something went wrong. Try again.');
         return;
       }
       router.replace(next);
@@ -149,14 +149,14 @@ export function AuthForm({ mode, next = "/" }: { mode: Mode; next?: string }) {
     const { error: authError } = await authClient.signIn.social({
       provider,
       callbackURL: next,
-      errorCallbackURL: mode === "sign-up" ? "/sign-up" : "/sign-in",
+      errorCallbackURL: mode === 'sign-up' ? '/sign-up' : '/sign-in',
     });
     if (authError) {
       setSocialPending(null);
       setError(
-        authError.code === "PROVIDER_NOT_FOUND"
+        authError.code === 'PROVIDER_NOT_FOUND'
           ? `${PROVIDER_LABEL[provider]} sign-in isn't set up yet.`
-          : (authError.message ?? "Something went wrong. Try again."),
+          : (authError.message ?? 'Something went wrong. Try again.'),
       );
     }
   }
@@ -178,7 +178,7 @@ export function AuthForm({ mode, next = "/" }: { mode: Mode; next?: string }) {
                   type="button"
                   className="w-full"
                   disabled={isSubmitting || socialPending !== null}
-                  onClick={() => signInWith("google")}
+                  onClick={() => signInWith('google')}
                 >
                   <GoogleIcon />
                   {copy.socialVerb} with Google
@@ -202,7 +202,7 @@ export function AuthForm({ mode, next = "/" }: { mode: Mode; next?: string }) {
             }}
           >
             <FieldGroup className="gap-5">
-              {mode === "sign-up" && (
+              {mode === 'sign-up' && (
                 <form.Field
                   name="name"
                   children={(field) => {
@@ -271,9 +271,9 @@ export function AuthForm({ mode, next = "/" }: { mode: Mode; next?: string }) {
                         onBlur={field.handleBlur}
                         onChange={field.handleChange}
                         autoComplete={
-                          mode === "sign-up"
-                            ? "new-password"
-                            : "current-password"
+                          mode === 'sign-up'
+                            ? 'new-password'
+                            : 'current-password'
                         }
                         aria-invalid={isInvalid}
                       />
@@ -299,7 +299,7 @@ export function AuthForm({ mode, next = "/" }: { mode: Mode; next?: string }) {
                   className="mt-6 w-full"
                   disabled={isSubmitting || socialPending !== null}
                 >
-                  {isSubmitting ? copy.pending : "Continue"}
+                  {isSubmitting ? copy.pending : 'Continue'}
                 </Button>
               )}
             />
@@ -309,7 +309,7 @@ export function AuthForm({ mode, next = "/" }: { mode: Mode; next?: string }) {
         <p className="px-6 py-4 text-center text-sm">
           <Link
             href={
-              next === "/"
+              next === '/'
                 ? copy.switchHref
                 : `${copy.switchHref}?next=${encodeURIComponent(next)}`
             }

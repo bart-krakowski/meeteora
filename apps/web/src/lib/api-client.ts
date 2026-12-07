@@ -19,15 +19,16 @@ async function errorMessage(response: Response): Promise<string | undefined> {
     if (Array.isArray(message) && typeof message[0] === 'string') {
       return message[0];
     }
-  } catch {
-  }
+  } catch {}
   return undefined;
 }
 
 export class ApiClient {
   constructor(
     private readonly baseUrl: string,
-    private readonly requestHeaders: () => Promise<Record<string, string>> = async () => ({}),
+    private readonly requestHeaders: () => Promise<
+      Record<string, string>
+    > = async () => ({}),
   ) {}
 
   get<T>(path: string, query?: Record<string, string>): Promise<T> {

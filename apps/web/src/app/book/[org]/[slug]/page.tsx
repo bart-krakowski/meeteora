@@ -1,16 +1,16 @@
-import { connection } from "next/server";
-import { notFound } from "next/navigation";
-import { TRPCError } from "@trpc/server";
-import { BookingForm } from "@/components/booking/booking-form";
-import { Logo } from "@/components/logo";
-import { api } from "@/trpc/server";
-import { BadgeCheckIcon } from "@meeteora/ui/components/icons";
+import { connection } from 'next/server';
+import { notFound } from 'next/navigation';
+import { TRPCError } from '@trpc/server';
+import { BookingForm } from '@/components/booking/booking-form';
+import { Logo } from '@/components/logo';
+import { api } from '@/trpc/server';
+import { BadgeCheckIcon } from '@meeteora/ui/components/icons';
 
 async function findOrganization(org: string) {
   try {
     return await api.publicBooking.organization({ org });
   } catch (error) {
-    if (error instanceof TRPCError && error.code === "NOT_FOUND") return null;
+    if (error instanceof TRPCError && error.code === 'NOT_FOUND') return null;
     throw error;
   }
 }
@@ -18,7 +18,7 @@ async function findOrganization(org: string) {
 export default async function BookPage({
   params,
   searchParams,
-}: PageProps<"/book/[org]/[slug]">) {
+}: PageProps<'/book/[org]/[slug]'>) {
   await connection();
   const { org, slug } = await params;
   const { booked } = await searchParams;
@@ -30,7 +30,7 @@ export default async function BookPage({
   const eventType = eventTypes.find((candidate) => candidate.slug === slug);
   if (!eventType) notFound();
 
-  if (booked === "1") {
+  if (booked === '1') {
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
         <BadgeCheckIcon className="size-12 text-primary" />

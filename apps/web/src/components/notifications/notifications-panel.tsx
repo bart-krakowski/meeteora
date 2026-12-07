@@ -1,29 +1,29 @@
-"use client";
+'use client';
 
-import type { AppNotification } from "@meeteora/contracts";
-import { Button } from "@meeteora/ui/components/button";
+import type { AppNotification } from '@meeteora/contracts';
+import { Button } from '@meeteora/ui/components/button';
 import {
   BellIcon,
   CalendarIcon,
   CalendarMinusIcon,
   CalendarPlusIcon,
-} from "@meeteora/ui/components/icons";
+} from '@meeteora/ui/components/icons';
 import {
   Popover,
   PopoverContent,
   PopoverDescription,
   PopoverTitle,
   PopoverTrigger,
-} from "@meeteora/ui/components/popover";
-import { ScrollArea } from "@meeteora/ui/components/scroll-area";
-import { useSidebar } from "@meeteora/ui/components/sidebar";
-import { cn } from "@meeteora/ui/lib/utils";
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { SidebarHeaderAction } from "@/components/sidebar-header-action";
-import { formatRelative, formatShortDateTime } from "@/lib/format";
-import { useViewerTimeZone } from "@/components/time-zone-select";
-import { useNotifications } from "./notifications-provider";
+} from '@meeteora/ui/components/popover';
+import { ScrollArea } from '@meeteora/ui/components/scroll-area';
+import { useSidebar } from '@meeteora/ui/components/sidebar';
+import { cn } from '@meeteora/ui/lib/utils';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { SidebarHeaderAction } from '@/components/sidebar-header-action';
+import { formatRelative, formatShortDateTime } from '@/lib/format';
+import { useViewerTimeZone } from '@/components/time-zone-select';
+import { useNotifications } from './notifications-provider';
 
 const CLOCK_TICK_MS = 30_000;
 
@@ -40,29 +40,29 @@ function UnreadBadge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
     <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 animate-in items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-foreground tabular-nums ring-2 ring-sidebar zoom-in-50 duration-200">
-      {count > 9 ? "9+" : count}
+      {count > 9 ? '9+' : count}
     </span>
   );
 }
 
 const KIND = {
-  "booking.created": {
+  'booking.created': {
     Icon: CalendarPlusIcon,
-    verb: "booked",
-    href: "/bookings",
-    chip: "bg-muted text-foreground",
+    verb: 'booked',
+    href: '/bookings',
+    chip: 'bg-muted text-foreground',
   },
-  "booking.cancelled": {
+  'booking.cancelled': {
     Icon: CalendarMinusIcon,
-    verb: "cancelled",
-    href: "/bookings?view=cancelled",
-    chip: "bg-destructive/10 text-destructive",
+    verb: 'cancelled',
+    href: '/bookings?view=cancelled',
+    chip: 'bg-destructive/10 text-destructive',
   },
-  "booking.rescheduled": {
+  'booking.rescheduled': {
     Icon: CalendarIcon,
-    verb: "moved",
-    href: "/bookings",
-    chip: "bg-muted text-foreground",
+    verb: 'moved',
+    href: '/bookings',
+    chip: 'bg-muted text-foreground',
   },
 } as const;
 
@@ -91,7 +91,7 @@ function NotificationItem({
       >
         <span
           className={cn(
-            "relative mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
+            'relative mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full',
             kind.chip,
           )}
         >
@@ -106,13 +106,13 @@ function NotificationItem({
           <div className="flex items-baseline justify-between gap-3">
             <p
               className={cn(
-                "min-w-0 truncate",
-                unread ? "text-foreground" : "text-muted-foreground",
+                'min-w-0 truncate',
+                unread ? 'text-foreground' : 'text-muted-foreground',
               )}
             >
               <span className="font-medium text-foreground">
                 {booking.attendee.name}
-              </span>{" "}
+              </span>{' '}
               {kind.verb} {serviceName}
             </p>
             <time
@@ -125,8 +125,8 @@ function NotificationItem({
           </div>
           <p
             className={cn(
-              "text-xs text-muted-foreground tabular-nums",
-              notification.kind === "booking.cancelled" && "line-through",
+              'text-xs text-muted-foreground tabular-nums',
+              notification.kind === 'booking.cancelled' && 'line-through',
             )}
           >
             {formatShortDateTime(booking.startAt, timeZone)}
@@ -181,8 +181,8 @@ export function NotificationsPanel() {
         <UnreadBadge count={unreadCount} />
       </SidebarHeaderAction>
       <PopoverContent
-        side={isMobile ? "bottom" : "right"}
-        align={isMobile ? "end" : "start"}
+        side={isMobile ? 'bottom' : 'right'}
+        align={isMobile ? 'end' : 'start'}
         sideOffset={8}
         className="max-h-(--available-height) w-96 max-w-(--available-width) gap-0 overflow-hidden p-0"
       >

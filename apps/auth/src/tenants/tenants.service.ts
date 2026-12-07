@@ -1,6 +1,6 @@
-import { randomBytes } from "node:crypto";
-import { Inject, Injectable } from "@nestjs/common";
-import { RpcException } from "@nestjs/microservices";
+import { randomBytes } from 'node:crypto';
+import { Inject, Injectable } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
 import type {
   AcceptInvitationRequest,
   CreateInvitationRequest,
@@ -15,49 +15,49 @@ import type {
   RevokeInvitationRequest,
   RpcError,
   UpdateTenantRequest,
-} from "@meeteora/contracts";
+} from '@meeteora/contracts';
 import {
   type Database,
   invitations,
   memberships,
   organizations,
   users,
-} from "@meeteora/db";
-import { and, asc, desc, eq, gt, isNull } from "drizzle-orm";
-import { CONNECTION } from "../auth/connection";
+} from '@meeteora/db';
+import { and, asc, desc, eq, gt, isNull } from 'drizzle-orm';
+import { CONNECTION } from '../auth/connection';
 
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_NAME_LENGTH = 80;
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
-const PG_UNIQUE_VIOLATION = "23505";
-const ROLES: ReadonlyArray<MemberRole> = ["owner", "member"];
+const PG_UNIQUE_VIOLATION = '23505';
+const ROLES: ReadonlyArray<MemberRole> = ['owner', 'member'];
 
 function rpcError(status: number, message: string): RpcException {
   return new RpcException({ status, message } satisfies RpcError);
 }
 
 function isUniqueViolation(error: unknown): boolean {
-  for (let current = error; typeof current === "object" && current !== null; ) {
-    if ("code" in current && current.code === PG_UNIQUE_VIOLATION) return true;
-    current = "cause" in current ? current.cause : undefined;
+  for (let current = error; typeof current === 'object' && current !== null;) {
+    if ('code' in current && current.code === PG_UNIQUE_VIOLATION) return true;
+    current = 'cause' in current ? current.cause : undefined;
   }
   return false;
 }
 
 function slugify(value: string): string {
   return value
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
     .slice(0, 40)
-    .replace(/-+$/g, "");
+    .replace(/-+$/g, '');
 }
 
 function validName(name: unknown): string {
-  const trimmed = typeof name === "string" ? name.trim() : "";
-  if (!trimmed) throw rpcError(400, "name must be a non-empty string");
+  const trimmed = typeof name === 'string' ? name.trim() : '';
+  if (!trimmed) throw rpcError(400, 'name must be a non-empty string');
   if (trimmed.length > MAX_NAME_LENGTH) {
     throw rpcError(400, `name must be at most ${MAX_NAME_LENGTH} characters`);
   }
@@ -65,10 +65,10 @@ function validName(name: unknown): string {
 }
 
 function validSlug(slug: unknown): string {
-  if (typeof slug !== "string" || !SLUG.test(slug)) {
+  if (typeof slug !== 'string' || !SLUG.test(slug)) {
     throw rpcError(
       400,
-      "slug must be 3–40 lowercase letters, digits or dashes, starting and ending with a letter or digit",
+      'slug must be 3–40 lowercase letters, digits or dashes, starting and ending with a letter or digit',
     );
   }
   return slug;
@@ -76,7 +76,7 @@ function validSlug(slug: unknown): string {
 
 function validRole(role: unknown): MemberRole {
   if (!ROLES.includes(role as MemberRole)) {
-    throw rpcError(400, `role must be one of: ${ROLES.join(", ")}`);
+    throw rpcError(400, `role must be one of: ${ROLES.join(', ')}`);
   }
   return role as MemberRole;
 }
@@ -106,7 +106,9 @@ function toInvitation(
 
 @Injectable()
 export class TenantsService {
-  constructor(@Inject(CONNECTION) private readonly connection: { db: Database }) {}
+  constructor(
+    @Inject(CONNECTION) private readonly connection: { db: Database },
+  ) {}
 
   private get db(): Database {
     return this.connection.db;
@@ -124,14 +126,21 @@ export class TenantsService {
     if (requested) return requested;
     if (all[0]) return all[0];
     const organization = await this.createPersonal(userId, userName);
-    return { organization, role: "owner" };
+    return { organization, role: 'owner' };
   }
 
-  async listForUser({ userId }: { userId: string }): Promise<Array<Membership>> {
+  async listForUser({
+    userId,
+  }: {
+    userId: string;
+  }): Promise<Array<Membership>> {
     const rows = await this.db
       .select({ organization: organizations, role: memberships.role })
       .from(memberships)
-      .innerJoin(organizations, eq(organizations.id, memberships.organizationId))
+      .innerJoin(
+        organizations,
+        eq(organizations.id, memberships.organizationId),
+      )
       .where(eq(memberships.userId, userId))
       .orderBy(asc(memberships.createdAt));
     return rows.map(({ organization, role }) => ({
@@ -140,8 +149,11 @@ export class TenantsService {
     }));
   }
 
-  async createPersonal(userId: string, userName: string): Promise<Organization> {
-    const name = `${userName.trim() || "My"}'s team`.slice(0, MAX_NAME_LENGTH);
+  async createPersonal(
+    userId: string,
+    userName: string,
+  ): Promise<Organization> {
+    const name = `${userName.trim() || 'My'}'s team`.slice(0, MAX_NAME_LENGTH);
     return this.create({ userId, name });
   }
 
@@ -168,10 +180,10 @@ export class TenantsService {
         row = await insertWith(requestedSlug);
         if (!row) throw rpcError(409, `The slug "${requestedSlug}" is taken`);
       } else {
-        const base = slugify(validated.name).padEnd(3, "0");
+        const base = slugify(validated.name).padEnd(3, '0');
         row = await insertWith(base);
         for (let attempt = 0; !row && attempt < 5; attempt++) {
-          const suffix = randomBytes(3).toString("hex");
+          const suffix = randomBytes(3).toString('hex');
           row = await insertWith(`${base.slice(0, 33)}-${suffix}`);
         }
         if (!row) throw rpcError(409, "Couldn't find a free slug; pick one");
@@ -179,7 +191,7 @@ export class TenantsService {
 
       await tx
         .insert(memberships)
-        .values({ organizationId: row.id, userId, role: "owner" });
+        .values({ organizationId: row.id, userId, role: 'owner' });
       return toOrganization(row);
     });
   }
@@ -193,7 +205,7 @@ export class TenantsService {
     if (name !== undefined) changes.name = validName(name);
     if (slug !== undefined) changes.slug = validSlug(slug);
     if (Object.keys(changes).length === 0) {
-      throw rpcError(400, "Nothing to update");
+      throw rpcError(400, 'Nothing to update');
     }
     try {
       const [row] = await this.db
@@ -201,7 +213,7 @@ export class TenantsService {
         .set(changes)
         .where(eq(organizations.id, organizationId))
         .returning();
-      if (!row) throw rpcError(404, "Organization not found");
+      if (!row) throw rpcError(404, 'Organization not found');
       return toOrganization(row);
     } catch (error) {
       if (isUniqueViolation(error)) {
@@ -211,12 +223,16 @@ export class TenantsService {
     }
   }
 
-  async delete({ organizationId }: { organizationId: string }): Promise<Organization> {
+  async delete({
+    organizationId,
+  }: {
+    organizationId: string;
+  }): Promise<Organization> {
     const [row] = await this.db
       .delete(organizations)
       .where(eq(organizations.id, organizationId))
       .returning();
-    if (!row) throw rpcError(404, "Organization not found");
+    if (!row) throw rpcError(404, 'Organization not found');
     return toOrganization(row);
   }
 
@@ -245,7 +261,9 @@ export class TenantsService {
       .innerJoin(users, eq(users.id, memberships.userId))
       .where(eq(memberships.organizationId, organizationId))
       .orderBy(asc(memberships.createdAt));
-    return rows.map((row) => (Object.assign(row, { joinedAt: row.joinedAt.toISOString() })));
+    return rows.map((row) =>
+      Object.assign(row, { joinedAt: row.joinedAt.toISOString() }),
+    );
   }
 
   async createInvitation({
@@ -254,7 +272,7 @@ export class TenantsService {
     role,
     email,
   }: CreateInvitationRequest): Promise<Invitation> {
-    const note = typeof email === "string" ? email.trim() || null : null;
+    const note = typeof email === 'string' ? email.trim() || null : null;
     const [row] = await this.db
       .insert(invitations)
       .values({
@@ -262,7 +280,7 @@ export class TenantsService {
         invitedByUserId,
         role: validRole(role),
         email: note,
-        token: randomBytes(24).toString("base64url"),
+        token: randomBytes(24).toString('base64url'),
         expiresAt: new Date(Date.now() + INVITATION_TTL_MS),
       })
       .returning();
@@ -270,7 +288,7 @@ export class TenantsService {
       .select({ name: users.name })
       .from(users)
       .where(eq(users.id, invitedByUserId));
-    return toInvitation(row, inviter?.name ?? "");
+    return toInvitation(row, inviter?.name ?? '');
   }
 
   async listInvitations({
@@ -311,10 +329,14 @@ export class TenantsService {
         ),
       )
       .returning({ id: invitations.id });
-    if (!row) throw rpcError(404, "Invitation not found");
+    if (!row) throw rpcError(404, 'Invitation not found');
   }
 
-  async getInvitation({ token }: { token: string }): Promise<InvitationPreview | null> {
+  async getInvitation({
+    token,
+  }: {
+    token: string;
+  }): Promise<InvitationPreview | null> {
     const [row] = await this.db
       .select({
         invitation: invitations,
@@ -322,7 +344,10 @@ export class TenantsService {
         invitedBy: users.name,
       })
       .from(invitations)
-      .innerJoin(organizations, eq(organizations.id, invitations.organizationId))
+      .innerJoin(
+        organizations,
+        eq(organizations.id, invitations.organizationId),
+      )
       .innerJoin(users, eq(users.id, invitations.invitedByUserId))
       .where(eq(invitations.token, token));
     if (!row) return null;
@@ -333,12 +358,12 @@ export class TenantsService {
       invitedBy: row.invitedBy,
       expiresAt: invitation.expiresAt.toISOString(),
       status: invitation.revokedAt
-        ? "revoked"
+        ? 'revoked'
         : invitation.acceptedAt
-          ? "accepted"
+          ? 'accepted'
           : invitation.expiresAt.getTime() <= Date.now()
-            ? "expired"
-            : "pending",
+            ? 'expired'
+            : 'pending',
     };
   }
 
@@ -351,15 +376,15 @@ export class TenantsService {
         .select()
         .from(invitations)
         .where(eq(invitations.token, token))
-        .for("update");
+        .for('update');
       if (!invitation || invitation.revokedAt) {
         throw rpcError(404, "This invitation doesn't exist or was revoked");
       }
       if (invitation.acceptedAt) {
-        throw rpcError(409, "This invitation was already used");
+        throw rpcError(409, 'This invitation was already used');
       }
       if (invitation.expiresAt.getTime() <= Date.now()) {
-        throw rpcError(410, "This invitation has expired");
+        throw rpcError(410, 'This invitation has expired');
       }
 
       await tx
@@ -378,7 +403,10 @@ export class TenantsService {
       const [row] = await tx
         .select({ organization: organizations, role: memberships.role })
         .from(memberships)
-        .innerJoin(organizations, eq(organizations.id, memberships.organizationId))
+        .innerJoin(
+          organizations,
+          eq(organizations.id, memberships.organizationId),
+        )
         .where(
           and(
             eq(memberships.organizationId, invitation.organizationId),

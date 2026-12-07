@@ -1,6 +1,6 @@
-import { authSchema, type Database } from "@meeteora/db";
-import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { authSchema, type Database } from '@meeteora/db';
+import { betterAuth } from 'better-auth';
+import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 
 export interface AuthOptions {
   db: Database;
@@ -28,13 +28,13 @@ export function createAuth({
   onUserCreated,
 }: AuthOptions) {
   return betterAuth({
-    appName: "Meeteora",
+    appName: 'Meeteora',
     secret,
     baseURL,
-    basePath: "/api/auth",
+    basePath: '/api/auth',
     trustedOrigins,
     database: drizzleAdapter(db, {
-      provider: "pg",
+      provider: 'pg',
       schema: authSchema,
       usePlural: true,
     }),
@@ -58,11 +58,11 @@ export function createAuth({
       cookieCache: { enabled: true, maxAge: 5 * 60 },
     },
     advanced: {
-      cookiePrefix: "meeteora",
+      cookiePrefix: 'meeteora',
     },
   });
 }
 
 export type Auth = ReturnType<typeof createAuth>;
 
-export const AUTH = Symbol("AUTH");
+export const AUTH = Symbol('AUTH');

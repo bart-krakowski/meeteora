@@ -22,7 +22,7 @@ const SLUG_PATTERN = /^[a-z0-9-]+$/;
 const PG_UNIQUE_VIOLATION = '23505';
 
 function isUniqueViolation(error: unknown): boolean {
-  for (let current = error; typeof current === 'object' && current !== null; ) {
+  for (let current = error; typeof current === 'object' && current !== null;) {
     if ('code' in current && current.code === PG_UNIQUE_VIOLATION) return true;
     current = 'cause' in current ? current.cause : undefined;
   }
@@ -91,7 +91,10 @@ export class EventTypesService {
       durationMinutes < 5 ||
       durationMinutes > 480
     ) {
-      throw rpcError(400, 'durationMinutes must be an integer between 5 and 480');
+      throw rpcError(
+        400,
+        'durationMinutes must be an integer between 5 and 480',
+      );
     }
     const finalSlug = slug?.trim() || slugify(trimmed);
     if (!SLUG_PATTERN.test(finalSlug)) {
@@ -120,7 +123,10 @@ export class EventTypesService {
     const [row] = await this.db
       .delete(eventTypes)
       .where(
-        and(eq(eventTypes.id, id), eq(eventTypes.organizationId, organizationId)),
+        and(
+          eq(eventTypes.id, id),
+          eq(eventTypes.organizationId, organizationId),
+        ),
       )
       .returning();
     if (!row) throw rpcError(404, `Unknown event type: ${id}`);
