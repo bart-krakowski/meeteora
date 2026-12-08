@@ -100,6 +100,12 @@ spec:
                 secretKeyRef:
                   name: meeteora-secrets
                   key: BETTER_AUTH_SECRET
+            - name: BETTER_AUTH_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: meeteora-secrets
+                  key: BETTER_AUTH_API_KEY
+                  optional: true
             # Social sign-in; a provider stays off while its keys are empty or absent.
             - name: GOOGLE_CLIENT_ID
               valueFrom:
