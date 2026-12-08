@@ -25,6 +25,7 @@
     "auth:generate": "auth generate --config src/auth/auth.cli.ts --output ../../packages/db/src/auth-schema.ts"
   },
   "dependencies": {
+    "@better-auth/infra": "^0.4.34",
     "@meeteora/contracts": "workspace:*",
     "@meeteora/db": "workspace:*",
     "@nestjs/common": "^12.0.1",
