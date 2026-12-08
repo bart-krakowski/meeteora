@@ -51,10 +51,6 @@ function readSaved(slug: string): Saved | null {
   }
 }
 
-/**
- * The one action: the Register button and its modal. Registration is
- * remembered on this device and read after hydration.
- */
 export function Registration({
   event,
   className = '',
@@ -129,7 +125,6 @@ export function Registration({
   );
 }
 
-/** Primary: solid off-white. Secondary (already registered): hairline. */
 const buttonClass = [
   'group inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2.5 rounded-[8px] border border-transparent px-[18px] font-sans text-[14.5px] font-medium tracking-[-0.005em] whitespace-nowrap',
   'transition-[background-color,border-color,translate,scale,box-shadow] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] @max-[760px]:px-3',
@@ -143,7 +138,6 @@ const buttonClass = [
 const inputClass =
   'h-11 w-full rounded-[6px] border border-foreground/15 bg-transparent px-3 text-[15px] text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/70 hover:border-foreground/30 focus:border-foreground focus:ring-3 focus:ring-foreground/10 aria-invalid:border-foreground';
 
-/** Per-field error, styled like the dialog's form-level error. */
 function FieldErrorText({
   id,
   errors,
@@ -377,7 +371,6 @@ function Confirmation({ event, saved }: { event: PublicEvent; saved: Saved }) {
   );
 }
 
-/** Downloads the event as an .ics file. */
 export function downloadIcs(event: PublicEvent) {
   const blob = new Blob([toIcs(event, window.location.href)], {
     type: 'text/calendar',

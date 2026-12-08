@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
 import { HealthController } from './health/health.controller';
 import { SchedulingModule } from './scheduling/scheduling.module';
+import { TenantsModule } from './tenants/tenants.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { SchedulingModule } from './scheduling/scheduling.module';
     }),
     AuthModule,
     SchedulingModule,
+    TenantsModule,
   ],
   controllers: [HealthController],
 })

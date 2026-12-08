@@ -22,13 +22,6 @@ interface OutboxRow extends Record<string, unknown> {
   payload: unknown;
 }
 
-/**
- * Transactional outbox relay: publishes events written to the `outbox` table
- * to RabbitMQ, at-least-once. Rows are locked (FOR UPDATE SKIP LOCKED) inside
- * a transaction while publishing, then marked published; a crash rolls back
- * the lock and the batch is retried on the next poll. Consumers must be
- * idempotent or tolerate duplicates.
- */
 @Injectable()
 export class OutboxRelay implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(OutboxRelay.name);
@@ -65,16 +58,15 @@ export class OutboxRelay implements OnModuleInit, OnModuleDestroy {
         const done: Array<string> = [];
         for (const row of rows) {
           try {
-            // One at a time, in order; parallel publishing could reorder events.
-            // oxlint-disable-next-line eslint/no-await-in-loop
             await lastValueFrom(this.events.emit(row.topic, row.payload), {
               defaultValue: undefined,
             });
             done.push(row.id);
           } catch (error) {
-            // Stop the batch to preserve ordering; locked rows stay
-            // unpublished and are retried once the lock rolls back.
-            this.logger.error(`Failed to publish ${row.topic} (${row.id})`, error);
+            this.logger.error(
+              `Failed to publish ${row.topic} (${row.id})`,
+              error,
+            );
             break;
           }
         }
@@ -82,7 +74,10 @@ export class OutboxRelay implements OnModuleInit, OnModuleDestroy {
         if (done.length > 0) {
           await tx.execute(sql`
             update outbox set published_at = now()
-            where id in (${sql.join(done.map((id) => sql`${id}::uuid`), sql`, `)})
+            where id in (${sql.join(
+              done.map((id) => sql`${id}::uuid`),
+              sql`, `,
+            )})
           `);
         }
         return done.length;
@@ -92,7 +87,8 @@ export class OutboxRelay implements OnModuleInit, OnModuleDestroy {
         delete from outbox where published_at < now() - ${RETENTION}::interval
       `);
 
-      if (published > 0) this.logger.debug(`Published ${published} outbox event(s)`);
+      if (published > 0)
+        this.logger.debug(`Published ${published} outbox event(s)`);
     } catch (error) {
       this.logger.error('Outbox flush failed', error);
     } finally {

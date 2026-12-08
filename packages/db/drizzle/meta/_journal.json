@@ -85,6 +85,20 @@
       "when": 1795689463401,
       "tag": "0011_resource_hours",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795690016279,
+      "tag": "0012_tenants",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796243086185,
+      "tag": "0013_resource_time_zone",
+      "breakpoints": true
     }
   ]
 }

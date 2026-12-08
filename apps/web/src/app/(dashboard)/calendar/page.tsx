@@ -8,7 +8,9 @@ export default async function CalendarPage() {
   const queryClient = getQueryClient();
   await Promise.all([
     queryClient.prefetchQuery(trpc.resources.list.queryOptions()),
-    queryClient.prefetchQuery(trpc.bookings.list.queryOptions({ from: HISTORY_START })),
+    queryClient.prefetchQuery(
+      trpc.bookings.list.queryOptions({ from: HISTORY_START }),
+    ),
     queryClient.prefetchQuery(trpc.eventTypes.list.queryOptions()),
     queryClient.prefetchQuery(trpc.bookingRules.get.queryOptions()),
   ]);

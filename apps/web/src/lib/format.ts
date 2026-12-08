@@ -1,70 +1,70 @@
-export const TIME_ZONE = "Europe/Warsaw";
+const formatters = new Map<string, Intl.DateTimeFormat>();
 
-const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: TIME_ZONE,
-});
-
-export function formatDateTime(iso: string): string {
-  return dateTimeFormat.format(new Date(iso));
+function formatter(
+  key: string,
+  timeZone: string,
+  locale: string,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  const cacheKey = `${key}|${timeZone}`;
+  let format = formatters.get(cacheKey);
+  if (!format) {
+    format = new Intl.DateTimeFormat(locale, { ...options, timeZone });
+    formatters.set(cacheKey, format);
+  }
+  return format;
 }
 
-const dayKeyFormat = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE });
-
-/** YYYY-MM-DD in the app time zone, for grouping by calendar day. */
-export function dayKey(iso: string): string {
-  return dayKeyFormat.format(new Date(iso));
+export function formatDateTime(iso: string, timeZone: string): string {
+  return formatter('dateTime', timeZone, 'en-GB', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(iso));
 }
 
-const dayHeadingFormat = new Intl.DateTimeFormat("en-GB", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  timeZone: TIME_ZONE,
-});
-
-export function formatDayHeading(iso: string): string {
-  return dayHeadingFormat.format(new Date(iso));
+export function dayKey(iso: string, timeZone: string): string {
+  return formatter('dayKey', timeZone, 'en-CA', {}).format(new Date(iso));
 }
 
-const timeFormat = new Intl.DateTimeFormat("en-GB", {
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: TIME_ZONE,
-});
-
-export function formatTime(iso: string): string {
-  return timeFormat.format(new Date(iso));
+export function formatDayHeading(iso: string, timeZone: string): string {
+  return formatter('dayHeading', timeZone, 'en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date(iso));
 }
 
-const shortDateTimeFormat = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: TIME_ZONE,
-});
-
-/** "Mon 16 Nov, 09:00": compact, for dense lists. */
-export function formatShortDateTime(iso: string): string {
-  return shortDateTimeFormat.format(new Date(iso));
+export function formatTime(iso: string, timeZone: string): string {
+  return formatter('time', timeZone, 'en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(iso));
 }
 
-const relativeFormat = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+export function formatShortDateTime(iso: string, timeZone: string): string {
+  return formatter('shortDateTime', timeZone, 'en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(iso));
+}
+
+const relativeFormat = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
 const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
-  ["day", 86_400],
-  ["hour", 3_600],
-  ["minute", 60],
-  ["second", 1],
+  ['day', 86_400],
+  ['hour', 3_600],
+  ['minute', 60],
+  ['second', 1],
 ];
 
 export function formatRelative(iso: string, now: Date = new Date()): string {
   const seconds = Math.round((new Date(iso).getTime() - now.getTime()) / 1000);
   const [unit, size] =
-    RELATIVE_UNITS.find(([, unitSeconds]) => Math.abs(seconds) >= unitSeconds) ??
-    RELATIVE_UNITS[RELATIVE_UNITS.length - 1];
+    RELATIVE_UNITS.find(
+      ([, unitSeconds]) => Math.abs(seconds) >= unitSeconds,
+    ) ?? RELATIVE_UNITS[RELATIVE_UNITS.length - 1];
   return relativeFormat.format(Math.round(seconds / size), unit);
 }

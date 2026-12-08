@@ -8,7 +8,6 @@ import {
 import { type Auth, AUTH } from './auth';
 import { toAuthSession } from './to-auth-session';
 
-/** RPC entry for other services: resolve the session behind a request's headers. */
 @Controller()
 export class SessionController {
   constructor(@Inject(AUTH) private readonly auth: Auth) {}
@@ -19,8 +18,10 @@ export class SessionController {
   ): Promise<GetSessionResponse> {
     const forwarded = new Headers();
     if (headers?.cookie) forwarded.set('cookie', headers.cookie);
-    if (headers?.authorization) forwarded.set('authorization', headers.authorization);
-    if (!forwarded.has('cookie') && !forwarded.has('authorization')) return null;
+    if (headers?.authorization)
+      forwarded.set('authorization', headers.authorization);
+    if (!forwarded.has('cookie') && !forwarded.has('authorization'))
+      return null;
 
     const result = await this.auth.api.getSession({ headers: forwarded });
     return result ? toAuthSession(result) : null;

@@ -16,28 +16,29 @@ import {
   type ResourceIdRequest,
   type RpcError,
   SchedulingPatterns,
+  type TenantScoped,
   type UpdateBookingRulesRequest,
   type UpdateResourceRequest,
-} from "@meeteora/contracts";
+} from '@meeteora/contracts';
 import {
   HttpException,
   Inject,
   Injectable,
   ServiceUnavailableException,
-} from "@nestjs/common";
-import type { ClientProxy } from "@nestjs/microservices";
-import { firstValueFrom, timeout } from "rxjs";
+} from '@nestjs/common';
+import type { ClientProxy } from '@nestjs/microservices';
+import { firstValueFrom, timeout } from 'rxjs';
 
-export const SCHEDULING_SERVICE = Symbol("SCHEDULING_SERVICE");
+export const SCHEDULING_SERVICE = Symbol('SCHEDULING_SERVICE');
 
 const REQUEST_TIMEOUT_MS = 5000;
 
 function isRpcError(error: unknown): error is RpcError {
   return (
-    typeof error === "object" &&
+    typeof error === 'object' &&
     error !== null &&
-    typeof (error as RpcError).status === "number" &&
-    typeof (error as RpcError).message === "string"
+    typeof (error as RpcError).status === 'number' &&
+    typeof (error as RpcError).message === 'string'
   );
 }
 
@@ -74,8 +75,8 @@ export class SchedulingClient {
     return this.send(SchedulingPatterns.rescheduleBooking, request);
   }
 
-  listEventTypes(): Promise<Array<EventType>> {
-    return this.send(SchedulingPatterns.listEventTypes, {});
+  listEventTypes(request: TenantScoped): Promise<Array<EventType>> {
+    return this.send(SchedulingPatterns.listEventTypes, request);
   }
 
   createEventType(request: CreateEventTypeRequest): Promise<EventType> {
@@ -86,8 +87,8 @@ export class SchedulingClient {
     return this.send(SchedulingPatterns.deleteEventType, request);
   }
 
-  listResources(): Promise<Array<Resource>> {
-    return this.send(SchedulingPatterns.listResources, {});
+  listResources(request: TenantScoped): Promise<Array<Resource>> {
+    return this.send(SchedulingPatterns.listResources, request);
   }
 
   createResource(request: CreateResourceRequest): Promise<Resource> {
@@ -102,11 +103,13 @@ export class SchedulingClient {
     return this.send(SchedulingPatterns.deleteResource, request);
   }
 
-  getBookingRules(): Promise<BookingRules> {
-    return this.send(SchedulingPatterns.getBookingRules, {});
+  getBookingRules(request: TenantScoped): Promise<BookingRules> {
+    return this.send(SchedulingPatterns.getBookingRules, request);
   }
 
-  updateBookingRules(request: UpdateBookingRulesRequest): Promise<BookingRules> {
+  updateBookingRules(
+    request: UpdateBookingRulesRequest,
+  ): Promise<BookingRules> {
     return this.send(SchedulingPatterns.updateBookingRules, request);
   }
 

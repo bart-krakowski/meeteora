@@ -7,19 +7,14 @@ import {
   dataTableColumns,
 } from '@meeteora/ui/components/data-table';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useMemo } from 'react';
 import { useTRPC } from '@/trpc/provider';
 import { summarizeHours } from './hours-editor';
-import {
-  EditResourceDialog,
-  useResourceMutationCallbacks,
-} from './resource-dialogs';
-import { ResourceHoursDialog } from './resource-hours-dialog';
+import { useResourceMutationCallbacks } from './resource-dialogs';
 
 export interface ResourceRow extends Resource {
-  /** Confirmed bookings that haven't started yet. */
   upcoming: number;
-  /** One-line summary of weekly hours and days off. */
   hours: string;
 }
 
@@ -31,8 +26,14 @@ function ResourceActions({ resource }: { resource: ResourceRow }) {
   const busy = resource.upcoming > 0;
   return (
     <div className="flex justify-end gap-2">
-      <ResourceHoursDialog resource={resource} />
-      <EditResourceDialog resource={resource} />
+      <Button
+        variant="ghost"
+        size="sm"
+        nativeButton={false}
+        render={<Link href={`/resources/${resource.id}`} />}
+      >
+        Edit
+      </Button>
       <Button
         variant="outline"
         size="sm"
@@ -77,7 +78,6 @@ const columns = column.columns([
   }),
 ]);
 
-/** Hosts that bookings are held by, sorted by name. */
 export function ResourcesTable({ upcomingFrom }: { upcomingFrom: string }) {
   const trpc = useTRPC();
   const { data: resourceList } = useSuspenseQuery(

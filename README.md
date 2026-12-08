@@ -40,6 +40,8 @@ pnpm dev
 
 Web: http://localhost:3000 · API: http://localhost:3001 (`/health`, `GET /slots?from=&to=`, `POST /bookings {"ruleId","start"}`) · RabbitMQ UI: http://localhost:15672 (`meeteora`/`meeteora`)
 
+To publish fake booking events to the notification stream, set `SIMULATE_ORGANIZATION_ID` in `.env` to an organization's UUID (`psql "$DATABASE_URL" -c 'select id, slug from organizations'`) and run `pnpm notifications:simulate`.
+
 `pnpm dev` builds `@meeteora/contracts` once up front. After editing contracts, rerun `pnpm --filter @meeteora/contracts build`.
 
 ## Full stack in Docker

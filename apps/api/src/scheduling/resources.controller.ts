@@ -1,4 +1,9 @@
-import type { Resource, UpdateResourceRequest, WeeklyHours } from "@meeteora/contracts";
+import type {
+  Membership,
+  Resource,
+  UpdateResourceRequest,
+  WeeklyHours,
+} from '@meeteora/contracts';
 import {
   BadRequestException,
   Body,
@@ -11,98 +16,128 @@ import {
   Patch,
   Post,
   UseGuards,
-} from "@nestjs/common";
-import { AuthGuard } from "../auth/auth.guard";
-import { SchedulingClient } from "./scheduling.client";
+} from '@nestjs/common';
+import { AuthGuard } from '../auth/auth.guard';
+import { CurrentTenant, TenantGuard } from '../tenants/tenant.guard';
+import { SchedulingClient } from './scheduling.client';
 
 interface ResourceBody {
   name?: unknown;
   capacity?: unknown;
+  timeZone?: unknown;
   weekly?: unknown;
   daysOff?: unknown;
 }
 
 function requireName(body: ResourceBody): string {
-  if (typeof body.name !== "string" || !body.name.trim()) {
-    throw new BadRequestException("name must be a non-empty string");
+  if (typeof body.name !== 'string' || !body.name.trim()) {
+    throw new BadRequestException('name must be a non-empty string');
   }
   return body.name;
 }
 
 function requireCapacity(body: ResourceBody): number {
   const { capacity } = body;
-  if (typeof capacity !== "number" || !Number.isInteger(capacity) || capacity < 1) {
-    throw new BadRequestException("capacity must be a positive integer");
+  if (
+    typeof capacity !== 'number' ||
+    !Number.isInteger(capacity) ||
+    capacity < 1
+  ) {
+    throw new BadRequestException('capacity must be a positive integer');
   }
   return capacity;
 }
 
-type ResourceChanges = Omit<UpdateResourceRequest, "id">;
+function requireTimeZone(body: ResourceBody): string {
+  if (typeof body.timeZone !== 'string' || !body.timeZone) {
+    throw new BadRequestException('timeZone must be a non-empty string');
+  }
+  return body.timeZone;
+}
+
+type ResourceChanges = Omit<UpdateResourceRequest, 'id' | 'organizationId'>;
 
 function isWeeklyHoursShape(value: unknown): value is WeeklyHours {
-  return typeof value === "object" && value !== null;
+  return typeof value === 'object' && value !== null;
 }
 
 function isStringList(value: unknown): value is Array<string> {
-  return Array.isArray(value) && value.every((item) => typeof item === "string");
+  return (
+    Array.isArray(value) && value.every((item) => typeof item === 'string')
+  );
 }
 
-/**
- * A PATCH may change any of name, capacity, weekly hours and days off.
- * Hours are only shape-checked here; the scheduling service validates them.
- */
 function resourceChanges(body: ResourceBody): ResourceChanges {
   const changes: ResourceChanges = {};
   if (body.name !== undefined) changes.name = requireName(body);
   if (body.capacity !== undefined) changes.capacity = requireCapacity(body);
+  if (body.timeZone !== undefined) changes.timeZone = requireTimeZone(body);
   if (body.weekly !== undefined) {
     if (!isWeeklyHoursShape(body.weekly)) {
-      throw new BadRequestException("weekly must be an object");
+      throw new BadRequestException('weekly must be an object');
     }
     changes.weekly = body.weekly;
   }
   if (body.daysOff !== undefined) {
     if (!isStringList(body.daysOff)) {
-      throw new BadRequestException("daysOff must be a list of strings");
+      throw new BadRequestException('daysOff must be a list of strings');
     }
     changes.daysOff = body.daysOff;
   }
   if (Object.keys(changes).length === 0) {
-    throw new BadRequestException("Nothing to update");
+    throw new BadRequestException('Nothing to update');
   }
   return changes;
 }
 
-@Controller("resources")
-@UseGuards(AuthGuard)
+@Controller('resources')
+@UseGuards(AuthGuard, TenantGuard)
 export class ResourcesController {
   constructor(
     @Inject(SchedulingClient) private readonly scheduling: SchedulingClient,
   ) {}
 
   @Get()
-  list(): Promise<Array<Resource>> {
-    return this.scheduling.listResources();
+  list(@CurrentTenant() tenant: Membership): Promise<Array<Resource>> {
+    return this.scheduling.listResources({
+      organizationId: tenant.organization.id,
+    });
   }
 
   @Post()
-  create(@Body() body: ResourceBody): Promise<Resource> {
+  create(
+    @CurrentTenant() tenant: Membership,
+    @Body() body: ResourceBody,
+  ): Promise<Resource> {
     return this.scheduling.createResource({
+      organizationId: tenant.organization.id,
       name: requireName(body),
+      timeZone: requireTimeZone(body),
       ...(body.capacity !== undefined && { capacity: requireCapacity(body) }),
     });
   }
 
-  @Patch(":id")
+  @Patch(':id')
   update(
-    @Param("id", new ParseUUIDPipe()) id: string,
+    @CurrentTenant() tenant: Membership,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: ResourceBody,
   ): Promise<Resource> {
-    return this.scheduling.updateResource({ id, ...resourceChanges(body) });
+    return this.scheduling.updateResource({
+      organizationId: tenant.organization.id,
+      id,
+      ...resourceChanges(body),
+    });
   }
 
-  @Delete(":id")
-  remove(@Param("id", new ParseUUIDPipe()) id: string): Promise<Resource> {
-    return this.scheduling.deleteResource({ id });
+  @Delete(':id')
+  remove(
+    @CurrentTenant() tenant: Membership,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ): Promise<Resource> {
+    return this.scheduling.deleteResource({
+      organizationId: tenant.organization.id,
+      id,
+    });
   }
 }

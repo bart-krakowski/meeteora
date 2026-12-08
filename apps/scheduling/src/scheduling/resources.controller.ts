@@ -1,13 +1,14 @@
-import { Controller, Inject } from "@nestjs/common";
-import { MessagePattern, Payload } from "@nestjs/microservices";
+import { Controller, Inject } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
 import {
   type CreateResourceRequest,
   type Resource,
   type ResourceIdRequest,
   SchedulingPatterns,
+  type TenantScoped,
   type UpdateResourceRequest,
-} from "@meeteora/contracts";
-import { ResourcesService } from "./resources.service";
+} from '@meeteora/contracts';
+import { ResourcesService } from './resources.service';
 
 @Controller()
 export class ResourcesController {
@@ -16,8 +17,8 @@ export class ResourcesController {
   ) {}
 
   @MessagePattern(SchedulingPatterns.listResources)
-  list(): Promise<Array<Resource>> {
-    return this.resources.list();
+  list(@Payload() request: TenantScoped): Promise<Array<Resource>> {
+    return this.resources.list(request);
   }
 
   @MessagePattern(SchedulingPatterns.createResource)

@@ -1,5 +1,5 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { RpcException } from "@nestjs/microservices";
+import { Inject, Injectable } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
 import {
   type Booking,
   type BookingIdRequest,
@@ -8,22 +8,15 @@ import {
   type ListBookingsRequest,
   type RescheduleBookingRequest,
   type RpcError,
-} from "@meeteora/contracts";
-import { and, asc, eq, gte, sql } from "drizzle-orm";
-import { DATABASE, type Database } from "../database/database";
-import {
-  bookings,
-  eventTypes,
-  organizations,
-  outbox,
-} from "@meeteora/db";
-import { parseInstant } from "./instant";
-import { BookingRulesService } from "./booking-rules.service";
-import { TIME_ZONE } from "./schedule";
-import { SlotsService } from "./slots.service";
+} from '@meeteora/contracts';
+import { and, asc, eq, gte, sql } from 'drizzle-orm';
+import { DATABASE, type Database } from '../database/database';
+import { bookings, eventTypes, outbox } from '@meeteora/db';
+import { parseInstant } from './instant';
+import { BookingRulesService } from './booking-rules.service';
+import { SlotsService } from './slots.service';
+import { resourceTimeZone } from './resource-time-zone';
 
-const DEFAULT_ORGANIZATION_SLUG = "default";
-const BOOKING_LOCK_KEY = "bookings";
 const LIST_LIMIT = 200;
 const MINUTE_MS = 60_000;
 
@@ -31,14 +24,12 @@ function rpcError(status: number, message: string): RpcException {
   return new RpcException({ status, message } satisfies RpcError);
 }
 
-const instantFormat = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: TIME_ZONE,
-});
-
-function formatInstant(instant: Date): string {
-  return instantFormat.format(instant);
+function formatInstant(instant: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone,
+  }).format(instant);
 }
 
 function formatNotice(minutes: number): string {
@@ -51,11 +42,21 @@ function toBooking(row: typeof bookings.$inferSelect): Booking {
     status: row.status,
     attendee: { name: row.attendeeName, email: row.attendeeEmail },
     id: row.id,
+    organizationId: row.organizationId,
     ruleId: row.ruleId,
     resourceId: row.resourceId,
     startAt: row.startAt.toISOString(),
     endAt: row.endAt.toISOString(),
   };
+}
+
+async function lockOrganization(
+  tx: Pick<Database, 'execute'>,
+  organizationId: string,
+): Promise<void> {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtext(${`bookings:${organizationId}`}))`,
+  );
 }
 
 @Injectable()
@@ -70,6 +71,7 @@ export class BookingsService {
   ) {}
 
   async create({
+    organizationId,
     ruleId,
     start,
     attendee,
@@ -77,30 +79,27 @@ export class BookingsService {
     const startAt = parseInstant(start);
 
     const row = await this.db.transaction(async (tx) => {
-      await tx.execute(
-        sql`select pg_advisory_xact_lock(hashtext(${BOOKING_LOCK_KEY}))`,
-      );
+      await lockOrganization(tx, organizationId);
 
       const [rule] = await tx
         .select({ id: eventTypes.id })
         .from(eventTypes)
-        .where(eq(eventTypes.id, ruleId));
+        .where(
+          and(
+            eq(eventTypes.id, ruleId),
+            eq(eventTypes.organizationId, organizationId),
+          ),
+        );
       if (!rule) throw rpcError(404, `Unknown rule: ${ruleId}`);
 
-      const slot = await this.slots.find(ruleId, startAt, tx);
+      const slot = await this.slots.find(organizationId, ruleId, startAt, tx);
       const resourceId = slot?.availableResourceIds[0];
-      if (!slot || !resourceId) throw rpcError(409, "Slot is not available");
-
-      const [organization] = await tx
-        .select({ id: organizations.id })
-        .from(organizations)
-        .where(eq(organizations.slug, DEFAULT_ORGANIZATION_SLUG));
-      if (!organization) throw rpcError(500, "Default organization is missing");
+      if (!slot || !resourceId) throw rpcError(409, 'Slot is not available');
 
       const [inserted] = await tx
         .insert(bookings)
         .values({
-          organizationId: organization.id,
+          organizationId,
           ruleId,
           resourceId,
           attendeeName: attendee.name,
@@ -116,42 +115,59 @@ export class BookingsService {
     return toBooking(row);
   }
 
-  /** Same rules as booking: the new start must be an open slot for its host. */
-  async reschedule({ id, start }: RescheduleBookingRequest): Promise<Booking> {
+  async reschedule({
+    organizationId,
+    id,
+    start,
+  }: RescheduleBookingRequest): Promise<Booking> {
     const startAt = parseInstant(start);
 
     const row = await this.db.transaction(async (tx) => {
-      await tx.execute(
-        sql`select pg_advisory_xact_lock(hashtext(${BOOKING_LOCK_KEY}))`,
-      );
+      await lockOrganization(tx, organizationId);
 
       const [booking] = await tx
         .select()
         .from(bookings)
-        .where(eq(bookings.id, id));
+        .where(
+          and(eq(bookings.id, id), eq(bookings.organizationId, organizationId)),
+        );
       if (!booking) throw rpcError(404, `Unknown booking: ${id}`);
-      if (booking.status !== "confirmed") {
-        throw rpcError(409, "Only confirmed bookings can be moved");
+      if (booking.status !== 'confirmed') {
+        throw rpcError(409, 'Only confirmed bookings can be moved');
       }
       if (booking.startAt.getTime() === startAt.getTime()) return booking;
-      const { minNoticeMinutes } = await this.bookingRules.settings(tx);
+      const { minNoticeMinutes } = await this.bookingRules.settings(
+        organizationId,
+        tx,
+      );
       const earliest = Date.now() + minNoticeMinutes * MINUTE_MS;
       if (startAt.getTime() < earliest) {
+        const timeZone = await resourceTimeZone(
+          tx,
+          organizationId,
+          booking.resourceId,
+        );
         throw rpcError(
           409,
-          `Too soon: bookings need ${formatNotice(minNoticeMinutes)} notice. Earliest: ${formatInstant(new Date(earliest))}`,
+          `Too soon: bookings need ${formatNotice(minNoticeMinutes)} notice. Earliest: ${formatInstant(new Date(earliest), timeZone)}`,
         );
       }
 
-      const slot = await this.slots.find(booking.ruleId, startAt, tx, id);
+      const slot = await this.slots.find(
+        organizationId,
+        booking.ruleId,
+        startAt,
+        tx,
+        id,
+      );
       if (!slot) {
         throw rpcError(
           409,
-          "That time isn't an open slot for this event type (check working hours and the slot grid)",
+          "That time isn't an open slot for this event type (check the host's hours and the slot grid)",
         );
       }
       if (!slot.availableResourceIds.includes(booking.resourceId)) {
-        throw rpcError(409, "The host is already fully booked at that time");
+        throw rpcError(409, 'The host is already fully booked at that time');
       }
 
       const [updated] = await tx
@@ -169,31 +185,47 @@ export class BookingsService {
     return toBooking(row);
   }
 
-  async list({ from }: ListBookingsRequest): Promise<Array<Booking>> {
+  async list({
+    organizationId,
+    from,
+  }: ListBookingsRequest): Promise<Array<Booking>> {
     const rows = await this.db
       .select()
       .from(bookings)
-      .where(gte(bookings.startAt, parseInstant(from)))
+      .where(
+        and(
+          eq(bookings.organizationId, organizationId),
+          gte(bookings.startAt, parseInstant(from)),
+        ),
+      )
       .orderBy(asc(bookings.startAt))
       .limit(LIST_LIMIT);
     return rows.map(toBooking);
   }
 
-  async get({ id }: BookingIdRequest): Promise<Booking> {
+  async get({ organizationId, id }: BookingIdRequest): Promise<Booking> {
     const [row] = await this.db
       .select()
       .from(bookings)
-      .where(eq(bookings.id, id));
+      .where(
+        and(eq(bookings.id, id), eq(bookings.organizationId, organizationId)),
+      );
     if (!row) throw rpcError(404, `Unknown booking: ${id}`);
     return toBooking(row);
   }
 
-  async cancel({ id }: BookingIdRequest): Promise<Booking> {
+  async cancel({ organizationId, id }: BookingIdRequest): Promise<Booking> {
     const row = await this.db.transaction(async (tx) => {
       const [cancelled] = await tx
         .update(bookings)
-        .set({ status: "cancelled", cancelledAt: new Date() })
-        .where(and(eq(bookings.id, id), eq(bookings.status, "confirmed")))
+        .set({ status: 'cancelled', cancelledAt: new Date() })
+        .where(
+          and(
+            eq(bookings.id, id),
+            eq(bookings.organizationId, organizationId),
+            eq(bookings.status, 'confirmed'),
+          ),
+        )
         .returning();
       if (cancelled) {
         await this.queueEvent(
@@ -204,14 +236,12 @@ export class BookingsService {
       }
       return cancelled;
     });
-    if (!row) return this.get({ id });
+    if (!row) return this.get({ organizationId, id });
     return toBooking(row);
   }
 
-  // Events are written to the outbox in the same transaction as the state
-  // change; OutboxRelay publishes them asynchronously (at-least-once).
   private async queueEvent(
-    db: Pick<Database, "insert">,
+    db: Pick<Database, 'insert'>,
     topic: string,
     payload: Booking,
   ): Promise<void> {

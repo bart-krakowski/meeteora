@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-} from "@meeteora/ui/components/avatar";
+} from '@meeteora/ui/components/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,24 +13,24 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@meeteora/ui/components/dropdown-menu";
+} from '@meeteora/ui/components/dropdown-menu';
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@meeteora/ui/components/sidebar";
-import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth/client";
-import { BadgeCheckIcon, BellIcon, ChevronsUpDownIcon, LogOutIcon } from "@meeteora/ui/components/icons";
+} from '@meeteora/ui/components/sidebar';
+import { useRouter } from 'next/navigation';
+import { authClient } from '@/lib/auth/client';
+import { ChevronsUpDownIcon, LogOutIcon } from '@meeteora/ui/components/icons';
 
 function initials(name: string): string {
   return name
-    .split(" ")
+    .split(' ')
     .map((part) => part[0])
     .filter(Boolean)
     .slice(0, 2)
-    .join("")
+    .join('')
     .toUpperCase();
 }
 
@@ -48,7 +48,7 @@ export function NavUser({
 
   async function signOut() {
     await authClient.signOut();
-    router.replace("/sign-in");
+    router.replace('/sign-in');
     router.refresh();
   }
 
@@ -80,7 +80,7 @@ export function NavUser({
           </DropdownMenuTrigger>
           <DropdownMenuContent
             className="min-w-56"
-            side={isMobile ? "bottom" : "right"}
+            side={isMobile ? 'bottom' : 'right'}
             align="end"
             sideOffset={4}
           >
@@ -103,17 +103,6 @@ export function NavUser({
                   </div>
                 </div>
               </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <BadgeCheckIcon />
-                Account
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <BellIcon />
-                Notifications
-              </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={signOut}>

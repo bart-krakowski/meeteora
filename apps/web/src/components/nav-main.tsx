@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   SidebarGroup,
@@ -6,10 +6,10 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@meeteora/ui/components/sidebar";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { navItems } from "@/components/nav-items";
+} from '@meeteora/ui/components/sidebar';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { navItems } from '@/components/nav-items';
 
 export function NavMain() {
   const pathname = usePathname();

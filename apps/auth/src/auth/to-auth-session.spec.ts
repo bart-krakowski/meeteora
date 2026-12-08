@@ -17,8 +17,18 @@ describe('toAuthSession', () => {
     });
 
     expect(result).toEqual({
-      user: { id: 'u1', name: 'Ada', email: 'ada@example.com', emailVerified: false, image: null },
-      session: { id: 's1', userId: 'u1', expiresAt: '2026-12-01T00:00:00.000Z' },
+      user: {
+        id: 'u1',
+        name: 'Ada',
+        email: 'ada@example.com',
+        emailVerified: false,
+        image: null,
+      },
+      session: {
+        id: 's1',
+        userId: 'u1',
+        expiresAt: '2026-12-01T00:00:00.000Z',
+      },
     });
     expect(JSON.stringify(result)).not.toContain('secret-token');
   });

@@ -8,7 +8,6 @@ import { type Auth, AUTH } from './auth/auth';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  // Better Auth reads raw request bodies; Nest's JSON parser would consume them first.
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false,
   });

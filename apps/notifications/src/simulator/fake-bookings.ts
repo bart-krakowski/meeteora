@@ -16,11 +16,15 @@ function pick<T>(items: Array<T>): T {
   return items[Math.floor(Math.random() * items.length)];
 }
 
-export function fakeBooking(now: Date = new Date()): Booking {
+export function fakeBooking(
+  organizationId: string,
+  now: Date = new Date(),
+): Booking {
   const nextSlot = Math.ceil(now.getTime() / SLOT_MS) * SLOT_MS;
   const start = nextSlot + Math.floor(Math.random() * HORIZON_SLOTS) * SLOT_MS;
   return {
     id: randomUUID(),
+    organizationId,
     ruleId: 'intro-call',
     resourceId: 'host-1',
     startAt: new Date(start).toISOString(),

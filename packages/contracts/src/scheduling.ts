@@ -1,60 +1,64 @@
-import type { GenerateSlotsResult } from "@tanstack/time";
+import type { GenerateSlotsResult } from '@tanstack/time';
 
 export const SchedulingPatterns = {
-  health: "scheduling.health",
-  listSlots: "slots.list",
-  createBooking: "bookings.create",
-  listBookings: "bookings.list",
-  getBooking: "bookings.get",
-  cancelBooking: "bookings.cancel",
-  rescheduleBooking: "bookings.reschedule",
-  listEventTypes: "event-types.list",
-  createEventType: "event-types.create",
-  deleteEventType: "event-types.delete",
-  listResources: "resources.list",
-  createResource: "resources.create",
-  updateResource: "resources.update",
-  deleteResource: "resources.delete",
-  getBookingRules: "booking-rules.get",
-  updateBookingRules: "booking-rules.update",
+  health: 'scheduling.health',
+  listSlots: 'slots.list',
+  createBooking: 'bookings.create',
+  listBookings: 'bookings.list',
+  getBooking: 'bookings.get',
+  cancelBooking: 'bookings.cancel',
+  rescheduleBooking: 'bookings.reschedule',
+  listEventTypes: 'event-types.list',
+  createEventType: 'event-types.create',
+  deleteEventType: 'event-types.delete',
+  listResources: 'resources.list',
+  createResource: 'resources.create',
+  updateResource: 'resources.update',
+  deleteResource: 'resources.delete',
+  getBookingRules: 'booking-rules.get',
+  updateBookingRules: 'booking-rules.update',
 } as const;
 
-export interface ListSlotsRequest {
+export interface TenantScoped {
+  organizationId: string;
+}
+
+export interface ListSlotsRequest extends TenantScoped {
   from: string;
   to: string;
 }
 
-export type ListSlotsResponse = GenerateSlotsResult;
+export type ListSlotsResponse = Omit<GenerateSlotsResult, 'requiredRange'>;
 
 export interface Attendee {
   name: string;
   email: string;
 }
 
-export interface CreateBookingRequest {
+export interface CreateBookingRequest extends TenantScoped {
   ruleId: string;
   start: string;
   attendee: Attendee;
 }
 
-export interface ListBookingsRequest {
+export interface ListBookingsRequest extends TenantScoped {
   from: string;
 }
 
-export interface BookingIdRequest {
+export interface BookingIdRequest extends TenantScoped {
   id: string;
 }
 
-/** Moves a confirmed booking to a new start, keeping its event type and host. */
-export interface RescheduleBookingRequest {
+export interface RescheduleBookingRequest extends TenantScoped {
   id: string;
   start: string;
 }
 
-export type BookingStatus = "confirmed" | "cancelled";
+export type BookingStatus = 'confirmed' | 'cancelled';
 
 export interface Booking {
   id: string;
+  organizationId: string;
   ruleId: string;
   resourceId: string;
   startAt: string;
@@ -70,90 +74,79 @@ export interface EventType {
   durationMinutes: number;
 }
 
-export interface CreateEventTypeRequest {
+export interface CreateEventTypeRequest extends TenantScoped {
   name: string;
   slug?: string;
   durationMinutes: number;
 }
 
-export interface EventTypeIdRequest {
+export interface EventTypeIdRequest extends TenantScoped {
   id: string;
 }
 
-/** Who or what a booking is held by, e.g. a host. Bookings store its id as `resourceId`. */
 export interface Resource extends ResourceHours {
   id: string;
   name: string;
-  /** How many bookings may overlap on this resource at once (at least 1). */
   capacity: number;
+  timeZone: string;
 }
 
-export interface CreateResourceRequest {
+export interface CreateResourceRequest extends TenantScoped {
   name: string;
-  /** Defaults to 1. */
   capacity?: number;
+  timeZone: string;
 }
 
-/** Changes only the fields that are given. */
-export interface UpdateResourceRequest extends Partial<ResourceHours> {
+export interface UpdateResourceRequest
+  extends TenantScoped, Partial<ResourceHours> {
   id: string;
   name?: string;
   capacity?: number;
+  timeZone?: string;
 }
 
-export interface ResourceIdRequest {
+export interface ResourceIdRequest extends TenantScoped {
   id: string;
 }
 
 export const WEEKDAYS = [
-  "monday",
-  "tuesday",
-  "wednesday",
-  "thursday",
-  "friday",
-  "saturday",
-  "sunday",
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+  'sunday',
 ] as const;
 
 export type Weekday = (typeof WEEKDAYS)[number];
 
-/** Wall-clock "HH:MM" in the organization's time zone; `end` may be "24:00". */
 export interface TimeRange {
   start: string;
   end: string;
 }
 
-/** Open hours per weekday; an empty list means closed that day. */
 export type WeeklyHours = Record<Weekday, Array<TimeRange>>;
 
-/** When one resource can be booked, read in the organization's time zone. */
 export interface ResourceHours {
   weekly: WeeklyHours;
-  /** Whole days closed, as "YYYY-MM-DD". */
   daysOff: Array<string>;
 }
 
-/** Rules every slot follows, shared by all resources and event types. */
 export interface BookingRulesSettings {
-  /** Minutes between slot starts; null means "every event length". */
   slotStepMinutes: number | null;
-  /** How far ahead of now a booking must start. */
   minNoticeMinutes: number;
-  /** Gap kept free after each booking. */
   bufferAfterMinutes: number;
-  /** How many days ahead slots are offered. */
   maxHorizonDays: number;
 }
 
-export interface BookingRules extends BookingRulesSettings {
-  /** IANA zone resource hours and days off are read in. */
-  timeZone: string;
-}
+export type BookingRules = BookingRulesSettings;
 
-export type UpdateBookingRulesRequest = BookingRulesSettings;
+export interface UpdateBookingRulesRequest
+  extends TenantScoped, BookingRulesSettings {}
 
 export interface HealthResponse {
-  status: "ok";
+  status: 'ok';
 }
 
 export interface RpcError {

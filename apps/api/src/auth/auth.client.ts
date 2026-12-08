@@ -2,16 +2,16 @@ import {
   AuthPatterns,
   type GetSessionRequest,
   type GetSessionResponse,
-} from "@meeteora/contracts";
+} from '@meeteora/contracts';
 import {
   Inject,
   Injectable,
   ServiceUnavailableException,
-} from "@nestjs/common";
-import type { ClientProxy } from "@nestjs/microservices";
-import { firstValueFrom, timeout } from "rxjs";
+} from '@nestjs/common';
+import type { ClientProxy } from '@nestjs/microservices';
+import { firstValueFrom, timeout } from 'rxjs';
 
-export const AUTH_SERVICE = Symbol("AUTH_SERVICE");
+export const AUTH_SERVICE = Symbol('AUTH_SERVICE');
 
 const REQUEST_TIMEOUT_MS = 5000;
 
@@ -28,7 +28,7 @@ export class AuthClient {
           .pipe(timeout(REQUEST_TIMEOUT_MS)),
       );
     } catch (error) {
-      throw new ServiceUnavailableException("Auth service failed", {
+      throw new ServiceUnavailableException('Auth service failed', {
         cause: error,
       });
     }

@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import type { BookingRulesSettings } from "@meeteora/contracts";
-import { Button } from "@meeteora/ui/components/button";
+import type { BookingRulesSettings } from '@meeteora/contracts';
+import { Button } from '@meeteora/ui/components/button';
 import {
   Dialog,
   DialogClose,
@@ -11,35 +11,35 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@meeteora/ui/components/dialog";
+} from '@meeteora/ui/components/dialog';
 import {
   Field,
   FieldDescription,
   FieldGroup,
   FieldLabel,
-} from "@meeteora/ui/components/field";
-import { Input } from "@meeteora/ui/components/input";
+} from '@meeteora/ui/components/field';
+import { Input } from '@meeteora/ui/components/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@meeteora/ui/components/select";
-import { toast } from "@meeteora/ui/components/sonner";
+} from '@meeteora/ui/components/select';
+import { toast } from '@meeteora/ui/components/sonner';
 import {
   useMutation,
   useQueryClient,
   useSuspenseQuery,
-} from "@tanstack/react-query";
-import { useId, useState } from "react";
-import { useTRPC } from "@/trpc/provider";
+} from '@tanstack/react-query';
+import { useId, useState } from 'react';
+import { useTRPC } from '@/trpc/provider';
 
 const STEP_OPTIONS = [
-  { value: "event", label: "Every event length" },
-  { value: "15", label: "Every 15 min" },
-  { value: "30", label: "Every 30 min" },
-  { value: "60", label: "Every hour" },
+  { value: 'event', label: 'Every event length' },
+  { value: '15', label: 'Every 15 min' },
+  { value: '30', label: 'Every 30 min' },
+  { value: '60', label: 'Every hour' },
 ];
 
 const LIMITS = {
@@ -80,7 +80,7 @@ function NumberField({
           min={limits.min}
           max={limits.max}
           step={1}
-          value={Number.isNaN(value) ? "" : value}
+          value={Number.isNaN(value) ? '' : value}
           onChange={(event) => onChange(event.target.valueAsNumber)}
           aria-invalid={invalid}
           className="w-28 tabular-nums"
@@ -102,10 +102,14 @@ function settingsOf({
   bufferAfterMinutes,
   maxHorizonDays,
 }: BookingRulesSettings): BookingRulesSettings {
-  return { slotStepMinutes, minNoticeMinutes, bufferAfterMinutes, maxHorizonDays };
+  return {
+    slotStepMinutes,
+    minNoticeMinutes,
+    bufferAfterMinutes,
+    maxHorizonDays,
+  };
 }
 
-/** Slot rules shared by every resource and event type. */
 export function BookingRulesDialog() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -126,7 +130,7 @@ export function BookingRulesDialog() {
           queryKey: trpc.slots.list.queryKey(),
         });
         setOpen(false);
-        toast.success("Booking rules saved");
+        toast.success('Booking rules saved');
       },
       onError: (error) =>
         toast.error(error.message || "Couldn't save. Try again."),
@@ -147,7 +151,9 @@ export function BookingRulesDialog() {
         if (next) setDraft(settingsOf(saved));
       }}
     >
-      <DialogTrigger render={<Button variant="outline">Booking rules</Button>} />
+      <DialogTrigger
+        render={<Button variant="outline">Booking rules</Button>}
+      />
       <DialogContent className="sm:max-w-2xl">
         <form
           className="flex flex-col gap-6"
@@ -170,14 +176,14 @@ export function BookingRulesDialog() {
                 items={STEP_OPTIONS}
                 value={
                   draft.slotStepMinutes === null
-                    ? "event"
+                    ? 'event'
                     : String(draft.slotStepMinutes)
                 }
                 onValueChange={(value) =>
                   setDraft((prev) => ({
                     ...prev,
                     slotStepMinutes:
-                      value === "event" || value === null
+                      value === 'event' || value === null
                         ? null
                         : Number(value),
                   }))
@@ -239,7 +245,7 @@ export function BookingRulesDialog() {
               type="submit"
               disabled={!isDirty || !isValid || save.isPending}
             >
-              {save.isPending ? "Saving…" : "Save rules"}
+              {save.isPending ? 'Saving…' : 'Save rules'}
             </Button>
           </DialogFooter>
         </form>

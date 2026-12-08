@@ -1,3 +1,4 @@
+import { dash } from "@better-auth/infra";
 import { authSchema, type Database } from "@meeteora/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -5,13 +6,13 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 export interface AuthOptions {
   db: Database;
   secret: string;
-  /** Public origin users reach auth on: the web app, which proxies `/api/auth/*` here. */
   baseURL: string;
   trustedOrigins: Array<string>;
-  /** OAuth apps; a provider is enabled only when its credentials are set. */
+
   social?: {
     google?: OAuthCredentials;
   };
+  onUserCreated?: (user: { id: string; name: string }) => Promise<void>;
 }
 
 export interface OAuthCredentials {
@@ -25,12 +26,14 @@ export function createAuth({
   baseURL,
   trustedOrigins,
   social = {},
+  onUserCreated,
 }: AuthOptions) {
   return betterAuth({
     appName: "Meeteora",
     secret,
     baseURL,
     basePath: "/api/auth",
+    plugins: [dash()],
     trustedOrigins,
     database: drizzleAdapter(db, {
       provider: "pg",
@@ -44,8 +47,16 @@ export function createAuth({
       enabled: true,
       minPasswordLength: 8,
     },
+    databaseHooks: {
+      user: {
+        create: {
+          after: async (user) => {
+            await onUserCreated?.({ id: user.id, name: user.name });
+          },
+        },
+      },
+    },
     session: {
-      // Short-lived signed cookie lets most session reads skip the database.
       cookieCache: { enabled: true, maxAge: 5 * 60 },
     },
     advanced: {

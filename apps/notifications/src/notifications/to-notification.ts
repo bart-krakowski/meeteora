@@ -16,7 +16,6 @@ export function toNotification(
   now: Date = new Date(),
 ): AppNotification {
   return {
-    // A booking can move many times; key each move by its new start.
     id:
       kind === 'booking.rescheduled'
         ? `${kind}:${booking.id}:${booking.startAt}`

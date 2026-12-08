@@ -1,9 +1,9 @@
-import Image from "next/image";
-import loginBackground from "@/app/(auth)/assets/bg-login.jpg";
-import { Logo } from "@/components/logo";
-import Link from "next/link";
+import Image from 'next/image';
+import loginBackground from '@/app/(auth)/assets/bg-login.jpg';
+import { Logo } from '@/components/logo';
+import Link from 'next/link';
 
-const GUESTS = ["Hana Sato", "Jonas Berg", "Amira Haddad"];
+const GUESTS = ['Hana Sato', 'Jonas Berg', 'Amira Haddad'];
 
 export function AuthShowcase() {
   return (

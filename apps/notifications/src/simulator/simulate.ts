@@ -11,7 +11,21 @@ const INTERVAL_MS = Number(process.env.SIMULATE_INTERVAL_MS ?? 3000);
 const CANCEL_RATIO = Number(process.env.SIMULATE_CANCEL_RATIO ?? 0.3);
 const RABBITMQ_URL = process.env.RABBITMQ_URL;
 
+const ORGANIZATION_ID = process.env.SIMULATE_ORGANIZATION_ID;
+
 if (!RABBITMQ_URL) throw new Error('RABBITMQ_URL is not set');
+if (!ORGANIZATION_ID) {
+  throw new Error(
+    'SIMULATE_ORGANIZATION_ID is not set (the organization whose members should see the fake events)',
+  );
+}
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+if (!UUID.test(ORGANIZATION_ID)) {
+  throw new Error(
+    `SIMULATE_ORGANIZATION_ID must be an organization UUID, got "${ORGANIZATION_ID}"`,
+  );
+}
+const organizationId: string = ORGANIZATION_ID;
 
 const client = new ClientRMQ({
   urls: [RABBITMQ_URL],
@@ -38,7 +52,7 @@ async function tick(): Promise<void> {
     await emit(Events.bookingCancelled, cancelled(booking));
     return;
   }
-  const booking = fakeBooking();
+  const booking = fakeBooking(organizationId);
   confirmed.push(booking);
   await emit(Events.bookingCreated, booking);
 }

@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
 import {
   calculateGhostPreviewStyle,
   calculateSegmentResizePreview,
   formatEventTimeRange,
   useCalendar,
-} from "@tanstack/react-time";
+} from '@tanstack/react-time';
 import {
   calendarFeatures,
   dayEventLayoutFeature,
@@ -16,20 +16,19 @@ import {
   historyFeature,
   resourceAvailabilityFeature,
   workingTimeFeature,
-} from "@tanstack/time";
+} from '@tanstack/time';
 import {
   DragDropProvider,
   PointerSensor,
   useDraggable,
   useDroppable,
-} from "@dnd-kit/react";
-import { Feedback } from "@dnd-kit/dom";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useForm } from "@tanstack/react-form";
-import * as z from "zod";
-import { useInfiniteScroll } from "@/lib/useInfiniteScroll";
+} from '@dnd-kit/react';
+import { Feedback } from '@dnd-kit/dom';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useForm } from '@tanstack/react-form';
+import * as z from 'zod';
+import { useInfiniteScroll } from '@/lib/useInfiniteScroll';
 import type {
-  DateParts,
   Day,
   Event,
   EventDateTimeInput,
@@ -42,13 +41,13 @@ import type {
   ResizeError,
   Resource,
   WorkingCalendar,
-} from "@tanstack/time";
+} from '@tanstack/time';
 import type {
   DragEndEvent,
   DragMoveEvent,
   DragStartEvent,
-} from "@dnd-kit/react";
-import { Button } from "@meeteora/ui/components/button";
+} from '@dnd-kit/react';
+import { Button } from '@meeteora/ui/components/button';
 import {
   Dialog,
   DialogContent,
@@ -56,25 +55,25 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@meeteora/ui/components/dialog";
-import { toast } from "@meeteora/ui/components/sonner";
-import { Input } from "@meeteora/ui/components/input";
+} from '@meeteora/ui/components/dialog';
+import { toast } from '@meeteora/ui/components/sonner';
+import { Input } from '@meeteora/ui/components/input';
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@meeteora/ui/components/field";
-import { Badge } from "@meeteora/ui/components/badge";
+} from '@meeteora/ui/components/field';
+import { Badge } from '@meeteora/ui/components/badge';
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
-} from "@meeteora/ui/components/context-menu";
-import { ScrollArea } from "@meeteora/ui/components/scroll-area";
-import { formatDateTime, formatTime, TIME_ZONE } from "@/lib/format";
+} from '@meeteora/ui/components/context-menu';
+import { ScrollArea } from '@meeteora/ui/components/scroll-area';
+import { formatDateTime, formatTime } from '@/lib/format';
 
 const features = calendarFeatures([
   historyFeature,
@@ -89,8 +88,8 @@ const features = calendarFeatures([
 
 function formatDateToISO(date: Date): string {
   const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
 
@@ -110,10 +109,10 @@ function isoDaySpan(start: string, end: string): number {
 function clampIsoRange(
   range: { start: string; end: string },
   maxDays: number,
-  keep: "start" | "end",
+  keep: 'start' | 'end',
 ): { start: string; end: string } {
   if (isoDaySpan(range.start, range.end) <= maxDays) return range;
-  return keep === "end"
+  return keep === 'end'
     ? { start: shiftIsoDate(range.end, -(maxDays - 1)), end: range.end }
     : { start: range.start, end: shiftIsoDate(range.start, maxDays - 1) };
 }
@@ -125,25 +124,25 @@ interface ScrollAnchor {
 
 function captureScrollAnchor(
   container: HTMLElement | null,
-  axis: "x" | "y",
+  axis: 'x' | 'y',
 ): ScrollAnchor | null {
   if (!container) return null;
   const bounds = container.getBoundingClientRect();
-  const edge = axis === "y" ? bounds.top : bounds.left;
-  const cells = container.querySelectorAll<HTMLElement>("[data-day-date]");
+  const edge = axis === 'y' ? bounds.top : bounds.left;
+  const cells = container.querySelectorAll<HTMLElement>('[data-day-date]');
   for (const cell of cells) {
     const rect = cell.getBoundingClientRect();
-    if ((axis === "y" ? rect.bottom : rect.right) <= edge) continue;
+    if ((axis === 'y' ? rect.bottom : rect.right) <= edge) continue;
     const isoDate = cell.dataset.dayDate;
     if (!isoDate) continue;
-    return { isoDate, offset: (axis === "y" ? rect.top : rect.left) - edge };
+    return { isoDate, offset: (axis === 'y' ? rect.top : rect.left) - edge };
   }
   return null;
 }
 
 function restoreScrollAnchor(
   container: HTMLElement,
-  axis: "x" | "y",
+  axis: 'x' | 'y',
   anchor: ScrollAnchor,
 ): boolean {
   const cell = container.querySelector<HTMLElement>(
@@ -153,17 +152,17 @@ function restoreScrollAnchor(
   const bounds = container.getBoundingClientRect();
   const rect = cell.getBoundingClientRect();
   const delta =
-    axis === "y"
+    axis === 'y'
       ? rect.top - bounds.top - anchor.offset
       : rect.left - bounds.left - anchor.offset;
   if (Math.abs(delta) < 0.5) return false;
-  if (axis === "y") container.scrollTop += delta;
+  if (axis === 'y') container.scrollTop += delta;
   else container.scrollLeft += delta;
   return true;
 }
 
 function getResourceId(resource: Resource | string): string {
-  return typeof resource === "string" ? resource : resource.id;
+  return typeof resource === 'string' ? resource : resource.id;
 }
 
 type EventDragData = {
@@ -178,13 +177,13 @@ type EventDragData = {
 type DayDropData = { isoDate: string };
 
 const isRecord = (data: unknown): data is Record<string, unknown> =>
-  typeof data === "object" && data !== null;
+  typeof data === 'object' && data !== null;
 
 const isEventDragData = (data: unknown): data is EventDragData =>
-  isRecord(data) && "event" in data && typeof data.originalStart === "string";
+  isRecord(data) && 'event' in data && typeof data.originalStart === 'string';
 
 const isDayDropData = (data: unknown): data is DayDropData =>
-  isRecord(data) && typeof data.isoDate === "string";
+  isRecord(data) && typeof data.isoDate === 'string';
 
 function dropDay(data: unknown): string | undefined {
   return isDayDropData(data) ? data.isoDate : undefined;
@@ -194,13 +193,12 @@ type Point = { x: number; y: number };
 
 type ScrollSnapshot = Array<{ element: Element; top: number }>;
 
-/** Every vertically scrollable ancestor (plus the page), with its scrollTop now. */
 function snapshotScroll(from: Element | null | undefined): ScrollSnapshot {
   const snapshot: ScrollSnapshot = [];
   for (let el = from?.parentElement; el; el = el.parentElement) {
     if (el.scrollHeight > el.clientHeight) {
       const { overflowY } = getComputedStyle(el);
-      if (overflowY === "auto" || overflowY === "scroll") {
+      if (overflowY === 'auto' || overflowY === 'scroll') {
         snapshot.push({ element: el, top: el.scrollTop });
       }
     }
@@ -210,19 +208,16 @@ function snapshotScroll(from: Element | null | undefined): ScrollSnapshot {
   return snapshot;
 }
 
-/** How far the content scrolled since the snapshot (autoscroll during drag). */
 function scrolledSince(snapshot: ScrollSnapshot): number {
-  return snapshot.reduce((sum, { element, top }) => sum + element.scrollTop - top, 0);
+  return snapshot.reduce(
+    (sum, { element, top }) => sum + element.scrollTop - top,
+    0,
+  );
 }
 
-/**
- * The day column under the pointer, by geometry. A DOM hit test doesn't work:
- * the dragged chip stays a DOM child of its origin column, so hit-test
- * ancestry (and dnd-kit's own target) keeps reporting the origin day.
- */
 function dayAtPoint({ x, y }: Point): string | undefined {
   for (const column of document.querySelectorAll<HTMLElement>(
-    "[data-day-drop]",
+    '[data-day-drop]',
   )) {
     const rect = column.getBoundingClientRect();
     if (x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom) {
@@ -238,7 +233,7 @@ function eventDragSource(data: unknown): EventDragData | undefined {
 
 type DragTimePreview = { eventId: string; start: string; end: string };
 
-const DRAG_GROUP_ATTRIBUTE = "data-drag-group";
+const DRAG_GROUP_ATTRIBUTE = 'data-drag-group';
 
 function dragGroupSiblings(eventId: string): Array<HTMLElement> {
   return Array.from(
@@ -252,7 +247,7 @@ const eventDragSensors = [
   PointerSensor.configure({
     preventActivation: (event) =>
       event.target instanceof Element &&
-      event.target.closest("[data-resize-handle]") !== null,
+      event.target.closest('[data-resize-handle]') !== null,
   }),
 ];
 
@@ -286,7 +281,7 @@ function DayDropZone({
   columnRef,
   children,
   ...rest
-}: React.ComponentProps<"div"> & {
+}: React.ComponentProps<'div'> & {
   isoDate: string;
   columnRef?: (element: HTMLElement | null) => void;
 }) {
@@ -302,7 +297,7 @@ function DayDropZone({
         columnRef?.(element);
       }}
       data-day-drop=""
-      className={`${className ?? ""} ${isDropTarget ? "ring-1 ring-inset ring-neutral-500" : ""}`}
+      className={`${className ?? ''} ${isDropTarget ? 'ring-1 ring-inset ring-neutral-500' : ''}`}
       {...rest}
     >
       {children}
@@ -330,26 +325,26 @@ const focusStrategy: LayoutStrategyFn = (info) => {
 };
 
 const overlapModes = {
-  columns: "columns",
-  expand: "expand",
-  cascade: "cascade",
+  columns: 'columns',
+  expand: 'expand',
+  cascade: 'cascade',
   focus: focusStrategy,
 } satisfies Record<string, OverlapStrategy | LayoutStrategyFn>;
 
 type OverlapMode = keyof typeof overlapModes;
 
 const OVERLAP_MODE_ORDER: ReadonlyArray<OverlapMode> = [
-  "columns",
-  "expand",
-  "cascade",
-  "focus",
+  'columns',
+  'expand',
+  'cascade',
+  'focus',
 ];
 
 const overlapModeLabels: Record<OverlapMode, string> = {
-  columns: "Side by side",
-  expand: "Expand",
-  cascade: "Cascade",
-  focus: "Focus first",
+  columns: 'Side by side',
+  expand: 'Expand',
+  cascade: 'Cascade',
+  focus: 'Focus first',
 };
 
 type DemoCalendar = ReturnType<
@@ -357,12 +352,12 @@ type DemoCalendar = ReturnType<
 >;
 
 function weekAlignedRange(
-  calendar: Pick<DemoCalendar, "getDaysInRange" | "groupDaysBy">,
+  calendar: Pick<DemoCalendar, 'getDaysInRange' | 'groupDaysBy'>,
   range: { start: string; end: string },
 ): { start: string; end: string } {
   const weeks = calendar.groupDaysBy({
     days: calendar.getDaysInRange(range.start, range.end),
-    unit: "week",
+    unit: 'week',
     fillMissingDays: true,
   });
   const firstWeek = weeks[0];
@@ -373,52 +368,17 @@ function weekAlignedRange(
   };
 }
 
-type OverlayCalendar = {
-  id: string;
-  label: string;
-  locale: string;
-  render: (parts: DateParts) => string;
-};
-
-const overlayCalendars: Array<OverlayCalendar> = [];
-
-function OverlayDayParts({
-  calendar,
-  isoDate,
-  calendarIds,
-}: {
-  calendar: DemoCalendar;
-  isoDate: string;
-  calendarIds: Array<string>;
-}) {
-  return overlayCalendars
-    .filter((system) => calendarIds.includes(system.id))
-    .map((system) => (
-      <span
-        key={system.id}
-        className="block text-xs font-normal text-neutral-500/80"
-      >
-        {system.render(
-          calendar.getDateParts(isoDate, {
-            calendar: system.id,
-            locale: system.locale,
-          }),
-        )}
-      </span>
-    ));
-}
-
 const workingCalendars: Array<WorkingCalendar> = [
   {
-    id: "office",
-    label: "Office week",
+    id: 'office',
+    label: 'Office week',
     intervals: [
       {
         isWorking: true,
         recurrent: {
           weekdays: [1, 2, 3, 4, 5],
-          startTime: "00:00",
-          endTime: "24:00",
+          startTime: '00:00',
+          endTime: '24:00',
         },
       },
     ],
@@ -444,21 +404,29 @@ function toResource({ id, name, capacity }: CalendarResource): Resource {
   return { id, label: name, capacity: [capacity] };
 }
 
-const wallClockFormat = new Intl.DateTimeFormat("en-CA", {
-  timeZone: TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hourCycle: "h23",
-});
+const wallClockFormats = new Map<string, Intl.DateTimeFormat>();
 
-/** Instant -> naive wall-clock string in TIME_ZONE; calendar runs on naive times. */
-function toWallClock(iso: string): string {
+function wallClockFormat(timeZone: string): Intl.DateTimeFormat {
+  let format = wallClockFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    });
+    wallClockFormats.set(timeZone, format);
+  }
+  return format;
+}
+
+function toWallClock(iso: string, timeZone: string): string {
   const parts = Object.fromEntries(
-    wallClockFormat
+    wallClockFormat(timeZone)
       .formatToParts(new Date(iso))
       .map((part) => [part.type, part.value]),
   );
@@ -469,35 +437,53 @@ function formatNotice(minutes: number): string {
   return minutes % 60 === 0 ? `${minutes / 60}h` : `${minutes} min`;
 }
 
-/** Naive wall-clock string in TIME_ZONE -> ISO instant (DST-safe). */
-function fromWallClock(wallClock: string): string {
+function fromWallClock(wallClock: string, timeZone: string): string {
   const target = Date.parse(`${wallClock}Z`);
   let epoch = target;
   for (let pass = 0; pass < 2; pass++) {
-    const seen = Date.parse(`${toWallClock(new Date(epoch).toISOString())}Z`);
+    const seen = Date.parse(
+      `${toWallClock(new Date(epoch).toISOString(), timeZone)}Z`,
+    );
     epoch -= seen - target;
   }
   return new Date(epoch).toISOString();
 }
 
-function formatWallClockRange(start: string, end: string): string {
-  const startIso = fromWallClock(start);
-  return `${formatDateTime(startIso)}–${formatTime(fromWallClock(end))}`;
+function existsInTimeZone(wallClock: string, timeZone: string): boolean {
+  const roundTripped = toWallClock(
+    fromWallClock(wallClock, timeZone),
+    timeZone,
+  );
+  return Date.parse(`${roundTripped}Z`) === Date.parse(`${wallClock}Z`);
+}
+
+function todayIn(timeZone: string): string {
+  return toWallClock(new Date().toISOString(), timeZone).slice(0, 10);
+}
+
+function formatWallClockRange(
+  start: string,
+  end: string,
+  timeZone: string,
+): string {
+  const startIso = fromWallClock(start, timeZone);
+  return `${formatDateTime(startIso, timeZone)}–${formatTime(fromWallClock(end, timeZone), timeZone)}`;
 }
 
 function toCalendarEvent(
   booking: CalendarBooking,
   resourceById: ReadonlyMap<string, Resource>,
+  timeZone: string,
 ): DemoEvent {
   const resource = resourceById.get(booking.resourceId);
   return {
     id: booking.id,
     title: booking.title,
-    start: toWallClock(booking.startAt),
-    end: toWallClock(booking.endAt),
+    start: toWallClock(booking.startAt, timeZone),
+    end: toWallClock(booking.endAt, timeZone),
     resources: resource ? [resource] : [],
     consumption: [1],
-    categoryId: booking.status === "confirmed" ? "confirmed" : "cancelled",
+    categoryId: booking.status === 'confirmed' ? 'confirmed' : 'cancelled',
   };
 }
 
@@ -510,18 +496,18 @@ interface EventCategory {
 
 const eventCategories: Array<EventCategory> = [
   {
-    id: "confirmed",
-    label: "Confirmed",
-    swatch: "#a3a3a3",
+    id: 'confirmed',
+    label: 'Confirmed',
+    swatch: '#a3a3a3',
     eventClass:
-      "bg-neutral-800/80 border-neutral-600/60 hover:bg-neutral-700/90",
+      'bg-neutral-800/80 border-neutral-600/60 hover:bg-neutral-700/90',
   },
   {
-    id: "cancelled",
-    label: "Cancelled",
-    swatch: "#525252",
+    id: 'cancelled',
+    label: 'Cancelled',
+    swatch: '#525252',
     eventClass:
-      "bg-neutral-900/60 border-neutral-800/60 text-neutral-500 line-through hover:bg-neutral-900/80",
+      'bg-neutral-900/60 border-neutral-800/60 text-neutral-500 line-through hover:bg-neutral-900/80',
   },
 ];
 
@@ -530,7 +516,7 @@ const categoryById = new Map(
 );
 
 const FALLBACK_EVENT_CLASS =
-  "bg-neutral-800 border-neutral-700 hover:bg-neutral-700";
+  'bg-neutral-800 border-neutral-700 hover:bg-neutral-700';
 
 function eventClassOf(event: DemoEvent): string {
   return categoryById.get(event.categoryId)?.eventClass ?? FALLBACK_EVENT_CLASS;
@@ -549,37 +535,37 @@ interface EventFormData {
   categoryId: string;
   resourceId: string;
   consumption: number;
-  recurrenceFrequency: RecurrenceFrequency | "none";
+  recurrenceFrequency: RecurrenceFrequency | 'none';
   recurrenceUntil: string;
   recurrenceEditScope: RecurrenceEditScope;
   allDay: boolean;
 }
 
 const emptyFormData: EventFormData = {
-  title: "",
+  title: '',
   startDate: formatDateToISO(new Date()),
-  startTime: "09:00",
+  startTime: '09:00',
   endDate: formatDateToISO(new Date()),
-  endTime: "10:00",
-  categoryId: eventCategories[0]?.id ?? "",
-  resourceId: "",
+  endTime: '10:00',
+  categoryId: eventCategories[0]?.id ?? '',
+  resourceId: '',
   consumption: 1,
-  recurrenceFrequency: "none",
-  recurrenceUntil: "",
-  recurrenceEditScope: "this",
+  recurrenceFrequency: 'none',
+  recurrenceUntil: '',
+  recurrenceEditScope: 'this',
   allDay: false,
 };
 
 const eventFormSchema = z.object({
-  title: z.string().min(1, "Title is required."),
-  startDate: z.string().min(1, "Start date is required."),
+  title: z.string().min(1, 'Title is required.'),
+  startDate: z.string().min(1, 'Start date is required.'),
   startTime: z.string(),
-  endDate: z.string().min(1, "End date is required."),
+  endDate: z.string().min(1, 'End date is required.'),
   endTime: z.string(),
-  categoryId: z.string().min(1, "Pick a calendar."),
-  resourceId: z.string().min(1, "Pick a resource."),
-  consumption: z.number().min(1, "Consumption must be at least 1."),
-  recurrenceFrequency: z.custom<RecurrenceFrequency | "none">(),
+  categoryId: z.string().min(1, 'Pick a calendar.'),
+  resourceId: z.string().min(1, 'Pick a resource.'),
+  consumption: z.number().min(1, 'Consumption must be at least 1.'),
+  recurrenceFrequency: z.custom<RecurrenceFrequency | 'none'>(),
   recurrenceUntil: z.string(),
   recurrenceEditScope: z.custom<RecurrenceEditScope>(),
   allDay: z.boolean(),
@@ -601,13 +587,13 @@ function EventModal({
   onSave: (data: EventFormData) => Promise<void>;
   onDelete?: (data: EventFormData) => void;
   initialData: EventFormData;
-  mode: "add" | "edit";
+  mode: 'add' | 'edit';
   isRecurring?: boolean;
   isSaving?: boolean;
   resources: Array<Resource>;
 }) {
   const form = useForm({
-    formId: "event-modal",
+    formId: 'event-modal',
     defaultValues: initialData,
     validators: { onSubmit: eventFormSchema },
     onSubmit: async () => {
@@ -625,23 +611,23 @@ function EventModal({
   }, [initialData]);
 
   const recurrencyOptions: Array<{
-    value: RecurrenceFrequency | "none";
+    value: RecurrenceFrequency | 'none';
     label: string;
   }> = [
-    { value: "none", label: "Does not repeat" },
-    { value: "daily", label: "Daily" },
-    { value: "weekly", label: "Weekly" },
-    { value: "monthly", label: "Monthly" },
-    { value: "yearly", label: "Yearly" },
+    { value: 'none', label: 'Does not repeat' },
+    { value: 'daily', label: 'Daily' },
+    { value: 'weekly', label: 'Weekly' },
+    { value: 'monthly', label: 'Monthly' },
+    { value: 'yearly', label: 'Yearly' },
   ];
 
   const recurrenceEditScopeOptions: Array<{
     value: RecurrenceEditScope;
     label: string;
   }> = [
-    { value: "this", label: "This event only" },
-    { value: "thisAndFollowing", label: "This and following events" },
-    { value: "all", label: "All events in series" },
+    { value: 'this', label: 'This event only' },
+    { value: 'thisAndFollowing', label: 'This and following events' },
+    { value: 'all', label: 'All events in series' },
   ];
 
   return (
@@ -649,7 +635,7 @@ function EventModal({
       <DialogContent className="sm:max-w-md bg-card border-border">
         <DialogHeader>
           <DialogTitle>
-            {mode === "add" ? "Add Event" : "Edit Event"}
+            {mode === 'add' ? 'Add Event' : 'Edit Event'}
           </DialogTitle>
         </DialogHeader>
         <form
@@ -888,7 +874,7 @@ function EventModal({
               />
             </div>
 
-            {mode === "edit" && isRecurring && (
+            {mode === 'edit' && isRecurring && (
               <form.Field
                 name="recurrenceEditScope"
                 children={(field) => (
@@ -949,7 +935,7 @@ function EventModal({
               )}
             />
 
-            {form.state.values.recurrenceFrequency !== "none" && (
+            {form.state.values.recurrenceFrequency !== 'none' && (
               <form.Field
                 name="recurrenceUntil"
                 children={(field) => (
@@ -971,7 +957,7 @@ function EventModal({
 
             <div className="flex justify-between pt-4">
               <div>
-                {mode === "edit" && onDelete && (
+                {mode === 'edit' && onDelete && (
                   <Button
                     type="button"
                     variant="destructive"
@@ -983,14 +969,14 @@ function EventModal({
                     Delete
                     {isRecurring
                       ? ` ${
-                          form.state.values.recurrenceEditScope === "this"
-                            ? "this event"
+                          form.state.values.recurrenceEditScope === 'this'
+                            ? 'this event'
                             : form.state.values.recurrenceEditScope ===
-                                "thisAndFollowing"
-                              ? "this and following"
-                              : "series"
+                                'thisAndFollowing'
+                              ? 'this and following'
+                              : 'series'
                         }`
-                      : ""}
+                      : ''}
                   </Button>
                 )}
               </div>
@@ -999,7 +985,7 @@ function EventModal({
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isSaving}>
-                  {isSaving ? "Saving…" : mode === "add" ? "Add" : "Save"}
+                  {isSaving ? 'Saving…' : mode === 'add' ? 'Add' : 'Save'}
                 </Button>
               </div>
             </div>
@@ -1011,7 +997,7 @@ function EventModal({
 }
 
 interface ResizeHandleProps {
-  edge: "top" | "bottom";
+  edge: 'top' | 'bottom';
   onMouseDown: (e: React.MouseEvent) => void;
 }
 
@@ -1020,19 +1006,19 @@ function ResizeHandle({ edge, onMouseDown }: ResizeHandleProps) {
     <div
       data-resize-handle
       className={`absolute left-0 right-0 h-3 cursor-ns-resize z-30 bg-transparent hover:bg-neutral-500/30 pointer-events-auto ${
-        edge === "top"
-          ? "top-0 [@container_event_(height<24px)]:-top-3"
-          : "bottom-0 [@container_event_(height<24px)]:-bottom-3"
+        edge === 'top'
+          ? 'top-0 [@container_event_(height<24px)]:-top-3'
+          : 'bottom-0 [@container_event_(height<24px)]:-bottom-3'
       }`}
       onMouseDown={onMouseDown}
       onClick={(e) => {
         e.stopPropagation();
       }}
-      style={{ touchAction: "none" }}
+      style={{ touchAction: 'none' }}
     >
       <div
         className={`absolute left-1/2 -translate-x-1/2 w-8 h-1 bg-neutral-400 rounded opacity-0 group-hover:opacity-100 transition-opacity ${
-          edge === "top" ? "top-1" : "bottom-1"
+          edge === 'top' ? 'top-1' : 'bottom-1'
         }`}
       />
     </div>
@@ -1050,7 +1036,6 @@ function ScheduleView({
   periodDayCount,
   overlapMode,
   dragPreview,
-  overlayCalendarIds,
 }: {
   calendar: DemoCalendar;
   days: Array<Day<Resource, DemoEvent>>;
@@ -1062,7 +1047,6 @@ function ScheduleView({
   periodDayCount: number;
   overlapMode: OverlapMode;
   dragPreview: DragTimePreview | null;
-  overlayCalendarIds: Array<string>;
 }) {
   const timeSlots = calendar.getTimeSlots();
   const {
@@ -1083,7 +1067,7 @@ function ScheduleView({
       <div className="border-b border-neutral-800 bg-neutral-950 px-4 py-3">
         <div className="flex gap-6 flex-wrap">
           {resources.map((resource, idx) => {
-            const colors = ["#0049af75", "#00af3475"];
+            const colors = ['#0049af75', '#00af3475'];
             const color = colors[idx % colors.length];
             return (
               <div key={resource.id} className="flex items-center gap-2">
@@ -1149,14 +1133,9 @@ function ScheduleView({
                   >
                     <div className="h-12 border-b border-neutral-800 bg-neutral-950 px-3 py-1 text-center">
                       <div className="text-sm font-semibold text-neutral-200">
-                        {dayParts.weekdayShort} - {dayParts.dayOfMonth}{" "}
+                        {dayParts.weekdayShort} - {dayParts.dayOfMonth}{' '}
                         {dayParts.monthShort}
                       </div>
-                      <OverlayDayParts
-                        calendar={calendar}
-                        isoDate={dayDate}
-                        calendarIds={overlayCalendarIds}
-                      />
                     </div>
                     <div
                       className="border-b border-neutral-800 bg-neutral-950/60 px-1 py-1 flex flex-col gap-1 overflow-hidden"
@@ -1171,7 +1150,7 @@ function ScheduleView({
                             data={{
                               event,
                               dayDate,
-                              granularity: "day",
+                              granularity: 'day',
                               originalStart: segment.originalStart,
                               originalEnd: segment.originalEnd,
                               occurrenceStart: event._occurrenceOriginalStart,
@@ -1183,8 +1162,8 @@ function ScheduleView({
                                 data-drag-group={event.id}
                                 className={`group flex items-center gap-1 cursor-grab active:cursor-grabbing text-white rounded px-2 text-[11px] font-medium border ${eventClassOf(
                                   event,
-                                )} ${drag.isDragging ? "shadow-xl ring-1 ring-neutral-400" : ""}`}
-                                style={{ height: 20, lineHeight: "20px" }}
+                                )} ${drag.isDragging ? 'shadow-xl ring-1 ring-neutral-400' : ''}`}
+                                style={{ height: 20, lineHeight: '20px' }}
                                 title={event.title}
                                 onClick={() => onEventClick(event)}
                               >
@@ -1200,7 +1179,7 @@ function ScheduleView({
                         const resourceRanges = getUnavailableRanges(dayDate, {
                           resourceIds: [resource.id],
                         });
-                        const colors = ["#0049af75", "#00af3475"];
+                        const colors = ['#0049af75', '#00af3475'];
                         const color = colors[resourceIdx % colors.length];
 
                         return resourceRanges.map((range, rangeIdx) => (
@@ -1295,7 +1274,7 @@ function ScheduleView({
                             data={{
                               event,
                               dayDate,
-                              granularity: "time",
+                              granularity: 'time',
                               originalStart,
                               originalEnd,
                               occurrenceStart: event._occurrenceOriginalStart,
@@ -1311,16 +1290,16 @@ function ScheduleView({
                                     event,
                                   )} ${
                                     isActivelyResized
-                                      ? "ring-2 ring-neutral-500 z-20"
-                                      : "cursor-grab active:cursor-grabbing"
-                                  } ${drag.isDragging ? "shadow-xl ring-1 ring-neutral-400" : ""}`}
+                                      ? 'ring-2 ring-neutral-500 z-20'
+                                      : 'cursor-grab active:cursor-grabbing'
+                                  } ${drag.isDragging ? 'shadow-xl ring-1 ring-neutral-400' : ''}`}
                                   style={stackedStyle}
                                   onClick={(e: React.MouseEvent) => {
                                     if (
                                       !resizeState.isResizing &&
                                       !(
                                         e.target instanceof Element &&
-                                        e.target.closest("[data-resize-handle]")
+                                        e.target.closest('[data-resize-handle]')
                                       )
                                     ) {
                                       onEventClick(event);
@@ -1332,7 +1311,7 @@ function ScheduleView({
                                       edge="top"
                                       {...getResizeHandleProps(
                                         event.id,
-                                        "top",
+                                        'top',
                                         originalStart,
                                         originalEnd,
                                         {
@@ -1381,8 +1360,8 @@ function ScheduleView({
                                     <div
                                       className={`text-xs opacity-90 mt-0.5 leading-tight truncate ${
                                         dragTimes
-                                          ? "block"
-                                          : "hidden [@container_event_(height>=56px)]:block"
+                                          ? 'block'
+                                          : 'hidden [@container_event_(height>=56px)]:block'
                                       }`}
                                     >
                                       {timeRange.rangeFormatted}
@@ -1393,7 +1372,7 @@ function ScheduleView({
                                       edge="bottom"
                                       {...getResizeHandleProps(
                                         event.id,
-                                        "bottom",
+                                        'bottom',
                                         originalStart,
                                         originalEnd,
                                         {
@@ -1409,8 +1388,8 @@ function ScheduleView({
                                     onClick={() => onEventClick(event)}
                                   >
                                     {event.recurrence
-                                      ? "Edit this occurrence"
-                                      : "Edit event"}
+                                      ? 'Edit this occurrence'
+                                      : 'Edit event'}
                                   </ContextMenuItem>
                                   {event.recurrence && (
                                     <>
@@ -1418,7 +1397,7 @@ function ScheduleView({
                                         onClick={() =>
                                           onEventClick(
                                             event,
-                                            "thisAndFollowing",
+                                            'thisAndFollowing',
                                           )
                                         }
                                       >
@@ -1426,7 +1405,7 @@ function ScheduleView({
                                       </ContextMenuItem>
                                       <ContextMenuItem
                                         onClick={() =>
-                                          onEventClick(event, "all")
+                                          onEventClick(event, 'all')
                                         }
                                       >
                                         Edit series
@@ -1508,7 +1487,7 @@ function ScheduleView({
 
 function ResizeErrorToast({
   error,
-  title = "Cannot Resize Event",
+  title = 'Cannot Resize Event',
   onDismiss,
 }: {
   error: ResizeError;
@@ -1544,7 +1523,7 @@ function ResizeErrorToast({
                       {conflict.date}
                     </div>
                     <div className="text-neutral-300/60">
-                      {conflict.conflictRange.start} -{" "}
+                      {conflict.conflictRange.start} -{' '}
                       {conflict.conflictRange.end}
                     </div>
                     <div className="text-neutral-300/50 mt-0.5">
@@ -1575,7 +1554,7 @@ function ResizeErrorToast({
 function ScopeChoiceModal({
   event,
   isOpen,
-  title = "Edit recurring event",
+  title = 'Edit recurring event',
   onSelect,
   onClose,
 }: {
@@ -1593,14 +1572,14 @@ function ScopeChoiceModal({
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
         <div className="mt-2 text-sm text-neutral-400">
-          {event?.title ?? "Choose how to apply this recurring-event change."}
+          {event?.title ?? 'Choose how to apply this recurring-event change.'}
         </div>
         <div className="space-y-2 mt-4">
           <Button
             type="button"
             variant="outline"
             className="w-full justify-start"
-            onClick={() => onSelect("this")}
+            onClick={() => onSelect('this')}
           >
             This occurrence
           </Button>
@@ -1608,7 +1587,7 @@ function ScopeChoiceModal({
             type="button"
             variant="outline"
             className="w-full justify-start"
-            onClick={() => onSelect("thisAndFollowing")}
+            onClick={() => onSelect('thisAndFollowing')}
           >
             This and following
           </Button>
@@ -1616,7 +1595,7 @@ function ScopeChoiceModal({
             type="button"
             variant="outline"
             className="w-full justify-start"
-            onClick={() => onSelect("all")}
+            onClick={() => onSelect('all')}
           >
             All events
           </Button>
@@ -1637,11 +1616,13 @@ interface PendingMove {
 
 function ConfirmMoveDialog({
   move,
+  timeZone,
   isSaving,
   onConfirm,
   onCancel,
 }: {
   move: PendingMove | null;
+  timeZone: string;
   isSaving: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -1662,11 +1643,11 @@ function ConfirmMoveDialog({
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt className="text-muted-foreground">From</dt>
             <dd className="tabular-nums line-through decoration-muted-foreground/60">
-              {formatWallClockRange(move.fromStart, move.fromEnd)}
+              {formatWallClockRange(move.fromStart, move.fromEnd, timeZone)}
             </dd>
             <dt className="text-muted-foreground">To</dt>
             <dd className="font-medium tabular-nums">
-              {formatWallClockRange(move.toStart, move.toEnd)}
+              {formatWallClockRange(move.toStart, move.toEnd, timeZone)}
             </dd>
           </dl>
         )}
@@ -1685,7 +1666,7 @@ function ConfirmMoveDialog({
             onClick={onConfirm}
             autoFocus
           >
-            {isSaving ? "Moving…" : "Move booking"}
+            {isSaving ? 'Moving…' : 'Move booking'}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1696,10 +1677,9 @@ function ConfirmMoveDialog({
 export interface CalendarViewProps {
   resources: Array<CalendarResource>;
   bookings: Array<CalendarBooking>;
-  /** Persists a booking's new start (ISO instant). Rejects if the time is taken. */
   onMoveBooking: (id: string, start: string) => Promise<unknown>;
-  /** From booking rules; drops sooner than this are refused before asking the server. */
   minNoticeMinutes: number;
+  timeZone: string;
 }
 
 export function CalendarView({
@@ -1707,6 +1687,7 @@ export function CalendarView({
   bookings,
   onMoveBooking,
   minNoticeMinutes,
+  timeZone,
 }: CalendarViewProps) {
   const resources = useMemo(
     () => initialResources.map(toResource),
@@ -1717,26 +1698,30 @@ export function CalendarView({
     const resourceById = new Map(
       initialResources.map((resource) => [resource.id, toResource(resource)]),
     );
-    return bookings.map((booking) => toCalendarEvent(booking, resourceById));
-  }, [bookings, initialResources]);
+    return bookings.map((booking) =>
+      toCalendarEvent(booking, resourceById, timeZone),
+    );
+  }, [bookings, initialResources, timeZone]);
   const eventsRef = useRef(events);
   eventsRef.current = events;
   const minNoticeRef = useRef(minNoticeMinutes);
   minNoticeRef.current = minNoticeMinutes;
+  const timeZoneRef = useRef(timeZone);
+  timeZoneRef.current = timeZone;
 
   const [pendingMove, setPendingMove] = useState<PendingMove | null>(null);
   const [isMovingBooking, setIsMovingBooking] = useState(false);
 
   const [modalState, setModalState] = useState<{
     isOpen: boolean;
-    mode: "add" | "edit";
+    mode: 'add' | 'edit';
     eventId?: string;
     occurrenceStart?: string;
     isRecurring?: boolean;
     initialData: EventFormData;
   }>({
     isOpen: false,
-    mode: "add",
+    mode: 'add',
     initialData: emptyFormData,
   });
 
@@ -1758,21 +1743,20 @@ export function CalendarView({
     newStart: string;
     newEnd: string;
   } | null>(null);
-  const [overlapMode, setOverlapMode] = useState<OverlapMode>("columns");
-  const [overlayCalendarIds] = useState<Array<string>>(["chinese"]);
+  const [overlapMode, setOverlapMode] = useState<OverlapMode>('columns');
   const [visibleCategoryIds, setVisibleCategoryIds] = useState(
     () => new Set(eventCategories.map((category) => category.id)),
   );
 
   const calendar = useCalendar<typeof features, Resource, DemoEvent>({
     features,
-    viewMode: { value: 1, unit: "month" },
+    viewMode: { value: 1, unit: 'month' },
     events,
     resources,
     calendars: workingCalendars,
-    defaultCalendarId: "office",
-    timeZone: "UTC",
-    locale: "en-US",
+    defaultCalendarId: 'office',
+    timeZone: 'UTC',
+    locale: 'en-US',
     resize: {
       enabled: true,
       containerHeight: 1440,
@@ -1796,24 +1780,33 @@ export function CalendarView({
       enabled: true,
       containerHeight: 1440,
       constraints: { snapToMinutes: 15 },
-      // The calendar has already moved the event locally; confirm, then persist.
       onMoveEnd: (eventId, newStart, newEnd) => {
         const original = eventsRef.current.find((e) => e.id === eventId);
-        // Bookings are always built with wall-clock strings (toCalendarEvent).
         if (
           !original ||
-          typeof original.start !== "string" ||
-          typeof original.end !== "string"
+          typeof original.start !== 'string' ||
+          typeof original.end !== 'string'
         ) {
           return;
         }
-        // Mirror the server's min-notice rule so past drops never reach the dialog.
-        const minNotice = minNoticeRef.current;
-        const earliest = Date.now() + minNotice * 60_000;
-        if (Date.parse(fromWallClock(newStart)) < earliest) {
+        if (
+          !existsInTimeZone(newStart, timeZoneRef.current) ||
+          !existsInTimeZone(newEnd, timeZoneRef.current)
+        ) {
           revertToServer();
           toast.error(
-            `Too soon: bookings need ${formatNotice(minNotice)} notice from now. Earliest: ${formatDateTime(new Date(earliest).toISOString())}`,
+            "That time doesn't exist on this day because of a daylight saving change. Pick another time.",
+          );
+          return;
+        }
+        const minNotice = minNoticeRef.current;
+        const earliest = Date.now() + minNotice * 60_000;
+        if (
+          Date.parse(fromWallClock(newStart, timeZoneRef.current)) < earliest
+        ) {
+          revertToServer();
+          toast.error(
+            `Too soon: bookings need ${formatNotice(minNotice)} notice from now. Earliest: ${formatDateTime(new Date(earliest).toISOString(), timeZoneRef.current)}`,
           );
           return;
         }
@@ -1840,7 +1833,7 @@ export function CalendarView({
     },
   });
 
-  const dayNames = calendar.getDaysNames("short");
+  const dayNames = calendar.getDaysNames('short');
 
   const {
     setEventFilter,
@@ -1852,7 +1845,6 @@ export function CalendarView({
     setEvents(events);
   }, [setEvents, events]);
 
-  /** Drops local edits and shows the bookings as the server has them. */
   const revertToServer = () => setEvents(eventsRef.current);
 
   const cancelPendingMove = () => {
@@ -1864,8 +1856,11 @@ export function CalendarView({
     if (!pendingMove) return;
     setIsMovingBooking(true);
     try {
-      await onMoveBooking(pendingMove.eventId, fromWallClock(pendingMove.toStart));
-      toast.success("Booking moved");
+      await onMoveBooking(
+        pendingMove.eventId,
+        fromWallClock(pendingMove.toStart, timeZone),
+      );
+      toast.success('Booking moved');
     } catch (error) {
       revertToServer();
       toast.error(
@@ -1887,7 +1882,7 @@ export function CalendarView({
     const showsEveryCalendar =
       visibleCategoryIds.size === eventCategories.length;
     setEventFilter(
-      "category",
+      'category',
       showsEveryCalendar
         ? null
         : (event) => visibleCategoryIds.has(event.categoryId),
@@ -1903,9 +1898,9 @@ export function CalendarView({
   };
 
   const isScheduleView =
-    calendar.viewMode.unit === "week" || calendar.viewMode.unit === "day";
+    calendar.viewMode.unit === 'week' || calendar.viewMode.unit === 'day';
   const scheduleDays: Array<Day<Resource, DemoEvent>> = isScheduleView
-    ? calendar.viewMode.unit === "day"
+    ? calendar.viewMode.unit === 'day'
       ? calendar.days.filter((day) => {
           const currentDateStr = calendar.currentPeriod;
           return day.isoDate === currentDateStr;
@@ -1922,7 +1917,7 @@ export function CalendarView({
     });
   }
 
-  const navDirectionRef = useRef<"none" | "forward" | "backward">("none");
+  const navDirectionRef = useRef<'none' | 'forward' | 'backward'>('none');
   const prevPeriodRef = useRef(calendar.currentPeriod);
   const monthAnchorRef = useRef<ScrollAnchor | null>(null);
   const needsScrollResetRef = useRef(false);
@@ -1930,8 +1925,8 @@ export function CalendarView({
 
   const scheduleScrollRef = useRef<HTMLDivElement>(null);
   const scheduleBufferRef = useRef<{ start: string; end: string } | null>(null);
-  const scheduleNavDirectionRef = useRef<"none" | "forward" | "backward">(
-    "none",
+  const scheduleNavDirectionRef = useRef<'none' | 'forward' | 'backward'>(
+    'none',
   );
   const prevSchedulePeriodRef = useRef(calendar.currentPeriod);
   const scheduleAnchorRef = useRef<ScrollAnchor | null>(null);
@@ -1958,11 +1953,11 @@ export function CalendarView({
       rafRef.current = requestAnimationFrame(() => {
         rafRef.current = undefined;
         const viewportRect = el.getBoundingClientRect();
-        const cells = el.querySelectorAll<HTMLElement>("[data-day-date]");
+        const cells = el.querySelectorAll<HTMLElement>('[data-day-date]');
         const visibleHeightByMonth = new Map<string, number>();
 
         for (const cell of cells) {
-          const iso = cell.getAttribute("data-day-date");
+          const iso = cell.getAttribute('data-day-date');
           if (!iso) continue;
           const cellRect = cell.getBoundingClientRect();
           const visibleHeight =
@@ -1990,9 +1985,9 @@ export function CalendarView({
       });
     };
 
-    el.addEventListener("scroll", compute, { passive: true });
+    el.addEventListener('scroll', compute, { passive: true });
     compute();
-    return () => el.removeEventListener("scroll", compute);
+    return () => el.removeEventListener('scroll', compute);
   }, [bufferVersion]);
 
   useEffect(() => {
@@ -2001,13 +1996,13 @@ export function CalendarView({
     prevPeriodRef.current = calendar.currentPeriod;
 
     const direction = navDirectionRef.current;
-    navDirectionRef.current = "none";
+    navDirectionRef.current = 'none';
 
     if (calendar.days.length === 0) return;
     const newStart = calendar.days[0].isoDate;
     const newEnd = calendar.days[calendar.days.length - 1].isoDate;
 
-    if (direction === "none" || !monthBufferRef.current) {
+    if (direction === 'none' || !monthBufferRef.current) {
       monthBufferRef.current = weekAlignedRange(calendar, {
         start: newStart,
         end: newEnd,
@@ -2015,14 +2010,14 @@ export function CalendarView({
       needsScrollResetRef.current = true;
     } else {
       const previous = monthBufferRef.current;
-      monthAnchorRef.current = captureScrollAnchor(monthScrollRef.current, "y");
+      monthAnchorRef.current = captureScrollAnchor(monthScrollRef.current, 'y');
       monthBufferRef.current = clampIsoRange(
         weekAlignedRange(calendar, {
           start: newStart < previous.start ? newStart : previous.start,
           end: newEnd > previous.end ? newEnd : previous.end,
         }),
         MAX_BUFFERED_WEEKS * 7,
-        direction === "backward" ? "start" : "end",
+        direction === 'backward' ? 'start' : 'end',
       );
     }
 
@@ -2050,7 +2045,7 @@ export function CalendarView({
     const anchor = monthAnchorRef.current;
     if (!anchor) return;
     monthAnchorRef.current = null;
-    if (restoreScrollAnchor(el, "y", anchor)) markMonthScroll();
+    if (restoreScrollAnchor(el, 'y', anchor)) markMonthScroll();
   });
 
   if (prevViewModeUnitRef.current !== calendar.viewMode.unit) {
@@ -2077,7 +2072,7 @@ export function CalendarView({
     );
     return calendar.groupDaysBy({
       days,
-      unit: "week",
+      unit: 'week',
       fillMissingDays: true,
     });
   }, [
@@ -2093,13 +2088,13 @@ export function CalendarView({
     markProgrammaticScroll: markMonthScroll,
   } = useInfiniteScroll({
     root: monthScrollRef,
-    rootMargin: "120px 0px",
+    rootMargin: '120px 0px',
     cooldownMs: 1000,
     onReachStart: () => {
       const el = monthScrollRef.current;
       if (!el || el.scrollHeight <= el.clientHeight) return;
       if (!monthBufferRef.current || calendar.isPending) return;
-      navDirectionRef.current = "backward";
+      navDirectionRef.current = 'backward';
       calendar.goToSpecificPeriod(
         shiftIsoDate(monthBufferRef.current.start, -1),
       );
@@ -2108,7 +2103,7 @@ export function CalendarView({
       const el = monthScrollRef.current;
       if (!el || el.clientHeight === 0) return;
       if (!monthBufferRef.current || calendar.isPending) return;
-      navDirectionRef.current = "forward";
+      navDirectionRef.current = 'forward';
       calendar.goToSpecificPeriod(shiftIsoDate(monthBufferRef.current.end, 1));
     },
     disabled: isScheduleView,
@@ -2134,7 +2129,7 @@ export function CalendarView({
     prevSchedulePeriodRef.current = calendar.currentPeriod;
 
     let currentDays: typeof calendar.days;
-    if (calendar.viewMode.unit === "day") {
+    if (calendar.viewMode.unit === 'day') {
       const currentDateStr = calendar.currentPeriod;
       currentDays = calendar.days.filter(
         (day) => day.isoDate === currentDateStr,
@@ -2148,10 +2143,10 @@ export function CalendarView({
     const newEnd = currentDays[currentDays.length - 1].isoDate;
 
     const direction = scheduleNavDirectionRef.current;
-    scheduleNavDirectionRef.current = "none";
+    scheduleNavDirectionRef.current = 'none';
     const periodDays = currentDays.length;
 
-    if (direction === "none" || !scheduleBufferRef.current) {
+    if (direction === 'none' || !scheduleBufferRef.current) {
       scheduleBufferRef.current = {
         start: shiftIsoDate(newStart, -periodDays),
         end: shiftIsoDate(newEnd, periodDays),
@@ -2162,7 +2157,7 @@ export function CalendarView({
       const previous = scheduleBufferRef.current;
       scheduleAnchorRef.current = captureScrollAnchor(
         scheduleScrollRef.current,
-        "x",
+        'x',
       );
       scheduleBufferRef.current = clampIsoRange(
         {
@@ -2170,7 +2165,7 @@ export function CalendarView({
           end: newEnd > previous.end ? newEnd : previous.end,
         },
         periodDays * MAX_BUFFERED_SCHEDULE_PERIODS,
-        direction === "backward" ? "start" : "end",
+        direction === 'backward' ? 'start' : 'end',
       );
     }
 
@@ -2197,7 +2192,7 @@ export function CalendarView({
     const anchor = scheduleAnchorRef.current;
     if (!anchor) return;
     scheduleAnchorRef.current = null;
-    if (restoreScrollAnchor(el, "x", anchor)) markScheduleScroll();
+    if (restoreScrollAnchor(el, 'x', anchor)) markScheduleScroll();
   });
 
   const bufferedScheduleDays = useMemo(() => {
@@ -2231,7 +2226,7 @@ export function CalendarView({
   ]);
 
   const periodDayCount =
-    calendar.viewMode.unit === "day" ? 1 : scheduleDays.length || 7;
+    calendar.viewMode.unit === 'day' ? 1 : scheduleDays.length || 7;
 
   const {
     startSentinelRef: scheduleLeftRef,
@@ -2239,13 +2234,13 @@ export function CalendarView({
     markProgrammaticScroll: markScheduleScroll,
   } = useInfiniteScroll({
     root: scheduleScrollRef,
-    rootMargin: "0px 50%",
+    rootMargin: '0px 50%',
     cooldownMs: 300,
     onReachStart: () => {
       const el = scheduleScrollRef.current;
       if (!el || el.scrollWidth <= el.clientWidth) return;
       if (!scheduleBufferRef.current || calendar.isPending) return;
-      scheduleNavDirectionRef.current = "backward";
+      scheduleNavDirectionRef.current = 'backward';
       calendar.goToSpecificPeriod(
         shiftIsoDate(scheduleBufferRef.current.start, -1),
       );
@@ -2254,7 +2249,7 @@ export function CalendarView({
       const el = scheduleScrollRef.current;
       if (!el || el.clientWidth === 0) return;
       if (!scheduleBufferRef.current || calendar.isPending) return;
-      scheduleNavDirectionRef.current = "forward";
+      scheduleNavDirectionRef.current = 'forward';
       calendar.goToSpecificPeriod(
         shiftIsoDate(scheduleBufferRef.current.end, 1),
       );
@@ -2263,21 +2258,21 @@ export function CalendarView({
   });
 
   const goToPreviousPeriod = () => {
-    navDirectionRef.current = "none";
-    scheduleNavDirectionRef.current = "none";
+    navDirectionRef.current = 'none';
+    scheduleNavDirectionRef.current = 'none';
     calendar.goToPreviousPeriod();
   };
 
   const goToNextPeriod = () => {
-    navDirectionRef.current = "none";
-    scheduleNavDirectionRef.current = "none";
+    navDirectionRef.current = 'none';
+    scheduleNavDirectionRef.current = 'none';
     calendar.goToNextPeriod();
   };
 
   const goToToday = () => {
-    navDirectionRef.current = "none";
-    scheduleNavDirectionRef.current = "none";
-    calendar.goToCurrentPeriod();
+    navDirectionRef.current = 'none';
+    scheduleNavDirectionRef.current = 'none';
+    calendar.goToSpecificPeriod(todayIn(timeZone));
 
     monthBufferRef.current = null;
     scheduleBufferRef.current = null;
@@ -2290,10 +2285,10 @@ export function CalendarView({
   const openAddModal = () => {
     setModalState({
       isOpen: true,
-      mode: "add",
+      mode: 'add',
       initialData: {
         ...emptyFormData,
-        resourceId: resources[0]?.id ?? "",
+        resourceId: resources[0]?.id ?? '',
       },
     });
   };
@@ -2308,7 +2303,7 @@ export function CalendarView({
 
   const openEditModal = (
     event: DemoEvent,
-    scope: RecurrenceEditScope = event.recurrence ? "this" : "all",
+    scope: RecurrenceEditScope = event.recurrence ? 'this' : 'all',
   ) => {
     const masterEvent = calendar.getMasterEvent(event);
     const segmentInfo = calendar.getEventSegmentInfo(event);
@@ -2317,11 +2312,11 @@ export function CalendarView({
     const rule = masterEvent.recurrence;
     const isRecurring = !!rule;
     const eventResource = event.resources?.[0] ?? masterEvent.resources?.[0];
-    const eventResourceId = eventResource ? getResourceId(eventResource) : "";
+    const eventResourceId = eventResource ? getResourceId(eventResource) : '';
 
     setModalState({
       isOpen: true,
-      mode: "edit",
+      mode: 'edit',
       eventId: isRecurring ? event.id : masterEvent.id,
       occurrenceStart: isRecurring
         ? (event._occurrenceOriginalStart ?? segmentInfo.originalStart)
@@ -2337,12 +2332,12 @@ export function CalendarView({
           event.categoryId ||
           masterEvent.categoryId ||
           eventCategories[0]?.id ||
-          "",
-        resourceId: eventResourceId || resources[0]?.id || "",
+          '',
+        resourceId: eventResourceId || resources[0]?.id || '',
         consumption:
           event.consumption?.[0] ?? masterEvent.consumption?.[0] ?? 1,
-        recurrenceFrequency: rule?.frequency ?? "none",
-        recurrenceUntil: rule?.until ?? "",
+        recurrenceFrequency: rule?.frequency ?? 'none',
+        recurrenceUntil: rule?.until ?? '',
         recurrenceEditScope: scope,
         allDay: !!event.allDay,
       },
@@ -2359,7 +2354,7 @@ export function CalendarView({
     setIsSaving(true);
     try {
       const recurrence: RecurrenceRule | undefined =
-        data.recurrenceFrequency !== "none"
+        data.recurrenceFrequency !== 'none'
           ? {
               frequency: data.recurrenceFrequency,
               ...(data.recurrenceUntil ? { until: data.recurrenceUntil } : {}),
@@ -2377,12 +2372,12 @@ export function CalendarView({
         data.allDay || !selectedResource ? [] : [selectedResource];
       const eventConsumption = data.allDay ? [] : [data.consumption];
 
-      const updates: Partial<Omit<DemoEvent, "id">> = {
+      const updates: Partial<Omit<DemoEvent, 'id'>> = {
         title: data.title,
         start,
         end,
         categoryId: data.categoryId,
-        ...(modalState.isRecurring && data.recurrenceEditScope === "this"
+        ...(modalState.isRecurring && data.recurrenceEditScope === 'this'
           ? {}
           : { recurrence }),
         resources: eventResources,
@@ -2391,7 +2386,7 @@ export function CalendarView({
       };
 
       const result =
-        modalState.mode === "edit" && modalState.eventId
+        modalState.mode === 'edit' && modalState.eventId
           ? modalState.isRecurring
             ? await calendar.editRecurringEvent(modalState.eventId, updates, {
                 scope: data.recurrenceEditScope,
@@ -2411,7 +2406,7 @@ export function CalendarView({
             });
       if (!result.success) {
         setResizeError(result.error);
-        throw new Error("Validation failed");
+        throw new Error('Validation failed');
       }
     } finally {
       setIsSaving(false);
@@ -2471,8 +2466,6 @@ export function CalendarView({
     const source = eventDragSource(e.operation.source?.data);
     if (!source) return;
 
-    // dragmove fires before dnd-kit updates operation.position/transform, so
-    // derive the pointer from the event itself rather than the snapshot.
     const { current, initial } = e.operation.position;
     const pointer: Point = e.to ?? {
       x: current.x + (e.by?.x ?? 0),
@@ -2480,11 +2473,10 @@ export function CalendarView({
     };
     const x = pointer.x - initial.x;
     const y = pointer.y - initial.y;
-    // The grid may autoscroll under the pointer; that distance counts too.
     const gridShift = y + scrolledSince(dragScrollRef.current);
     for (const element of dragGroupSiblings(source.event.id)) {
       element.style.translate = `${x}px ${y}px`;
-      element.style.zIndex = "40";
+      element.style.zIndex = '40';
     }
 
     calendar.updateEventMove({
@@ -2497,8 +2489,8 @@ export function CalendarView({
     const source = eventDragSource(e.operation.source?.data);
     if (source) {
       for (const element of dragGroupSiblings(source.event.id)) {
-        element.style.removeProperty("translate");
-        element.style.removeProperty("z-index");
+        element.style.removeProperty('translate');
+        element.style.removeProperty('z-index');
       }
     }
 
@@ -2507,7 +2499,6 @@ export function CalendarView({
       return;
     }
 
-    // Sync to the final pointer position before committing.
     const { current, initial } = e.operation.position;
     calendar.updateEventMove({
       dayDate: dayAtPoint(current) ?? dropDay(e.operation.target?.data),
@@ -2520,7 +2511,7 @@ export function CalendarView({
     <DragDropProvider
       plugins={(defaults) => [
         ...defaults,
-        Feedback.configure({ feedback: "clone" }),
+        Feedback.configure({ feedback: 'clone' }),
       ]}
       onDragStart={handleDragStart}
       onDragMove={handleDragMove}
@@ -2575,10 +2566,10 @@ export function CalendarView({
             <div className="ml-auto flex gap-2">
               <Button
                 onClick={() =>
-                  calendar.changeViewMode({ value: 1, unit: "month" })
+                  calendar.changeViewMode({ value: 1, unit: 'month' })
                 }
                 variant={
-                  calendar.viewMode.unit === "month" ? "secondary" : "outline"
+                  calendar.viewMode.unit === 'month' ? 'secondary' : 'outline'
                 }
                 size="sm"
               >
@@ -2586,10 +2577,10 @@ export function CalendarView({
               </Button>
               <Button
                 onClick={() =>
-                  calendar.changeViewMode({ value: 1, unit: "week" })
+                  calendar.changeViewMode({ value: 1, unit: 'week' })
                 }
                 variant={
-                  calendar.viewMode.unit === "week" ? "secondary" : "outline"
+                  calendar.viewMode.unit === 'week' ? 'secondary' : 'outline'
                 }
                 size="sm"
               >
@@ -2597,10 +2588,10 @@ export function CalendarView({
               </Button>
               <Button
                 onClick={() =>
-                  calendar.changeViewMode({ value: 1, unit: "day" })
+                  calendar.changeViewMode({ value: 1, unit: 'day' })
                 }
                 variant={
-                  calendar.viewMode.unit === "day" ? "secondary" : "outline"
+                  calendar.viewMode.unit === 'day' ? 'secondary' : 'outline'
                 }
                 size="sm"
               >
@@ -2619,15 +2610,15 @@ export function CalendarView({
                   <Button
                     key={mode}
                     onClick={() => setOverlapMode(mode)}
-                    variant={overlapMode === mode ? "secondary" : "outline"}
+                    variant={overlapMode === mode ? 'secondary' : 'outline'}
                     size="sm"
                   >
                     {overlapModeLabels[mode]}
                   </Button>
                 ))}
                 <span className="ml-2 text-xs text-neutral-500">
-                  {overlapMode === "focus"
-                    ? "Custom strategy: reads layout.concurrency / layout.depth"
+                  {overlapMode === 'focus'
+                    ? 'Custom strategy: reads layout.concurrency / layout.depth'
                     : `Built-in "${overlapModes[overlapMode] as string}" strategy`}
                 </span>
               </div>
@@ -2641,7 +2632,7 @@ export function CalendarView({
               </span>
               <span className="text-xs text-neutral-500">
                 {hiddenEventCount === 0
-                  ? "Showing every calendar"
+                  ? 'Showing every calendar'
                   : `${hiddenEventCount} of ${loadedEventCount} events filtered out`}
               </span>
               {hiddenEventCount > 0 && (
@@ -2669,8 +2660,8 @@ export function CalendarView({
                     onClick={() => toggleCategory(category.id)}
                     className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm transition-colors ${
                       isVisible
-                        ? "border-neutral-700 bg-black text-neutral-200"
-                        : "border-neutral-900 bg-neutral-950 text-neutral-600 line-through"
+                        ? 'border-neutral-700 bg-black text-neutral-200'
+                        : 'border-neutral-900 bg-neutral-950 text-neutral-600 line-through'
                     }`}
                   >
                     <span
@@ -2678,7 +2669,7 @@ export function CalendarView({
                       style={{
                         backgroundColor: isVisible
                           ? category.swatch
-                          : "transparent",
+                          : 'transparent',
                       }}
                     />
                     {category.label}
@@ -2692,16 +2683,6 @@ export function CalendarView({
             <div className="text-lg font-medium text-neutral-400">
               {calendar.formatPeriod(visibleMonth)}
             </div>
-            {overlayCalendars
-              .filter((system) => overlayCalendarIds.includes(system.id))
-              .map((system) => (
-                <div key={system.id} className="text-xs text-neutral-500/80">
-                  {calendar.formatPeriod(visibleMonth, {
-                    calendar: system.id,
-                    locale: system.locale,
-                  })}
-                </div>
-              ))}
           </div>
         </div>
 
@@ -2717,7 +2698,6 @@ export function CalendarView({
             periodDayCount={periodDayCount}
             overlapMode={overlapMode}
             dragPreview={dragPreview}
-            overlayCalendarIds={overlayCalendarIds}
           />
         ) : (
           <div className="border border-neutral-800 rounded-lg overflow-hidden bg-black">
@@ -2732,8 +2712,8 @@ export function CalendarView({
                   key={index}
                   className={`py-3 text-center font-semibold text-sm text-neutral-500 ${
                     index < dayNames.length - 1
-                      ? "border-r border-neutral-800"
-                      : ""
+                      ? 'border-r border-neutral-800'
+                      : ''
                   }`}
                 >
                   {dayName}
@@ -2767,8 +2747,8 @@ export function CalendarView({
                             key={`empty-${weekKey}-${dayIndex}`}
                             className={`min-h-[120px] bg-neutral-950/50 ${
                               dayIndex < dayNames.length - 1
-                                ? "border-r border-neutral-800"
-                                : ""
+                                ? 'border-r border-neutral-800'
+                                : ''
                             } border-b border-neutral-800`}
                           />
                         );
@@ -2784,31 +2764,26 @@ export function CalendarView({
                           data-day-date={day.isoDate}
                           className={`min-h-[120px] p-2 relative flex flex-col ${
                             dayIndex < dayNames.length - 1
-                              ? "border-r border-neutral-800"
-                              : ""
+                              ? 'border-r border-neutral-800'
+                              : ''
                           } border-b border-neutral-800 ${
                             isToday
-                              ? "bg-neutral-900"
+                              ? 'bg-neutral-900'
                               : isInCurrentPeriod
-                                ? "bg-black"
-                                : "bg-neutral-950/50"
+                                ? 'bg-black'
+                                : 'bg-neutral-950/50'
                           }`}
                         >
                           <div
                             className={`text-sm mb-1 shrink-0 ${
                               isToday
-                                ? "font-bold text-white"
+                                ? 'font-bold text-white'
                                 : isInCurrentPeriod
-                                  ? "font-medium text-neutral-200"
-                                  : "font-medium text-neutral-500"
+                                  ? 'font-medium text-neutral-200'
+                                  : 'font-medium text-neutral-500'
                             }`}
                           >
                             {day.dayOfMonth}
-                            <OverlayDayParts
-                              calendar={calendar}
-                              isoDate={day.isoDate}
-                              calendarIds={overlayCalendarIds}
-                            />
                           </div>
                           <div className="flex flex-col gap-1 flex-1 min-h-0">
                             {day.allDayEvents.map((event) => {
@@ -2821,7 +2796,7 @@ export function CalendarView({
                                   data={{
                                     event,
                                     dayDate: day.isoDate,
-                                    granularity: "day",
+                                    granularity: 'day',
                                     originalStart: segment.originalStart,
                                     originalEnd: segment.originalEnd,
                                     occurrenceStart:
@@ -2834,8 +2809,8 @@ export function CalendarView({
                                       data-drag-group={event.id}
                                       className={`group cursor-grab active:cursor-grabbing text-white border flex items-center gap-1.5 max-w-full shrink-0 w-full ${eventClassOf(event)} ${
                                         drag.isDragging
-                                          ? "shadow-xl ring-1 ring-neutral-400"
-                                          : ""
+                                          ? 'shadow-xl ring-1 ring-neutral-400'
+                                          : ''
                                       }`}
                                       title={event.title}
                                       onClick={() => handleEventClick(event)}
@@ -2858,7 +2833,7 @@ export function CalendarView({
                                   data={{
                                     event,
                                     dayDate: day.isoDate,
-                                    granularity: "day",
+                                    granularity: 'day',
                                     originalStart: segment.originalStart,
                                     originalEnd: segment.originalEnd,
                                     occurrenceStart:
@@ -2874,8 +2849,8 @@ export function CalendarView({
                                           variant="secondary"
                                           className={`group cursor-grab active:cursor-grabbing text-white border flex items-center gap-1.5 max-w-full shrink-0 w-full ${eventClassOf(event)} ${
                                             drag.isDragging
-                                              ? "shadow-xl ring-1 ring-neutral-400"
-                                              : ""
+                                              ? 'shadow-xl ring-1 ring-neutral-400'
+                                              : ''
                                           }`}
                                           title={event.title}
                                           onClick={() =>
@@ -2914,8 +2889,8 @@ export function CalendarView({
                                           onClick={() => openEditModal(event)}
                                         >
                                           {event.recurrence
-                                            ? "Edit this occurrence"
-                                            : "Edit event"}
+                                            ? 'Edit this occurrence'
+                                            : 'Edit event'}
                                         </ContextMenuItem>
                                         {event.recurrence && (
                                           <>
@@ -2923,7 +2898,7 @@ export function CalendarView({
                                               onClick={() =>
                                                 openEditModal(
                                                   event,
-                                                  "thisAndFollowing",
+                                                  'thisAndFollowing',
                                                 )
                                               }
                                             >
@@ -2931,7 +2906,7 @@ export function CalendarView({
                                             </ContextMenuItem>
                                             <ContextMenuItem
                                               onClick={() =>
-                                                openEditModal(event, "all")
+                                                openEditModal(event, 'all')
                                               }
                                             >
                                               Edit series
@@ -3025,7 +3000,7 @@ export function CalendarView({
           isOpen={modalState.isOpen}
           onClose={closeModal}
           onSave={handleSave}
-          onDelete={modalState.mode === "edit" ? handleDelete : undefined}
+          onDelete={modalState.mode === 'edit' ? handleDelete : undefined}
           initialData={modalState.initialData}
           mode={modalState.mode}
           isRecurring={modalState.isRecurring}
@@ -3056,6 +3031,7 @@ export function CalendarView({
 
         <ConfirmMoveDialog
           move={pendingMove}
+          timeZone={timeZone}
           isSaving={isMovingBooking}
           onConfirm={() => void confirmPendingMove()}
           onCancel={cancelPendingMove}

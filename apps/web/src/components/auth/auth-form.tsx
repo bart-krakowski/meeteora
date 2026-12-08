@@ -48,7 +48,6 @@ const credentialsSchema = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters.'),
 });
 
-/** Name is only collected on sign-up. */
 function authSchema(mode: Mode) {
   return credentialsSchema.superRefine((value, ctx) => {
     if (mode === 'sign-up' && !value.name.trim()) {
@@ -108,7 +107,7 @@ function PasswordInput({
   );
 }
 
-export function AuthForm({ mode }: { mode: Mode }) {
+export function AuthForm({ mode, next = '/' }: { mode: Mode; next?: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [socialPending, setSocialPending] = useState<SocialProvider | null>(
@@ -139,18 +138,20 @@ export function AuthForm({ mode }: { mode: Mode }) {
         setError(authError.message ?? 'Something went wrong. Try again.');
         return;
       }
-      router.replace('/');
+      router.replace(next);
       router.refresh();
     },
   });
 
   async function signInWith(provider: SocialProvider) {
+    const ownHref = mode === 'sign-up' ? '/sign-up' : '/sign-in';
     setSocialPending(provider);
     setError(null);
     const { error: authError } = await authClient.signIn.social({
       provider,
-      callbackURL: '/',
-      errorCallbackURL: mode === 'sign-up' ? '/sign-up' : '/sign-in',
+      callbackURL: next,
+      errorCallbackURL:
+        next === '/' ? ownHref : `${ownHref}?next=${encodeURIComponent(next)}`,
     });
     if (authError) {
       setSocialPending(null);
@@ -308,7 +309,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </div>
 
         <p className="px-6 py-4 text-center text-sm">
-          <Link href={copy.switchHref} className="hover:underline">
+          <Link
+            href={
+              next === '/'
+                ? copy.switchHref
+                : `${copy.switchHref}?next=${encodeURIComponent(next)}`
+            }
+            className="hover:underline"
+          >
             {copy.switchLabel}
           </Link>
         </p>

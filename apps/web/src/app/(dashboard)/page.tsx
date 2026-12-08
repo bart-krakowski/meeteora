@@ -1,10 +1,9 @@
-import { connection } from "next/server";
-import { OverviewView } from "@/components/overview/overview-view";
-import { getQueryClient, HydrateClient, trpc } from "@/trpc/server";
+import { connection } from 'next/server';
+import { OverviewView } from '@/components/overview/overview-view';
+import { getQueryClient, HydrateClient, trpc } from '@/trpc/server';
 
 export default async function OverviewPage() {
   await connection();
-  // Fixed per request so server prefetch and client query share one key.
   const now = new Date().toISOString();
   const queryClient = getQueryClient();
   await Promise.all([

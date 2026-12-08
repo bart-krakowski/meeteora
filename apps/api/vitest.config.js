@@ -8,4 +8,3 @@ export default defineConfig({
         include: ['**/*.spec.ts'],
     },
 });
-//# sourceMappingURL=vitest.config.js.map

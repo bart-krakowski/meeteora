@@ -1,4 +1,4 @@
-import type { AuthSession } from "@meeteora/contracts";
+import type { AuthSession } from '@meeteora/contracts';
 import {
   type CanActivate,
   createParamDecorator,
@@ -6,13 +6,12 @@ import {
   Inject,
   Injectable,
   UnauthorizedException,
-} from "@nestjs/common";
-import type { Request } from "express";
-import { AuthClient } from "./auth.client";
+} from '@nestjs/common';
+import type { Request } from 'express';
+import { AuthClient } from './auth.client';
 
 type AuthenticatedRequest = Request & { auth?: AuthSession };
 
-/** Rejects requests without a valid session; resolves it through the auth service. */
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(@Inject(AuthClient) private readonly authClient: AuthClient) {}
@@ -32,7 +31,6 @@ export class AuthGuard implements CanActivate {
   }
 }
 
-/** The session attached by `AuthGuard`. Only use on guarded handlers. */
 export const CurrentSession = createParamDecorator(
   (_data: unknown, context: ExecutionContext): AuthSession => {
     const session = context

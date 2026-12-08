@@ -1,14 +1,18 @@
-import { createDatabase } from "@meeteora/db";
+import { createDatabase } from '@meeteora/db';
 import {
   Global,
   Inject,
+  Logger,
   Module,
   type OnApplicationShutdown,
-} from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
-import type { Pool } from "pg";
-import { AUTH, createAuth, type OAuthCredentials } from "./auth";
-import { SessionController } from "./session.controller";
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { Pool } from 'pg';
+import { TenantsController } from '../tenants/tenants.controller';
+import { TenantsService } from '../tenants/tenants.service';
+import { AUTH, createAuth, type OAuthCredentials } from './auth';
+import { CONNECTION } from './connection';
+import { SessionController } from './session.controller';
 
 function credentials(
   config: ConfigService,
@@ -19,7 +23,9 @@ function credentials(
   return clientId && clientSecret ? { clientId, clientSecret } : undefined;
 }
 
-export const CONNECTION = Symbol("CONNECTION");
+export { CONNECTION };
+
+const personalOrganizationLogger = new Logger('PersonalOrganization');
 
 @Global()
 @Module({
@@ -28,31 +34,43 @@ export const CONNECTION = Symbol("CONNECTION");
       provide: CONNECTION,
       inject: [ConfigService],
       useFactory: (config: ConfigService) =>
-        createDatabase(config.getOrThrow<string>("DATABASE_URL")),
+        createDatabase(config.getOrThrow<string>('DATABASE_URL')),
     },
+    TenantsService,
     {
       provide: AUTH,
-      inject: [ConfigService, CONNECTION],
+      inject: [ConfigService, CONNECTION, TenantsService],
       useFactory: (
         config: ConfigService,
         { db }: ReturnType<typeof createDatabase>,
+        tenants: TenantsService,
       ) => {
         const webOrigin =
-          config.get<string>("WEB_ORIGIN") ?? "http://localhost:3000";
+          config.get<string>('WEB_ORIGIN') ?? 'http://localhost:3000';
         return createAuth({
           db,
-          secret: config.getOrThrow<string>("BETTER_AUTH_SECRET"),
-          baseURL: config.get<string>("BETTER_AUTH_URL") ?? webOrigin,
+          secret: config.getOrThrow<string>('BETTER_AUTH_SECRET'),
+          baseURL: config.get<string>('BETTER_AUTH_URL') ?? webOrigin,
           trustedOrigins: [webOrigin],
           social: {
-            google: credentials(config, "GOOGLE"),
+            google: credentials(config, 'GOOGLE'),
+          },
+          onUserCreated: async (user) => {
+            await tenants
+              .ensurePersonal(user.id, user.name)
+              .catch((error: unknown) =>
+                personalOrganizationLogger.error(
+                  `Deferring personal organization for user ${user.id} to first tenant resolve`,
+                  error instanceof Error ? error.stack : String(error),
+                ),
+              );
           },
         });
       },
     },
   ],
-  controllers: [SessionController],
-  exports: [AUTH, CONNECTION],
+  controllers: [SessionController, TenantsController],
+  exports: [AUTH, CONNECTION, TenantsService],
 })
 export class AuthModule implements OnApplicationShutdown {
   @Inject(CONNECTION)

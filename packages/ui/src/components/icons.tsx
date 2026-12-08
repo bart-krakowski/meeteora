@@ -1,6 +1,6 @@
-import type * as React from "react";
+import type * as React from 'react';
 
-export type IconProps = Omit<React.SVGProps<SVGSVGElement>, "children"> & {
+export type IconProps = Omit<React.SVGProps<SVGSVGElement>, 'children'> & {
   size?: number | string;
   title?: string;
 };
@@ -9,21 +9,21 @@ export type Icon = React.ComponentType<IconProps>;
 function IconSvg({
   size = 16,
   strokeWidth = 1.5,
-  viewBox = "0 0 16 16",
+  viewBox = '0 0 16 16',
   title,
   children,
   ...props
 }: IconProps & { children: React.ReactNode }) {
   const shared = {
-    xmlns: "http://www.w3.org/2000/svg",
+    xmlns: 'http://www.w3.org/2000/svg',
     width: size,
     height: size,
     viewBox,
-    fill: "none",
-    stroke: "currentColor",
+    fill: 'none',
+    stroke: 'currentColor',
     strokeWidth,
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
     ...props,
   } as const;
   if (title) {
@@ -141,7 +141,7 @@ export function CheckIcon(props: IconProps) {
 const chevron = <path d="M5.875 3.75 L10.125 8 L5.875 12.25" />;
 
 export function ChevronRightIcon(props: IconProps) {
-  return <IconSvg {...props}>chevron</IconSvg>;
+  return <IconSvg {...props}>{chevron}</IconSvg>;
 }
 
 export function ChevronDownIcon(props: IconProps) {
@@ -183,6 +183,19 @@ export function CloseIcon(props: IconProps) {
     <IconSvg {...props}>
       <line x1="3.75" y1="3.75" x2="12.25" y2="12.25" />
       <line x1="12.25" y1="3.75" x2="3.75" y2="12.25" />
+    </IconSvg>
+  );
+}
+
+export function SettingsIcon(props: IconProps) {
+  return (
+    <IconSvg {...props}>
+      <line x1="2.75" y1="4.5" x2="8.75" y2="4.5" />
+      <circle cx="10.5" cy="4.5" r="1.75" />
+      <line x1="12.25" y1="4.5" x2="13.25" y2="4.5" />
+      <line x1="2.75" y1="11.5" x2="3.75" y2="11.5" />
+      <circle cx="5.5" cy="11.5" r="1.75" />
+      <line x1="7.25" y1="11.5" x2="13.25" y2="11.5" />
     </IconSvg>
   );
 }
@@ -303,7 +316,6 @@ export function MoreHorizontalIcon(props: IconProps) {
   );
 }
 
-/** Sidebar toggle, Linear-style: a soft frame with the panel inset on the left. */
 export function SidebarLeftIcon({
   expanded = true,
   ...props
@@ -311,7 +323,6 @@ export function SidebarLeftIcon({
   return (
     <IconSvg {...props}>
       <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="3" />
-      {/* The panel: wide when the sidebar is expanded, a sliver when hidden. */}
       <rect
         x="4"
         y="5"
@@ -322,7 +333,7 @@ export function SidebarLeftIcon({
         stroke="none"
         style={{
           width: expanded ? 4 : 1.5,
-          transition: "width 200ms ease-out",
+          transition: 'width 200ms ease-out',
         }}
       />
     </IconSvg>

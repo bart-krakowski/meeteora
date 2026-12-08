@@ -13,7 +13,13 @@ export class SlotsController {
   constructor(@Inject(SlotsService) private readonly slots: SlotsService) {}
 
   @MessagePattern(SchedulingPatterns.listSlots)
-  list(@Payload() { from, to }: ListSlotsRequest): Promise<ListSlotsResponse> {
-    return this.slots.list(parseInstant(from), parseInstant(to));
+  list(
+    @Payload() { organizationId, from, to }: ListSlotsRequest,
+  ): Promise<ListSlotsResponse> {
+    return this.slots.list(
+      organizationId,
+      parseInstant(from),
+      parseInstant(to),
+    );
   }
 }

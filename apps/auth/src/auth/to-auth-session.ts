@@ -11,8 +11,10 @@ interface BetterAuthSession {
   session: { id: string; userId: string; expiresAt: Date };
 }
 
-/** Narrows Better Auth's session to the wire shape: no token, IP or user agent. */
-export function toAuthSession({ user, session }: BetterAuthSession): AuthSession {
+export function toAuthSession({
+  user,
+  session,
+}: BetterAuthSession): AuthSession {
   return {
     user: {
       id: user.id,
