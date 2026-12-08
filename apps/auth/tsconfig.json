@@ -2,6 +2,7 @@
   "extends": "@meeteora/typescript/tsconfig.nest.json",
   "compilerOptions": {
     "outDir": "./dist",
+    "declaration": false,
     "rootDir": "./src"
   },
   "include": ["src/**/*"]
