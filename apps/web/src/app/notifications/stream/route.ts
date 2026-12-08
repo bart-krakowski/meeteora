@@ -1,5 +1,7 @@
+import type { Membership } from '@meeteora/contracts';
 import { getSession } from '@/lib/auth/session';
 import { fetchCurrentMembership } from '@/lib/api';
+import { ApiError } from '@/lib/api-client';
 
 const NOTIFICATIONS_URL =
   process.env.NOTIFICATIONS_URL ?? 'http://localhost:3002';
@@ -8,9 +10,13 @@ export async function GET(request: Request): Promise<Response> {
   if (!(await getSession())) {
     return new Response('Unauthorized', { status: 401 });
   }
-  const membership = await fetchCurrentMembership().catch(() => undefined);
-  if (!membership) {
-    return new Response('No organization', { status: 403 });
+  let membership: Membership;
+  try {
+    membership = await fetchCurrentMembership();
+  } catch (error) {
+    return error instanceof ApiError && error.status === 401
+      ? new Response('Unauthorized', { status: 401 })
+      : new Response('Organization lookup is unavailable', { status: 503 });
   }
 
   const lastEventId = request.headers.get('last-event-id');

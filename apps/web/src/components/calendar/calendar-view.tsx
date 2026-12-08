@@ -449,6 +449,18 @@ function fromWallClock(wallClock: string, timeZone: string): string {
   return new Date(epoch).toISOString();
 }
 
+function existsInTimeZone(wallClock: string, timeZone: string): boolean {
+  const roundTripped = toWallClock(
+    fromWallClock(wallClock, timeZone),
+    timeZone,
+  );
+  return Date.parse(`${roundTripped}Z`) === Date.parse(`${wallClock}Z`);
+}
+
+function todayIn(timeZone: string): string {
+  return toWallClock(new Date().toISOString(), timeZone).slice(0, 10);
+}
+
 function formatWallClockRange(
   start: string,
   end: string,
@@ -1777,6 +1789,16 @@ export function CalendarView({
         ) {
           return;
         }
+        if (
+          !existsInTimeZone(newStart, timeZoneRef.current) ||
+          !existsInTimeZone(newEnd, timeZoneRef.current)
+        ) {
+          revertToServer();
+          toast.error(
+            "That time doesn't exist on this day because of a daylight saving change. Pick another time.",
+          );
+          return;
+        }
         const minNotice = minNoticeRef.current;
         const earliest = Date.now() + minNotice * 60_000;
         if (
@@ -2250,7 +2272,7 @@ export function CalendarView({
   const goToToday = () => {
     navDirectionRef.current = 'none';
     scheduleNavDirectionRef.current = 'none';
-    calendar.goToCurrentPeriod();
+    calendar.goToSpecificPeriod(todayIn(timeZone));
 
     monthBufferRef.current = null;
     scheduleBufferRef.current = null;

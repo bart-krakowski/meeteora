@@ -141,7 +141,7 @@ export function CheckIcon(props: IconProps) {
 const chevron = <path d="M5.875 3.75 L10.125 8 L5.875 12.25" />;
 
 export function ChevronRightIcon(props: IconProps) {
-  return <IconSvg {...props}>chevron</IconSvg>;
+  return <IconSvg {...props}>{chevron}</IconSvg>;
 }
 
 export function ChevronDownIcon(props: IconProps) {

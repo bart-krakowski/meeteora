@@ -59,6 +59,8 @@ function mergeByTime(slots: Array<Slot>): Array<Slot> {
     if (!existing) {
       merged.set(key, {
         ...slot,
+        start: new Date(slot.startEpochMs).toISOString(),
+        end: new Date(slot.endEpochMs).toISOString(),
         availableResourceIds: [...slot.availableResourceIds],
       });
       continue;

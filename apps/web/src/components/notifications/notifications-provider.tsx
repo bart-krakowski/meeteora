@@ -26,6 +26,12 @@ import { useViewerTimeZone } from '@/components/time-zone-select';
 const STREAM_URL = '/notifications/stream';
 const STORAGE_KEY = 'meeteora.notifications';
 const MAX_NOTIFICATIONS = 100;
+const NO_NOTIFICATIONS: Array<AppNotification> = [];
+
+interface ReceivedNotifications {
+  organizationId: string;
+  notifications: Array<AppNotification>;
+}
 
 interface Markers {
   readAt: string;
@@ -102,7 +108,14 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   }, [eventTypes]);
   const serviceNameRef = useRef(serviceName);
   serviceNameRef.current = serviceName;
-  const [received, setReceived] = useState<Array<AppNotification>>([]);
+  const [stream, setStream] = useState<ReceivedNotifications>({
+    organizationId,
+    notifications: NO_NOTIFICATIONS,
+  });
+  const received =
+    stream.organizationId === organizationId
+      ? stream.notifications
+      : NO_NOTIFICATIONS;
   const [markers, setMarkers] = useState<Markers>({
     readAt: '',
     clearedAt: '',
@@ -111,18 +124,27 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   useEffect(() => setMarkers(readMarkers(organizationId)), [organizationId]);
 
   useEffect(() => {
-    setReceived([]);
     const source = new EventSource(STREAM_URL);
     const onSnapshot = (event: MessageEvent<string>) => {
-      setReceived(newestFirst(JSON.parse(event.data)));
+      setStream({
+        organizationId,
+        notifications: newestFirst(JSON.parse(event.data)),
+      });
     };
     const onNotification = (event: MessageEvent<string>) => {
       const notification: AppNotification = JSON.parse(event.data);
-      setReceived((current) =>
-        current.some(({ id }) => id === notification.id)
+      setStream((current) => {
+        const known =
+          current.organizationId === organizationId
+            ? current.notifications
+            : NO_NOTIFICATIONS;
+        return known.some(({ id }) => id === notification.id)
           ? current
-          : newestFirst([notification, ...current]),
-      );
+          : {
+              organizationId,
+              notifications: newestFirst([notification, ...known]),
+            };
+      });
       toast(notification.title, {
         description: describeNotification(
           notification,

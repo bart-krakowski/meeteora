@@ -12,10 +12,9 @@ export default async function ResourcePage({
   await connection();
   const { id } = await params;
   const queryClient = getQueryClient();
-  const [resources] = await Promise.all([
-    queryClient.fetchQuery(trpc.resources.list.queryOptions()),
-    queryClient.prefetchQuery(trpc.bookingRules.get.queryOptions()),
-  ]);
+  const resources = await queryClient.fetchQuery(
+    trpc.resources.list.queryOptions(),
+  );
   const resource = resources.find((r) => r.id === id);
   if (!resource) notFound();
 

@@ -144,12 +144,14 @@ export function AuthForm({ mode, next = '/' }: { mode: Mode; next?: string }) {
   });
 
   async function signInWith(provider: SocialProvider) {
+    const ownHref = mode === 'sign-up' ? '/sign-up' : '/sign-in';
     setSocialPending(provider);
     setError(null);
     const { error: authError } = await authClient.signIn.social({
       provider,
       callbackURL: next,
-      errorCallbackURL: mode === 'sign-up' ? '/sign-up' : '/sign-in',
+      errorCallbackURL:
+        next === '/' ? ownHref : `${ownHref}?next=${encodeURIComponent(next)}`,
     });
     if (authError) {
       setSocialPending(null);

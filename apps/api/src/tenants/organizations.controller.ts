@@ -37,10 +37,10 @@ function optionalString(value: unknown, field: string): string | undefined {
   return value;
 }
 
-function organizationFields(body: OrganizationBody) {
+function organizationFields(body: OrganizationBody | null | undefined) {
   return {
-    name: optionalString(body.name, 'name'),
-    slug: optionalString(body.slug, 'slug'),
+    name: optionalString(body?.name, 'name'),
+    slug: optionalString(body?.slug, 'slug'),
   };
 }
 

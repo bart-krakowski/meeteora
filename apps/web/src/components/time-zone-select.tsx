@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@meeteora/ui/components/select';
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 
 const SERVER_TIME_ZONE = 'UTC';
 
@@ -46,20 +46,23 @@ export function TimeZoneSelect({
   value: string;
   onChange: (timeZone: string) => void;
 }) {
+  const [offsetsAt, setOffsetsAt] = useState(() => new Date());
   const items = useMemo(() => {
-    const now = new Date();
     const zones = Intl.supportedValuesOf('timeZone');
     if (!zones.includes(value)) zones.unshift(value);
     return zones.map((zone) => ({
       value: zone,
-      label: `${zone.replaceAll('_', ' ')} (${offsetLabel(zone, now)})`,
+      label: `${zone.replaceAll('_', ' ')} (${offsetLabel(zone, offsetsAt)})`,
     }));
-  }, [value]);
+  }, [value, offsetsAt]);
 
   return (
     <Select
       items={items}
       value={value}
+      onOpenChange={(open) => {
+        if (open) setOffsetsAt(new Date());
+      }}
       onValueChange={(next) => {
         if (typeof next === 'string') onChange(next);
       }}

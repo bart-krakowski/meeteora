@@ -18,6 +18,7 @@ import type {
 } from '@meeteora/contracts';
 import {
   type Database,
+  type DatabaseExecutor,
   invitations,
   memberships,
   organizations,
@@ -31,6 +32,8 @@ const MAX_NAME_LENGTH = 80;
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
 const PG_UNIQUE_VIOLATION = '23505';
 const ROLES: ReadonlyArray<MemberRole> = ['owner', 'member'];
+
+type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
 function rpcError(status: number, message: string): RpcException {
   return new RpcException({ status, message } satisfies RpcError);
@@ -125,16 +128,14 @@ export class TenantsService {
       : undefined;
     if (requested) return requested;
     if (all[0]) return all[0];
-    const organization = await this.createPersonal(userId, userName);
-    return { organization, role: 'owner' };
+    return this.ensurePersonal(userId, userName);
   }
 
-  async listForUser({
-    userId,
-  }: {
-    userId: string;
-  }): Promise<Array<Membership>> {
-    const rows = await this.db
+  async listForUser(
+    { userId }: { userId: string },
+    executor: DatabaseExecutor = this.db,
+  ): Promise<Array<Membership>> {
+    const rows = await executor
       .select({ organization: organizations, role: memberships.role })
       .from(memberships)
       .innerJoin(
@@ -149,51 +150,64 @@ export class TenantsService {
     }));
   }
 
-  async createPersonal(
-    userId: string,
-    userName: string,
-  ): Promise<Organization> {
+  async ensurePersonal(userId: string, userName: string): Promise<Membership> {
     const name = `${userName.trim() || 'My'}'s team`.slice(0, MAX_NAME_LENGTH);
-    return this.create({ userId, name });
+    return this.db.transaction(async (tx) => {
+      await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.id, userId))
+        .for('update');
+      const [existing] = await this.listForUser({ userId }, tx);
+      if (existing) return existing;
+      const organization = await this.insertOwnedOrganization(tx, {
+        userId,
+        name,
+      });
+      return { organization, role: 'owner' };
+    });
   }
 
-  async create({
-    userId,
-    name,
-    slug,
-  }: CreateTenantRequest): Promise<Organization> {
+  async create(request: CreateTenantRequest): Promise<Organization> {
+    return this.db.transaction((tx) =>
+      this.insertOwnedOrganization(tx, request),
+    );
+  }
+
+  private async insertOwnedOrganization(
+    tx: Transaction,
+    { userId, name, slug }: CreateTenantRequest,
+  ): Promise<Organization> {
     const validated = { name: validName(name) };
     const requestedSlug = slug === undefined ? undefined : validSlug(slug);
 
-    return this.db.transaction(async (tx) => {
-      const insertWith = async (candidate: string) => {
-        const [row] = await tx
-          .insert(organizations)
-          .values({ ...validated, slug: candidate })
-          .onConflictDoNothing({ target: organizations.slug })
-          .returning();
-        return row;
-      };
+    const insertWith = async (candidate: string) => {
+      const [row] = await tx
+        .insert(organizations)
+        .values({ ...validated, slug: candidate })
+        .onConflictDoNothing({ target: organizations.slug })
+        .returning();
+      return row;
+    };
 
-      let row: typeof organizations.$inferSelect | undefined;
-      if (requestedSlug) {
-        row = await insertWith(requestedSlug);
-        if (!row) throw rpcError(409, `The slug "${requestedSlug}" is taken`);
-      } else {
-        const base = slugify(validated.name).padEnd(3, '0');
-        row = await insertWith(base);
-        for (let attempt = 0; !row && attempt < 5; attempt++) {
-          const suffix = randomBytes(3).toString('hex');
-          row = await insertWith(`${base.slice(0, 33)}-${suffix}`);
-        }
-        if (!row) throw rpcError(409, "Couldn't find a free slug; pick one");
+    let row: typeof organizations.$inferSelect | undefined;
+    if (requestedSlug) {
+      row = await insertWith(requestedSlug);
+      if (!row) throw rpcError(409, `The slug "${requestedSlug}" is taken`);
+    } else {
+      const base = slugify(validated.name).padEnd(3, '0');
+      row = await insertWith(base);
+      for (let attempt = 0; !row && attempt < 5; attempt++) {
+        const suffix = randomBytes(3).toString('hex');
+        row = await insertWith(`${base.slice(0, 33)}-${suffix}`);
       }
+      if (!row) throw rpcError(409, "Couldn't find a free slug; pick one");
+    }
 
-      await tx
-        .insert(memberships)
-        .values({ organizationId: row.id, userId, role: 'owner' });
-      return toOrganization(row);
-    });
+    await tx
+      .insert(memberships)
+      .values({ organizationId: row.id, userId, role: 'owner' });
+    return toOrganization(row);
   }
 
   async update({
@@ -387,14 +401,17 @@ export class TenantsService {
         throw rpcError(410, 'This invitation has expired');
       }
 
-      await tx
-        .insert(memberships)
-        .values({
-          organizationId: invitation.organizationId,
-          userId,
-          role: invitation.role,
-        })
-        .onConflictDoNothing();
+      const membership = tx.insert(memberships).values({
+        organizationId: invitation.organizationId,
+        userId,
+        role: invitation.role,
+      });
+      await (invitation.role === 'owner'
+        ? membership.onConflictDoUpdate({
+            target: [memberships.organizationId, memberships.userId],
+            set: { role: 'owner' },
+          })
+        : membership.onConflictDoNothing());
       await tx
         .update(invitations)
         .set({ acceptedAt: new Date(), acceptedByUserId: userId })

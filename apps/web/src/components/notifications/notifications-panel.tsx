@@ -171,6 +171,11 @@ export function NotificationsPanel() {
     if (!next) markAllRead();
   };
 
+  const closeAfterNavigating = () => {
+    changeOpen(false);
+    setOpenMobile(false);
+  };
+
   return (
     <Popover open={open} onOpenChange={changeOpen}>
       <SidebarHeaderAction
@@ -214,10 +219,7 @@ export function NotificationsPanel() {
                     unread={isUnread(notification)}
                     now={now}
                     serviceName={serviceName(notification.booking.ruleId)}
-                    onNavigate={() => {
-                      changeOpen(false);
-                      setOpenMobile(false);
-                    }}
+                    onNavigate={closeAfterNavigating}
                   />
                 ))}
               </ul>
@@ -231,7 +233,7 @@ export function NotificationsPanel() {
               size="sm"
               nativeButton={false}
               render={
-                <Link href="/bookings" onClick={() => changeOpen(false)} />
+                <Link href="/bookings" onClick={closeAfterNavigating} />
               }
             >
               View all bookings

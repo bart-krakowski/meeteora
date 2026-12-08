@@ -53,6 +53,8 @@ function toTrpcCode(status: number | undefined): TRPCError['code'] {
       return 'NOT_FOUND';
     case 409:
       return 'CONFLICT';
+    case 410:
+      return 'PRECONDITION_FAILED';
     default:
       return 'INTERNAL_SERVER_ERROR';
   }

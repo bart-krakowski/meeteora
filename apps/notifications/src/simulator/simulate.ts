@@ -19,6 +19,12 @@ if (!ORGANIZATION_ID) {
     'SIMULATE_ORGANIZATION_ID is not set (the organization whose members should see the fake events)',
   );
 }
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+if (!UUID.test(ORGANIZATION_ID)) {
+  throw new Error(
+    `SIMULATE_ORGANIZATION_ID must be an organization UUID, got "${ORGANIZATION_ID}"`,
+  );
+}
 const organizationId: string = ORGANIZATION_ID;
 
 const client = new ClientRMQ({

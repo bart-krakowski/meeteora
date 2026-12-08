@@ -2,6 +2,7 @@ import { createDatabase } from '@meeteora/db';
 import {
   Global,
   Inject,
+  Logger,
   Module,
   type OnApplicationShutdown,
 } from '@nestjs/common';
@@ -23,6 +24,8 @@ function credentials(
 }
 
 export { CONNECTION };
+
+const personalOrganizationLogger = new Logger('PersonalOrganization');
 
 @Global()
 @Module({
@@ -53,7 +56,14 @@ export { CONNECTION };
             google: credentials(config, 'GOOGLE'),
           },
           onUserCreated: async (user) => {
-            await tenants.createPersonal(user.id, user.name);
+            await tenants
+              .ensurePersonal(user.id, user.name)
+              .catch((error: unknown) =>
+                personalOrganizationLogger.error(
+                  `Deferring personal organization for user ${user.id} to first tenant resolve`,
+                  error instanceof Error ? error.stack : String(error),
+                ),
+              );
           },
         });
       },

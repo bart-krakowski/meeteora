@@ -35,10 +35,15 @@ export function CreateOrganizationDialog({
   const [name, setName] = useState('');
   const nameId = useId();
 
+  const close = () => {
+    setName('');
+    onOpenChange(false);
+  };
+
   const create = useMutation(
     trpc.organizations.create.mutationOptions({
       onSuccess: async (organization) => {
-        onOpenChange(false);
+        close();
         toast.success(`${organization.name} created`);
         await switchOrganization(organization.id, '/resources');
       },
@@ -51,8 +56,8 @@ export function CreateOrganizationDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        onOpenChange(next);
-        if (next) setName('');
+        if (next) onOpenChange(true);
+        else if (!create.isPending) close();
       }}
     >
       <DialogContent>
@@ -88,7 +93,10 @@ export function CreateOrganizationDialog({
             </Field>
           </FieldGroup>
           <DialogFooter>
-            <DialogClose render={<Button type="button" variant="ghost" />}>
+            <DialogClose
+              disabled={create.isPending}
+              render={<Button type="button" variant="ghost" />}
+            >
               Cancel
             </DialogClose>
             <Button type="submit" disabled={!name.trim() || create.isPending}>

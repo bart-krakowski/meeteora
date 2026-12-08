@@ -14,6 +14,7 @@ export function SidebarHeaderAction({
   const { isMobile, state } = useSidebar();
   return (
     <SidebarMenuButton
+      {...props}
       aria-label={label}
       tooltip={{
         children: label,
@@ -24,7 +25,6 @@ export function SidebarHeaderAction({
         'relative size-8 justify-center p-2 data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground',
         className,
       )}
-      {...props}
     />
   );
 }

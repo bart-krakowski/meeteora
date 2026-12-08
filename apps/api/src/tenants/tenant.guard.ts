@@ -28,7 +28,11 @@ function readCookie(
     const index = part.indexOf('=');
     if (index === -1) continue;
     if (part.slice(0, index).trim() === name) {
-      return decodeURIComponent(part.slice(index + 1).trim());
+      try {
+        return decodeURIComponent(part.slice(index + 1).trim());
+      } catch {
+        return undefined;
+      }
     }
   }
   return undefined;
@@ -44,15 +48,23 @@ export class TenantGuard implements CanActivate {
     if (!session) throw new UnauthorizedException();
 
     const header = request.headers[ORGANIZATION_HEADER];
+    const explicitlyRequested = typeof header === 'string' ? header : undefined;
     const requested =
-      (typeof header === 'string' ? header : undefined) ??
+      explicitlyRequested ??
       readCookie(request.headers.cookie, ACTIVE_ORGANIZATION_COOKIE);
 
-    request.tenant = await this.tenants.resolve({
+    const tenant = await this.tenants.resolve({
       userId: session.user.id,
       userName: session.user.name,
       organizationId: requested,
     });
+    if (
+      explicitlyRequested !== undefined &&
+      tenant.organization.id !== explicitlyRequested
+    ) {
+      throw new ForbiddenException('You are not a member of this organization');
+    }
+    request.tenant = tenant;
     return true;
   }
 }

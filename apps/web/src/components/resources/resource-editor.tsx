@@ -71,7 +71,7 @@ export function ResourceEditor({ id }: { id: string }) {
   );
   const resource = resources.find((r) => r.id === id);
   if (!resource) notFound();
-  return <ResourceEditorForm resource={resource} />;
+  return <ResourceEditorForm key={resource.id} resource={resource} />;
 }
 
 function ResourceEditorForm({ resource }: { resource: Resource }) {
@@ -96,8 +96,8 @@ function ResourceEditorForm({ resource }: { resource: Resource }) {
     : details.error.flatten().fieldErrors;
   const isValid =
     details.success && Object.keys(rangeErrors(draft.weekly)).length === 0;
-  const detailsDirty =
-    draft.name !== saved.name || draft.capacity !== saved.capacity;
+  const capacityDirty = draft.capacity !== saved.capacity;
+  const detailsDirty = draft.name !== saved.name || capacityDirty;
   const hoursDirty = scheduleOf(draft) !== scheduleOf(saved);
 
   const save = async () => {
@@ -121,7 +121,7 @@ function ResourceEditorForm({ resource }: { resource: Resource }) {
         queryClient.invalidateQueries({
           queryKey: trpc.resources.list.queryKey(),
         }),
-        hoursDirty
+        hoursDirty || capacityDirty
           ? queryClient.invalidateQueries({
               queryKey: trpc.slots.list.queryKey(),
             })

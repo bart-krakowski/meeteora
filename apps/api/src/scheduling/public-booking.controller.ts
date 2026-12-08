@@ -22,6 +22,8 @@ import {
 import { SchedulingClient } from './scheduling.client';
 import { slotsWindow } from './slots.controller';
 
+const PUBLIC_SLOTS_MAX_DAYS = 31;
+
 @Controller('public/organizations/:slug')
 export class PublicBookingController {
   constructor(
@@ -46,11 +48,9 @@ export class PublicBookingController {
     @Query('from') fromParam?: string,
     @Query('to') toParam?: string,
   ): Promise<ListSlotsResponse> {
+    const window = slotsWindow(fromParam, toParam, PUBLIC_SLOTS_MAX_DAYS);
     const { id } = await this.resolve(slug);
-    return this.scheduling.listSlots({
-      organizationId: id,
-      ...slotsWindow(fromParam, toParam),
-    });
+    return this.scheduling.listSlots({ organizationId: id, ...window });
   }
 
   @Post('bookings')

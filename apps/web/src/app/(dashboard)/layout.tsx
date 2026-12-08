@@ -17,8 +17,8 @@ const shellStyle: React.CSSProperties = {
 export default async function DashboardLayout({ children }: LayoutProps<'/'>) {
   const { user } = await requireSession();
   const queryClient = getQueryClient();
+  await queryClient.fetchQuery(trpc.organizations.current.queryOptions());
   await Promise.all([
-    queryClient.fetchQuery(trpc.organizations.current.queryOptions()),
     queryClient.prefetchQuery(trpc.organizations.list.queryOptions()),
     queryClient.prefetchQuery(trpc.eventTypes.list.queryOptions()),
   ]);

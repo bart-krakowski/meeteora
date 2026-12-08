@@ -7,6 +7,7 @@ import type {
   EventType,
   Invitation,
   InvitationPreview,
+  ListSlotsResponse,
   Member,
   MemberRole,
   Membership,
@@ -14,7 +15,6 @@ import type {
   Resource,
   ResourceHours,
 } from '@meeteora/contracts';
-import type { GenerateSlotsResult } from '@tanstack/time';
 import { headers } from 'next/headers';
 import { ApiClient } from './api-client';
 
@@ -28,7 +28,7 @@ const client = new ApiClient(
   forwardCookie,
 );
 
-export const fetchSlots = () => client.get<GenerateSlotsResult>('/slots');
+export const fetchSlots = () => client.get<ListSlotsResponse>('/slots');
 
 export const fetchBookings = (from: Date) =>
   client.get<Array<Booking>>('/bookings', { from: from.toISOString() });
@@ -131,7 +131,7 @@ export const fetchPublicEventTypes = (slug: string) =>
   client.get<Array<EventType>>(`${publicPath(slug)}/event-types`);
 
 export const fetchPublicSlots = (slug: string) =>
-  client.get<GenerateSlotsResult>(`${publicPath(slug)}/slots`);
+  client.get<ListSlotsResponse>(`${publicPath(slug)}/slots`);
 
 export const createPublicBooking = (
   slug: string,

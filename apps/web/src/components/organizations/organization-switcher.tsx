@@ -20,6 +20,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@meeteora/ui/components/sidebar';
+import { toast } from '@meeteora/ui/components/sonner';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
@@ -88,7 +89,13 @@ export function OrganizationSwitcher() {
                       key={membership.organization.id}
                       onClick={() => {
                         if (!active) {
-                          void switchOrganization(membership.organization.id);
+                          void switchOrganization(
+                            membership.organization.id,
+                          ).catch(() =>
+                            toast.error(
+                              `Couldn't switch to ${membership.organization.name}. Try again.`,
+                            ),
+                          );
                         }
                       }}
                     >

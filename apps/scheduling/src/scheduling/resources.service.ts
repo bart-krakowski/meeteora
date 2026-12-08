@@ -66,7 +66,7 @@ function validCapacity(capacity: unknown): number {
   return capacity;
 }
 
-const TIME_ZONES = new Set(Intl.supportedValuesOf('timeZone'));
+const TIME_ZONES = new Set(['UTC', ...Intl.supportedValuesOf('timeZone')]);
 
 function validTimeZone(timeZone: unknown): string {
   if (typeof timeZone !== 'string' || !TIME_ZONES.has(timeZone)) {

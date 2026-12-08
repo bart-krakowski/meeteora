@@ -292,6 +292,8 @@ export function WeeklyHoursEditor({
   );
 }
 
+const MAX_DAYS_OFF = 366;
+
 function parseDay(day: string): Date {
   const [year, month, date] = day.split('-').map(Number);
   return new Date(year, month - 1, date);
@@ -329,6 +331,7 @@ export function DaysOffEditor({
         startMonth={parseDay(today)}
         disabled={{ before: parseDay(today) }}
         selected={value.map(parseDay)}
+        max={MAX_DAYS_OFF}
         onSelect={(dates = []) =>
           onChange([...new Set([...past, ...dates.map(formatDay)])].toSorted())
         }
