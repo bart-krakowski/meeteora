@@ -3,8 +3,8 @@
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
+import { authClient } from '@/lib/auth/client';
 import { useTRPC } from '@/trpc/provider';
-import { clearOrganizationAction, switchOrganizationAction } from './actions';
 
 export function useCurrentMembership() {
   const trpc = useTRPC();
@@ -16,8 +16,10 @@ export function useSwitchOrganization() {
   const router = useRouter();
   return useCallback(
     async (organizationId: string | null, redirectTo = '/') => {
-      if (organizationId) await switchOrganizationAction(organizationId);
-      else await clearOrganizationAction();
+      const { error } = await authClient.organization.setActive({
+        organizationId,
+      });
+      if (error) throw new Error(error.message);
       queryClient.clear();
       router.replace(redirectTo);
       router.refresh();

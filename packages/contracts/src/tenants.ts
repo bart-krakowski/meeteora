@@ -1,3 +1,5 @@
+import type { ForwardedHeaders } from './auth';
+
 export const TenantPatterns = {
   resolve: 'tenants.resolve',
   listForUser: 'tenants.list-for-user',
@@ -12,8 +14,6 @@ export const TenantPatterns = {
   getInvitation: 'tenants.invitations.get',
   acceptInvitation: 'tenants.invitations.accept',
 } as const;
-
-export const ACTIVE_ORGANIZATION_COOKIE = 'meeteora.org';
 
 export type MemberRole = 'owner' | 'member';
 
@@ -38,9 +38,8 @@ export interface Member {
 
 export interface Invitation {
   id: string;
-  token: string;
   role: MemberRole;
-  email: string | null;
+  email: string;
   invitedBy: string;
   createdAt: string;
   expiresAt: string;
@@ -48,37 +47,39 @@ export interface Invitation {
 
 export interface InvitationPreview {
   organization: Pick<Organization, 'name' | 'slug'>;
+  email: string;
   role: MemberRole;
   invitedBy: string;
   expiresAt: string;
   status: 'pending' | 'expired' | 'accepted' | 'revoked';
 }
 
-export interface ResolveTenantRequest {
-  userId: string;
-  userName: string;
-  organizationId?: string;
+export interface AuthenticatedRequest {
+  headers: ForwardedHeaders;
 }
+
+export type ResolveTenantRequest = AuthenticatedRequest;
 
 export type ResolveTenantResponse = Membership;
 
-export interface ListTenantsRequest {
-  userId: string;
-}
+export type ListTenantsRequest = AuthenticatedRequest;
 
-export interface CreateTenantRequest {
-  userId: string;
+export interface CreateTenantRequest extends AuthenticatedRequest {
   name: string;
   slug?: string;
 }
 
-export interface UpdateTenantRequest {
+export interface UpdateTenantRequest extends AuthenticatedRequest {
   organizationId: string;
   name?: string;
   slug?: string;
 }
 
-export interface TenantIdRequest {
+export interface TenantIdRequest extends AuthenticatedRequest {
+  organizationId: string;
+}
+
+export interface DeleteTenantRequest extends AuthenticatedRequest {
   organizationId: string;
 }
 
@@ -86,23 +87,21 @@ export interface TenantBySlugRequest {
   slug: string;
 }
 
-export interface CreateInvitationRequest {
+export interface CreateInvitationRequest extends AuthenticatedRequest {
   organizationId: string;
-  invitedByUserId: string;
   role: MemberRole;
-  email?: string;
+  email: string;
 }
 
-export interface RevokeInvitationRequest {
+export interface RevokeInvitationRequest extends AuthenticatedRequest {
   organizationId: string;
   id: string;
 }
 
-export interface InvitationTokenRequest {
-  token: string;
+export interface InvitationIdRequest {
+  invitationId: string;
 }
 
-export interface AcceptInvitationRequest {
-  token: string;
-  userId: string;
+export interface AcceptInvitationRequest extends AuthenticatedRequest {
+  invitationId: string;
 }

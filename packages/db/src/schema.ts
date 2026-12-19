@@ -4,7 +4,6 @@ import {
   integer,
   jsonb,
   pgTable,
-  primaryKey,
   text,
   timestamp,
   unique,
@@ -31,6 +30,8 @@ export const organizations = pgTable('organizations', {
   id: uuid('id').primaryKey().defaultRandom(),
   slug: text('slug').notNull().unique(),
   name: text('name').notNull(),
+  logo: text('logo'),
+  metadata: text('metadata'),
   createdAt: timestamp('created_at', { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -56,19 +57,23 @@ export const eventTypes = pgTable(
 export const memberships = pgTable(
   'memberships',
   {
+    id: uuid('id').primaryKey().defaultRandom(),
     organizationId: uuid('organization_id')
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
     userId: text('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    role: text('role', { enum: ['owner', 'member'] }).notNull(),
+    role: text('role').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
   (t) => [
-    primaryKey({ columns: [t.organizationId, t.userId] }),
+    unique('memberships_organization_id_user_id_unique').on(
+      t.organizationId,
+      t.userId,
+    ),
     index('memberships_user_id_idx').on(t.userId),
   ],
 );
@@ -80,23 +85,21 @@ export const invitations = pgTable(
     organizationId: uuid('organization_id')
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
-    token: text('token').notNull().unique(),
-    role: text('role', { enum: ['owner', 'member'] }).notNull(),
-    email: text('email'),
-    invitedByUserId: text('invited_by_user_id')
+    email: text('email').notNull(),
+    role: text('role').notNull(),
+    status: text('status').notNull().default('pending'),
+    inviterId: text('invited_by_user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
-    acceptedByUserId: text('accepted_by_user_id').references(() => users.id, {
-      onDelete: 'set null',
-    }),
-    revokedAt: timestamp('revoked_at', { withTimezone: true }),
   },
-  (t) => [index('invitations_organization_id_idx').on(t.organizationId)],
+  (t) => [
+    index('invitations_organization_id_idx').on(t.organizationId),
+    index('invitations_email_idx').on(t.email),
+  ],
 );
 
 export const resources = pgTable('resources', {

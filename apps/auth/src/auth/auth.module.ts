@@ -7,6 +7,7 @@ import {
   type OnApplicationShutdown,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { ModuleRef } from '@nestjs/core';
 import type { Pool } from 'pg';
 import { TenantsController } from '../tenants/tenants.controller';
 import { TenantsService } from '../tenants/tenants.service';
@@ -39,11 +40,11 @@ const personalOrganizationLogger = new Logger('PersonalOrganization');
     TenantsService,
     {
       provide: AUTH,
-      inject: [ConfigService, CONNECTION, TenantsService],
+      inject: [ConfigService, CONNECTION, ModuleRef],
       useFactory: (
         config: ConfigService,
         { db }: ReturnType<typeof createDatabase>,
-        tenants: TenantsService,
+        moduleRef: ModuleRef,
       ) => {
         const webOrigin =
           config.get<string>('WEB_ORIGIN') ?? 'http://localhost:3000';
@@ -55,8 +56,13 @@ const personalOrganizationLogger = new Logger('PersonalOrganization');
           social: {
             google: credentials(config, 'GOOGLE'),
           },
+          defaultOrganizationId: (userId) =>
+            moduleRef
+              .get(TenantsService, { strict: false })
+              .defaultOrganizationId(userId),
           onUserCreated: async (user) => {
-            await tenants
+            await moduleRef
+              .get(TenantsService, { strict: false })
               .ensurePersonal(user.id, user.name)
               .catch((error: unknown) =>
                 personalOrganizationLogger.error(

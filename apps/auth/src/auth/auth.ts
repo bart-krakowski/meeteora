@@ -1,7 +1,10 @@
-import { dash } from "@better-auth/infra";
+import { dash, sentinel } from "@better-auth/infra";
 import { authSchema, type Database } from "@meeteora/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { organization } from "better-auth/plugins/organization";
+
+const INVITATION_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 export interface AuthOptions {
   db: Database;
@@ -13,6 +16,7 @@ export interface AuthOptions {
     google?: OAuthCredentials;
   };
   onUserCreated?: (user: { id: string; name: string }) => Promise<void>;
+  defaultOrganizationId?: (userId: string) => Promise<string | null>;
 }
 
 export interface OAuthCredentials {
@@ -27,13 +31,39 @@ export function createAuth({
   trustedOrigins,
   social = {},
   onUserCreated,
+  defaultOrganizationId,
 }: AuthOptions) {
   return betterAuth({
     appName: "Meeteora",
     secret,
     baseURL,
     basePath: "/api/auth",
-    plugins: [dash()],
+    plugins: [
+      organization({
+        creatorRole: "owner",
+        invitationExpiresIn: INVITATION_TTL_SECONDS,
+        requireEmailVerificationOnInvitation: false,
+        schema: {
+          member: { modelName: "membership" },
+        },
+      }),
+      dash(),
+      sentinel({
+        security: {
+          credentialStuffing: { enabled: true, action: "challenge" },
+          impossibleTravel: { enabled: true, action: "challenge" },
+          botBlocking: { action: "challenge" },
+          suspiciousIpBlocking: { action: "challenge" },
+          velocity: { enabled: true, action: "challenge" },
+          compromisedPassword: { enabled: true, action: "block" },
+          emailValidation: {
+            enabled: true,
+            strictness: "medium",
+            action: "block",
+          },
+        },
+      }),
+    ],
     trustedOrigins,
     database: drizzleAdapter(db, {
       provider: "pg",
@@ -55,12 +85,27 @@ export function createAuth({
           },
         },
       },
+      session: {
+        create: {
+          before: async (session) => {
+            const activeOrganizationId = await defaultOrganizationId?.(
+              session.userId,
+            );
+            return activeOrganizationId
+              ? { data: { ...session, activeOrganizationId } }
+              : { data: session };
+          },
+        },
+      },
     },
     session: {
       cookieCache: { enabled: true, maxAge: 5 * 60 },
     },
     advanced: {
       cookiePrefix: "meeteora",
+      database: {
+        generateId: () => crypto.randomUUID(),
+      },
     },
   });
 }

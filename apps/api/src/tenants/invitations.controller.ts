@@ -1,5 +1,5 @@
 import type {
-  AuthSession,
+  ForwardedHeaders,
   InvitationPreview,
   Membership,
 } from '@meeteora/contracts';
@@ -12,26 +12,28 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { AuthGuard, CurrentSession } from '../auth/auth.guard';
+import { AuthGuard, AuthHeaders } from '../auth/auth.guard';
 import { TenantsClient } from './tenants.client';
 
 @Controller('invitations')
 export class InvitationsController {
   constructor(@Inject(TenantsClient) private readonly tenants: TenantsClient) {}
 
-  @Get(':token')
-  async preview(@Param('token') token: string): Promise<InvitationPreview> {
-    const invitation = await this.tenants.getInvitation(token);
+  @Get(':id')
+  async preview(
+    @Param('id') id: string,
+  ): Promise<InvitationPreview> {
+    const invitation = await this.tenants.getInvitation(id);
     if (!invitation) throw new NotFoundException('Invitation not found');
     return invitation;
   }
 
-  @Post(':token/accept')
+  @Post(':id/accept')
   @UseGuards(AuthGuard)
   accept(
-    @CurrentSession() session: AuthSession,
-    @Param('token') token: string,
+    @AuthHeaders() headers: ForwardedHeaders,
+    @Param('id') id: string,
   ): Promise<Membership> {
-    return this.tenants.acceptInvitation({ token, userId: session.user.id });
+    return this.tenants.acceptInvitation({ invitationId: id, headers });
   }
 }

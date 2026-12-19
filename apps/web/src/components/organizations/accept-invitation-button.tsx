@@ -7,10 +7,10 @@ import { useSwitchOrganization } from '@/lib/organizations/hooks';
 import { useTRPC } from '@/trpc/provider';
 
 export function AcceptInvitationButton({
-  token,
+  invitationId,
   organizationName,
 }: {
-  token: string;
+  invitationId: string;
   organizationName: string;
 }) {
   const trpc = useTRPC();
@@ -28,7 +28,7 @@ export function AcceptInvitationButton({
     <div className="flex flex-col gap-2">
       <Button
         disabled={accept.isPending || accept.isSuccess}
-        onClick={() => accept.mutate({ token })}
+        onClick={() => accept.mutate({ invitationId })}
       >
         {accept.isPending ? 'Joining…' : `Join ${organizationName}`}
       </Button>

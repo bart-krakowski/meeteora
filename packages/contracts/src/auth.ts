@@ -3,11 +3,13 @@ export const AuthPatterns = {
   getSession: 'auth.session.get',
 } as const;
 
+export interface ForwardedHeaders {
+  cookie?: string;
+  authorization?: string;
+}
+
 export interface GetSessionRequest {
-  headers: {
-    cookie?: string;
-    authorization?: string;
-  };
+  headers: ForwardedHeaders;
 }
 
 export interface AuthUser {

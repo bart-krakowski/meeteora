@@ -1,9 +1,10 @@
-import Image from 'next/image';
-import loginBackground from '@/app/(auth)/assets/bg-login.jpg';
-import { Logo } from '@/components/logo';
-import Link from 'next/link';
+import Image from "next/image";
+import loginBackground from "@/app/(auth)/assets/bg-login.jpg";
+import { Logo } from "@/components/logo";
+import Link from "next/link";
+import { LogoLockup } from "../logo-lockup";
 
-const GUESTS = ['Hana Sato', 'Jonas Berg', 'Amira Haddad'];
+const GUESTS = ["Hana Sato", "Jonas Berg", "Amira Haddad"];
 
 export function AuthShowcase() {
   return (
@@ -22,8 +23,7 @@ export function AuthShowcase() {
 
       <header className="relative z-10 flex flex-col gap-6 px-8">
         <Link href="/" className="flex w-fit items-center gap-3">
-          <Logo className="size-28" />
-          <span className="text-5xl font-bold">Meeteora</span>
+          <LogoLockup className="w-full max-w-96" />
         </Link>
         <h2 className="text-4xl font-bold text-white xl:text-5xl/15.5">
           Your calendar, booked for you.

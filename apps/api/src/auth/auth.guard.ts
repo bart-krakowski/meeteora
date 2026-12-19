@@ -1,4 +1,4 @@
-import type { AuthSession } from '@meeteora/contracts';
+import type { AuthSession, ForwardedHeaders } from '@meeteora/contracts';
 import {
   type CanActivate,
   createParamDecorator,
@@ -38,5 +38,14 @@ export const CurrentSession = createParamDecorator(
       .getRequest<AuthenticatedRequest>().auth;
     if (!session) throw new UnauthorizedException();
     return session;
+  },
+);
+
+export const AuthHeaders = createParamDecorator(
+  (_data: unknown, context: ExecutionContext): ForwardedHeaders => {
+    const { cookie, authorization } = context
+      .switchToHttp()
+      .getRequest<Request>().headers;
+    return { cookie, authorization };
   },
 );

@@ -2,14 +2,17 @@ import {
   type AcceptInvitationRequest,
   type CreateInvitationRequest,
   type CreateTenantRequest,
+  type DeleteTenantRequest,
   type Invitation,
   type InvitationPreview,
+  type ListTenantsRequest,
   type Member,
   type Membership,
   type Organization,
   type ResolveTenantRequest,
   type RevokeInvitationRequest,
   type RpcError,
+  type TenantIdRequest,
   TenantPatterns,
   type UpdateTenantRequest,
 } from '@meeteora/contracts';
@@ -43,8 +46,8 @@ export class TenantsClient {
     return this.send(TenantPatterns.resolve, request);
   }
 
-  listForUser(userId: string): Promise<Array<Membership>> {
-    return this.send(TenantPatterns.listForUser, { userId });
+  listForUser(request: ListTenantsRequest): Promise<Array<Membership>> {
+    return this.send(TenantPatterns.listForUser, request);
   }
 
   create(request: CreateTenantRequest): Promise<Organization> {
@@ -55,32 +58,32 @@ export class TenantsClient {
     return this.send(TenantPatterns.update, request);
   }
 
-  delete(organizationId: string): Promise<Organization> {
-    return this.send(TenantPatterns.delete, { organizationId });
+  delete(request: DeleteTenantRequest): Promise<Organization> {
+    return this.send(TenantPatterns.delete, request);
   }
 
   bySlug(slug: string): Promise<Organization | null> {
     return this.send(TenantPatterns.bySlug, { slug });
   }
 
-  listMembers(organizationId: string): Promise<Array<Member>> {
-    return this.send(TenantPatterns.listMembers, { organizationId });
+  listMembers(request: TenantIdRequest): Promise<Array<Member>> {
+    return this.send(TenantPatterns.listMembers, request);
   }
 
   createInvitation(request: CreateInvitationRequest): Promise<Invitation> {
     return this.send(TenantPatterns.createInvitation, request);
   }
 
-  listInvitations(organizationId: string): Promise<Array<Invitation>> {
-    return this.send(TenantPatterns.listInvitations, { organizationId });
+  listInvitations(request: TenantIdRequest): Promise<Array<Invitation>> {
+    return this.send(TenantPatterns.listInvitations, request);
   }
 
   revokeInvitation(request: RevokeInvitationRequest): Promise<{ ok: true }> {
     return this.send(TenantPatterns.revokeInvitation, request);
   }
 
-  getInvitation(token: string): Promise<InvitationPreview | null> {
-    return this.send(TenantPatterns.getInvitation, { token });
+  getInvitation(invitationId: string): Promise<InvitationPreview | null> {
+    return this.send(TenantPatterns.getInvitation, { invitationId });
   }
 
   acceptInvitation(request: AcceptInvitationRequest): Promise<Membership> {

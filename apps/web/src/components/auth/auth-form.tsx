@@ -2,6 +2,11 @@
 
 import { Button } from '@meeteora/ui/components/button';
 import {
+  Card,
+  CardContent,
+  CardFooter,
+} from '@meeteora/ui/components/card';
+import {
   Field,
   FieldError,
   FieldGroup,
@@ -170,8 +175,8 @@ export function AuthForm({ mode, next = '/' }: { mode: Mode; next?: string }) {
         <p className="text-muted-foreground">{copy.subtitle}</p>
       </div>
 
-      <div className="rounded-2xl bg-popover p-1">
-        <div className="flex flex-col gap-5 rounded-2xl bg-card p-6 shadow-sm">
+      <Card>
+        <CardContent className="flex flex-col gap-5">
           <div className="flex flex-col gap-2.5">
             <form.Subscribe
               selector={(state) => state.isSubmitting}
@@ -306,9 +311,9 @@ export function AuthForm({ mode, next = '/' }: { mode: Mode; next?: string }) {
               )}
             />
           </form>
-        </div>
+        </CardContent>
 
-        <p className="px-6 py-4 text-center text-sm">
+        <CardFooter className="justify-center">
           <Link
             href={
               next === '/'
@@ -319,8 +324,8 @@ export function AuthForm({ mode, next = '/' }: { mode: Mode; next?: string }) {
           >
             {copy.switchLabel}
           </Link>
-        </p>
-      </div>
+        </CardFooter>
+      </Card>
     </>
   );
 }

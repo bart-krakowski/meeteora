@@ -257,14 +257,10 @@ const organizations = t.router({
     .input(
       z.object({
         role: memberRole,
-        email: z.string().trim().email().optional().or(z.literal('')),
+        email: z.string().trim().email('Enter a valid email.'),
       }),
     )
-    .mutation(({ input }) =>
-      call(() =>
-        createInvitation({ role: input.role, email: input.email || undefined }),
-      ),
-    ),
+    .mutation(({ input }) => call(() => createInvitation(input))),
   revokeInvitation: t.procedure
     .input(z.object({ id: z.string().uuid() }))
     .mutation(({ input }) => call(() => revokeInvitation(input.id))),
@@ -272,11 +268,13 @@ const organizations = t.router({
 
 const invitations = t.router({
   preview: t.procedure
-    .input(z.object({ token: z.string().min(1) }))
-    .query(({ input }) => call(() => fetchInvitationPreview(input.token))),
+    .input(z.object({ invitationId: z.string().min(1) }))
+    .query(({ input }) =>
+      call(() => fetchInvitationPreview(input.invitationId)),
+    ),
   accept: t.procedure
-    .input(z.object({ token: z.string().min(1) }))
-    .mutation(({ input }) => call(() => acceptInvitation(input.token))),
+    .input(z.object({ invitationId: z.string().min(1) }))
+    .mutation(({ input }) => call(() => acceptInvitation(input.invitationId))),
 });
 
 const publicBooking = t.router({

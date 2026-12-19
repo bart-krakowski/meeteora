@@ -59,21 +59,23 @@ export function InvitationsCard() {
         setEmail('');
         await refresh();
         await navigator.clipboard
-          .writeText(`${window.location.origin}/join/${invitation.token}`)
+          .writeText(`${window.location.origin}/join/${invitation.id}`)
           .then(
-            () => toast.success('Join link created and copied'),
-            () => toast.success('Join link created'),
+            () => toast.success('Invitation created and link copied'),
+            () => toast.success('Invitation created'),
           );
       },
       onError: (error) =>
-        toast.error(error.message || "Couldn't create the link. Try again."),
+        toast.error(
+          error.message || "Couldn't create the invitation. Try again.",
+        ),
     }),
   );
 
   const revoke = useMutation(
     trpc.organizations.revokeInvitation.mutationOptions({
       onSuccess: () => {
-        toast.success('Join link revoked');
+        toast.success('Invitation revoked');
         void refresh();
       },
       onError: (error) =>
@@ -86,8 +88,8 @@ export function InvitationsCard() {
       <CardHeader>
         <CardTitle>Invite people</CardTitle>
         <CardDescription>
-          Create a join link and send it however you like. Each link works once
-          and expires after 7 days. The email is only a note for you.
+          Invite someone by email, then send them the join link. Only that
+          email can accept it, once, within 7 days.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
@@ -120,22 +122,25 @@ export function InvitationsCard() {
             </Select>
           </Field>
           <Field className="min-w-48 flex-1 gap-2">
-            <FieldLabel htmlFor={emailId}>For (optional)</FieldLabel>
+            <FieldLabel htmlFor={emailId}>Email</FieldLabel>
             <Input
               id={emailId}
               type="email"
+              required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="name@example.com"
             />
           </Field>
           <Button type="submit" disabled={invite.isPending}>
-            {invite.isPending ? 'Creating…' : 'Create join link'}
+            {invite.isPending ? 'Inviting…' : 'Invite'}
           </Button>
         </form>
 
         {invitations.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No open join links.</p>
+          <p className="text-sm text-muted-foreground">
+            No pending invitations.
+          </p>
         ) : (
           <ul className="flex flex-col divide-y">
             {invitations.map((invitation) => (
@@ -145,7 +150,7 @@ export function InvitationsCard() {
               >
                 <div className="flex min-w-0 flex-col">
                   <span className="flex items-center gap-2 text-sm font-medium">
-                    {invitation.email ?? 'Anyone with the link'}
+                    {invitation.email}
                     <Badge variant="secondary" className="capitalize">
                       {invitation.role}
                     </Badge>
@@ -156,7 +161,7 @@ export function InvitationsCard() {
                   </span>
                 </div>
                 <div className="flex shrink-0 gap-2">
-                  <CopyLinkButton path={`/join/${invitation.token}`} />
+                  <CopyLinkButton path={`/join/${invitation.id}`} />
                   <Button
                     variant="ghost"
                     size="sm"

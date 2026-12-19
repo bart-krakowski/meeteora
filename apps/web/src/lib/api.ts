@@ -104,7 +104,7 @@ export const fetchMembers = () =>
 export const fetchInvitations = () =>
   client.get<Array<Invitation>>('/organizations/current/invitations');
 
-export const createInvitation = (input: { role: MemberRole; email?: string }) =>
+export const createInvitation = (input: { role: MemberRole; email: string }) =>
   client.post<Invitation>('/organizations/current/invitations', input);
 
 export const revokeInvitation = (id: string) =>
@@ -112,12 +112,14 @@ export const revokeInvitation = (id: string) =>
     `/organizations/current/invitations/${encodeURIComponent(id)}`,
   );
 
-export const fetchInvitationPreview = (token: string) =>
-  client.get<InvitationPreview>(`/invitations/${encodeURIComponent(token)}`);
+export const fetchInvitationPreview = (invitationId: string) =>
+  client.get<InvitationPreview>(
+    `/invitations/${encodeURIComponent(invitationId)}`,
+  );
 
-export const acceptInvitation = (token: string) =>
+export const acceptInvitation = (invitationId: string) =>
   client.post<Membership>(
-    `/invitations/${encodeURIComponent(token)}/accept`,
+    `/invitations/${encodeURIComponent(invitationId)}/accept`,
     {},
   );
 

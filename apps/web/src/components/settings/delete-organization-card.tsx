@@ -52,7 +52,7 @@ export function DeleteOrganizationCard() {
   const confirmed = confirmSlug === organization.slug;
 
   return (
-    <Card className="ring-destructive/30">
+    <Card className="ring-1 ring-destructive/30">
       <CardHeader>
         <CardTitle>Delete organization</CardTitle>
         <CardDescription>

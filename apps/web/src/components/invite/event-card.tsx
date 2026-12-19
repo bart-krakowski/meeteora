@@ -102,16 +102,22 @@ export function EventCard({
           <div className="relative size-full transform-3d [transform:rotateX(var(--tilt-x,0deg))_rotateY(var(--tilt-y,0deg))] ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:transition-transform motion-safe:duration-600 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-92 motion-safe:slide-in-from-bottom-12 motion-safe:spin-in-[-5deg] motion-safe:[--tw-animation-duration:1.2s] motion-safe:fill-mode-backwards max-sm:h-auto">
             <div
               aria-hidden
-              className="absolute inset-0 [transform:translateZ(-2px)] rounded-[16px] bg-black shadow-[0_60px_120px_-40px_rgb(0_0_0/0.95),0_24px_48px_-24px_rgb(0_0_0/0.8)]"
-            />
+              className="absolute inset-0 [transform:translateZ(-2px)] [filter:drop-shadow(0_48px_56px_rgb(0_0_0/0.55))_drop-shadow(0_16px_24px_rgb(0_0_0/0.45))]"
+            >
+              <div
+                className={cx(
+                  'size-full rounded-[16px] bg-card [container-type:inline-size]',
+                  ticketShape,
+                )}
+              />
+            </div>
             <div
               className={cx(
                 'absolute inset-0 grid grid-cols-[1fr_var(--stub)] grid-rows-1 overflow-hidden rounded-[16px] border border-border bg-card [container-type:size]',
-                '[--notch:clamp(11px,1.25cqi,15px)] [--pad:clamp(18px,3cqi,36px)] [--stub:24%]',
-                'mask-intersect [mask-image:radial-gradient(circle_var(--notch)_at_calc(100%_-_var(--stub))_0%,transparent_98%,#000),radial-gradient(circle_var(--notch)_at_calc(100%_-_var(--stub))_100%,transparent_98%,#000)]',
+                '[--pad:clamp(18px,3cqi,36px)]',
+                ticketShape,
                 'max-sm:relative max-sm:min-h-[calc(var(--card-w)_*_85_/_55)] max-sm:grid-cols-1 max-sm:grid-rows-[1fr_var(--stub-h)] max-sm:[container-type:inline-size]',
-                'max-sm:[--notch:12px] max-sm:[--pad:18px] max-sm:[--stub-h:232px]',
-                'max-sm:[mask-image:radial-gradient(circle_var(--notch)_at_0_calc(100%_-_var(--stub-h)),transparent_98%,#000),radial-gradient(circle_var(--notch)_at_100%_calc(100%_-_var(--stub-h)),transparent_98%,#000)]',
+                'max-sm:[--pad:18px]',
               )}
             >
               <div
@@ -289,6 +295,13 @@ const monoFace = 'font-mono tracking-[0.06em] uppercase';
 const mono = `${monoFace} text-[clamp(10px,0.95cqi,11.5px)] leading-[1.45] max-sm:text-[10.5px]`;
 
 const narrowHidden = '@max-[760px]:hidden';
+
+const ticketShape = cx(
+  '[--notch:clamp(11px,1.25cqi,15px)] [--stub:24%]',
+  'mask-intersect [mask-image:radial-gradient(circle_var(--notch)_at_calc(100%_-_var(--stub))_0%,transparent_98%,#000),radial-gradient(circle_var(--notch)_at_calc(100%_-_var(--stub))_100%,transparent_98%,#000)]',
+  'max-sm:[--notch:12px] max-sm:[--stub-h:232px]',
+  'max-sm:[mask-image:radial-gradient(circle_var(--notch)_at_0_calc(100%_-_var(--stub-h)),transparent_98%,#000),radial-gradient(circle_var(--notch)_at_100%_calc(100%_-_var(--stub-h)),transparent_98%,#000)]',
+);
 
 const GRAIN =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E";

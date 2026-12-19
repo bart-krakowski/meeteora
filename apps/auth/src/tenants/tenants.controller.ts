@@ -4,9 +4,10 @@ import {
   type AcceptInvitationRequest,
   type CreateInvitationRequest,
   type CreateTenantRequest,
+  type DeleteTenantRequest,
   type Invitation,
+  type InvitationIdRequest,
   type InvitationPreview,
-  type InvitationTokenRequest,
   type ListTenantsRequest,
   type Member,
   type Membership,
@@ -49,7 +50,7 @@ export class TenantsController {
   }
 
   @MessagePattern(TenantPatterns.delete)
-  delete(@Payload() request: TenantIdRequest): Promise<Organization> {
+  delete(@Payload() request: DeleteTenantRequest): Promise<Organization> {
     return this.tenants.delete(request);
   }
 
@@ -89,7 +90,7 @@ export class TenantsController {
 
   @MessagePattern(TenantPatterns.getInvitation)
   getInvitation(
-    @Payload() request: InvitationTokenRequest,
+    @Payload() request: InvitationIdRequest,
   ): Promise<InvitationPreview | null> {
     return this.tenants.getInvitation(request);
   }
